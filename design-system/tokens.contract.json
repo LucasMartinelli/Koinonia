@@ -1,0 +1,114 @@
+{
+  "shared": {
+    "color": [
+      "--adb-blue-600",
+      "--adb-navy-900",
+      "--adb-orange-500",
+      "--adb-yellow-500",
+      "--adb-green-600",
+      "--adb-neutral-900",
+      "--adb-neutral-600",
+      "--adb-neutral-300",
+      "--adb-neutral-50",
+      "--adb-white",
+      "--adb-crest-light",
+      "--adb-crest-charcoal",
+      "--adb-crest-orange",
+      "--adb-crest-blue",
+      "--adb-crest-red",
+      "--adb-crest-green",
+      "--adb-crest-gold",
+      "--adb-crest-yellow",
+      "--adb-mono-ink",
+      "--adb-modern-light",
+      "--adb-modern-charcoal",
+      "--adb-modern-blue",
+      "--adb-modern-red",
+      "--adb-modern-green",
+      "--adb-modern-yellow",
+      "--adb-modern-gold",
+      "--adb-modern-tan"
+    ],
+    "fontFamily": [
+      "--font-family-display",
+      "--font-family-body"
+    ],
+    "fontSize": [
+      "--font-size-display-lg",
+      "--font-size-title-md",
+      "--font-size-body-md",
+      "--font-size-label-md"
+    ],
+    "fontWeight": [
+      "--font-weight-display",
+      "--font-weight-title",
+      "--font-weight-body",
+      "--font-weight-label"
+    ],
+    "lineHeight": [
+      "--line-height-display",
+      "--line-height-title",
+      "--line-height-body"
+    ],
+    "length": [
+      "--layout-container-max",
+      "--layout-breakpoint-tablet",
+      "--layout-breakpoint-mobile",
+      "--space-widget-gap",
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-8",
+      "--space-10",
+      "--space-12",
+      "--radius-button",
+      "--radius-card",
+      "--radius-pill"
+    ],
+    "shadow": [
+      "--shadow-control-default",
+      "--shadow-card-proposed",
+      "--shadow-overlay-proposed"
+    ],
+    "duration": [
+      "--motion-duration-fast",
+      "--motion-duration-base",
+      "--motion-duration-slow"
+    ],
+    "easing": [
+      "--motion-ease-standard"
+    ],
+    "zIndex": [
+      "--z-base",
+      "--z-sticky",
+      "--z-header",
+      "--z-overlay",
+      "--z-modal",
+      "--z-toast"
+    ]
+  },
+  "themes": {
+    "colorAlias": [
+      "--color-brand-primary",
+      "--color-brand-primary-strong",
+      "--color-brand-accent",
+      "--color-brand-action-warm",
+      "--color-surface-canvas",
+      "--color-surface-muted",
+      "--color-surface-inverse",
+      "--color-text-primary",
+      "--color-text-secondary",
+      "--color-text-inverse",
+      "--color-text-on-accent",
+      "--color-border-subtle",
+      "--color-focus-ring",
+      "--color-status-info",
+      "--color-status-success",
+      "--color-status-warning",
+      "--color-status-danger"
+    ]
+  }
+}

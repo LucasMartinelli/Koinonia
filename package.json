@@ -1,0 +1,9 @@
+{
+  "name": "koinonia",
+  "private": true,
+  "scripts": {
+    "tokens:validate": "node design-system/scripts/tokens.mjs validate",
+    "tokens:generate": "node design-system/scripts/tokens.mjs generate",
+    "tokens:check": "node design-system/scripts/tokens.mjs check"
+  }
+}

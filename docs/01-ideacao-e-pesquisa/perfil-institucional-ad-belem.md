@@ -1,5 +1,7 @@
 # Perfil da Assembleia de Deus — Ministério do Belém
 
+> **Camada:** ideação e pesquisa · **Tipo:** contexto institucional · **Status:** consolidado para validação
+>
 > Documento de contexto para o projeto Koinonia, nome interno do SaaS white-label destinado à AD Belém.
 >
 > Base: pesquisa apresentada na conversa em dezembro de 2026. Esta consolidação preserva as datas e limitações das fontes; não representa um censo institucional nem um regimento aprovado pela igreja.

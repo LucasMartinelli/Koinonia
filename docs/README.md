@@ -1,0 +1,107 @@
+# Documentação do projeto Koinonia
+
+Esta pasta organiza a documentação do projeto por **momento de decisão**, não apenas por assunto. O objetivo é responder, sem ambiguidade:
+
+1. **por que** o projeto existe;
+2. **o que** será construído primeiro;
+3. **como** cada parte deve se comportar;
+4. **por que** decisões importantes foram tomadas;
+5. **como** implantar, validar e comunicar.
+
+> **Status atual:** concepção/descoberta. Nenhum documento representa aprovação institucional, escopo contratual fechado ou compromisso de implementação completa.
+
+## Leitura recomendada
+
+Para entender o projeto pela primeira vez:
+
+1. [README do repositório](../README.md) — visão curta e linguagem acessível.
+2. [Perfil institucional da AD Belém](./01-ideacao-e-pesquisa/perfil-institucional-ad-belem.md) — contexto, estrutura, rotinas e lacunas de conhecimento.
+3. [Pesquisa de mercado e concepção inicial](./01-ideacao-e-pesquisa/pesquisa-mercado-e-concepcao-inicial.md) — benchmark, sistemas existentes e raciocínio inicial.
+4. [PRD — Plataforma integrada AD Belém](./02-produto/prd-plataforma-integrada.md) — proposta de produto, escopo do piloto, métricas e decisões pendentes.
+5. [Concepção funcional consolidada](./02-produto/concepcao-funcional-consolidada.md) — catálogo detalhado de módulos, funcionalidades, fluxos e riscos.
+6. [Apresentação institucional](./06-comunicacao/apresentacao/README.md) — como comunicar e validar a proposta com os públicos da igreja.
+
+Para desenhar uma tela, consulte os componentes e critérios no guia de design. Para implementá-la, use os tokens distribuídos pelo pacote. A pesquisa visual registra a origem das cores, tipografia e assinaturas. [Guia de design](../DESIGN.md) · [Pacote de tokens](../design-system/README.md) · [Pesquisa visual](../design/official-tokens.md)
+
+## Estrutura
+
+```text
+docs/
+  README.md                         # este índice
+
+  00-como-documentar/
+    modelo-de-documentacao.md       # diferença entre ideação, PRD, specs e ADRs
+
+  01-ideacao-e-pesquisa/
+    perfil-institucional-ad-belem.md
+    pesquisa-mercado-e-concepcao-inicial.md
+
+  02-produto/
+    prd-plataforma-integrada.md     # fonte de verdade do escopo proposto
+    concepcao-funcional-consolidada.md
+
+  03-especificacoes/
+    README.md                       # como transformar funcionalidades em specs
+    funcionais/                     # comportamento, fluxos, permissões e aceite
+    tecnicas/                       # arquitetura, dados, integrações e operação
+
+  04-decisoes/
+    README.md
+    decision-log.md                 # decisões pendentes e registradas
+
+  05-implantacao/
+    README.md                       # piloto, migração, treinamento e suporte
+
+  06-comunicacao/
+    apresentacao/
+      README.md                     # estratégia de slides, protótipo, vídeo e landing
+
+  99-templates/
+    template-spec-funcional.md
+    template-spec-tecnica.md
+    template-adr.md
+```
+
+## O que cada tipo de documento responde
+
+| Tipo | Pergunta principal | Quando usar | Exemplo no projeto |
+|---|---|---|---|
+| Ideação/pesquisa | “Qual problema existe, para quem, e o que já sabemos?” | Antes de assumir uma solução | Perfil institucional; pesquisa de mercado |
+| PRD | “O que vamos construir, para quem, com qual escopo e como mediremos sucesso?” | Antes de detalhar ou implementar | `prd-plataforma-integrada.md` |
+| Spec funcional | “Como esta funcionalidade se comporta em todos os casos relevantes?” | Antes de implementar uma fatia | Futura spec de transferência de membros |
+| Spec técnica | “Como vamos implementar com segurança, integrações e operação viável?” | Quando houver decisão técnica relevante | Futura spec de identidade e permissões |
+| ADR | “Por que escolhemos esta alternativa e quais consequências aceitamos?” | Quando uma decisão difícil for tomada | Futura decisão sobre app existente |
+| Implantação | “Como colocamos isso em uso real sem quebrar a rotina?” | Antes de pilotar ou migrar dados | Futuro plano do piloto |
+| Comunicação | “Como explicamos a proposta com clareza e sem prometer demais?” | Em apresentações e validações | Estratégia de slides/vídeo/landing |
+
+## Regras de manutenção
+
+1. **Uma fonte de verdade por assunto.** Não copiar capítulos inteiros entre documentos; referenciar o documento de origem.
+2. **O PRD manda no escopo proposto.** O catálogo consolidado detalha o universo possível, mas não significa que tudo entra no piloto.
+3. **Specs nascem do PRD e do catálogo.** Uma funcionalidade só está pronta para implementação quando sua fatia tiver fluxos, permissões, estados, erros e critérios de aceite.
+4. **Decisões importantes viram ADR.** Especialmente integrações, migração, arquitetura, privacidade, modelo de app e relação com o ADBELEMSP.
+5. **Separar fato, hipótese, proposta e decisão.** Este projeto lida com uma instituição real; inferências precisam ser explicitamente marcadas.
+6. **Manter IDs estáveis.** Funcionalidades usam `F01`–`F43`; módulos usam `M01`–`M15`; decisões usarão `D-0001` ou `ADR-0001`.
+7. **Não usar dados reais de membros em exemplos.** Documentos, protótipos, vídeos e testes devem usar dados fictícios.
+
+## Lacunas que ainda precisam ser preenchidas
+
+Estas são as próximas peças mais importantes, em ordem sugerida:
+
+- [ ] Discovery operacional com secretaria, tesouraria, pastorado e líderes do piloto.
+- [ ] Diagnóstico do ADBELEMSP e dos sistemas/planilhas atuais, incluindo fonte oficial por domínio.
+- [ ] Primeira spec funcional do núcleo do piloto: estrutura institucional, papéis e cadastro mínimo.
+- [ ] Spec funcional da rotina administrativa escolhida para validação ponta a ponta.
+- [ ] Spec técnica inicial de identidade, permissões, modelo de dados e auditoria.
+- [ ] Plano de implantação do piloto com critérios de entrada, treinamento e rollback.
+- [ ] Matriz de mensagens para apresentação institucional.
+
+## Convenção de status
+
+Use um destes valores no cabeçalho de documentos novos:
+
+- **Rascunho:** ainda em elaboração; não use como base de decisão.
+- **Em validação:** proposta pronta para ser testada com pessoas responsáveis.
+- **Aprovado para piloto:** autorizado apenas para o recorte definido.
+- **Vigente:** decisão/documentação atualmente adotada pelo projeto.
+- **Obsoleto:** mantido apenas como histórico; apontar o substituto.

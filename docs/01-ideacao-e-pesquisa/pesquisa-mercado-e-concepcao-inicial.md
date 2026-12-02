@@ -1,5 +1,7 @@
 # Pesquisa de mercado e concepção inicial — plataforma integrada AD Belém
 
+> **Camada:** ideação e pesquisa · **Tipo:** pesquisa de mercado e concepção inicial · **Status:** histórico e fonte de referência
+
 **Data da pesquisa:** 1º de dezembro de 2026.  
 **Projeto interno:** Koinonia. O nome interno não deve aparecer no produto destinado às igrejas e aos membros.  
 **Natureza:** pesquisa documental de funcionalidades e proposta de produto; não é auditoria dos fornecedores nem especificação homologada.

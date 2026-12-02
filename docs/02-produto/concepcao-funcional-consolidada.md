@@ -1,10 +1,14 @@
-# Principais funcionalidades — plataforma integrada AD Belém
+# Concepção funcional consolidada — plataforma integrada AD Belém
 
+> **Camada:** produto · **Tipo:** concepção funcional consolidada e catálogo de referência · **Status:** fonte detalhada para PRD e futuras specs
+>
 > Documento de concepção funcional. Consolida a pesquisa inicial e as ideias discutidas nesta conversa. Organiza **43 funcionalidades em 15 módulos**, com usuários, níveis institucionais, interfaces, limites de acesso, dependências e evolução.
 >
 > Projeto interno: **Koinonia**. A experiência apresentada às igrejas e aos membros deve usar a identidade da **AD Belém**, do setor ou da igreja, conforme padrão institucional aprovado.
 >
 > Status: proposta para validação com secretaria, pastoreado, tesouraria e lideranças. Não é um regimento institucional, escopo contratual fechado nem compromisso de desenvolver todas as funcionalidades no primeiro lançamento.
+>
+> Relação com o PRD: o [PRD da plataforma integrada](./prd-plataforma-integrada.md) define o recorte proposto do piloto. Este documento preserva o universo funcional completo e serve de base para extrair specs por fatia.
 
 ## 1. Objetivo, problema, impacto e esforço
 

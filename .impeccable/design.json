@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T12:58:59Z",
+  "title": "Design System: Koinonia",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Azul institucional",
+        "canonical": "#005AAA",
+        "tonalRamp": [
+          "oklch(15% 0.0668 253.5)",
+          "oklch(26% 0.1073 253.5)",
+          "oklch(38% 0.1369 253.5)",
+          "oklch(49% 0.1472 253.5)",
+          "oklch(61% 0.1385 253.5)",
+          "oklch(72% 0.1135 253.5)",
+          "oklch(84% 0.0709 253.5)",
+          "oklch(95% 0.0230 253.5)"
+        ]
+      },
+      "brand-primary-strong": {
+        "role": "primary",
+        "displayName": "Azul-marinho",
+        "canonical": "#0F2E5A",
+        "tonalRamp": [
+          "oklch(15% 0.0396 257.8)",
+          "oklch(26% 0.0635 257.8)",
+          "oklch(38% 0.0810 257.8)",
+          "oklch(49% 0.0871 257.8)",
+          "oklch(61% 0.0820 257.8)",
+          "oklch(72% 0.0671 257.8)",
+          "oklch(84% 0.0420 257.8)",
+          "oklch(95% 0.0136 257.8)"
+        ]
+      },
+      "brand-accent": {
+        "role": "tertiary",
+        "displayName": "Amarelo de destaque",
+        "canonical": "#F8C200",
+        "tonalRamp": [
+          "oklch(15% 0.0778 88.3)",
+          "oklch(26% 0.1250 88.3)",
+          "oklch(38% 0.1594 88.3)",
+          "oklch(49% 0.1713 88.3)",
+          "oklch(61% 0.1613 88.3)",
+          "oklch(72% 0.1321 88.3)",
+          "oklch(84% 0.0826 88.3)",
+          "oklch(95% 0.0268 88.3)"
+        ]
+      },
+      "brand-action-warm": {
+        "role": "tertiary",
+        "displayName": "Laranja de ação",
+        "canonical": "#EB8747",
+        "tonalRamp": [
+          "oklch(15% 0.0659 51.1)",
+          "oklch(26% 0.1059 51.1)",
+          "oklch(38% 0.1350 51.1)",
+          "oklch(49% 0.1452 51.1)",
+          "oklch(61% 0.1366 51.1)",
+          "oklch(72% 0.1119 51.1)",
+          "oklch(84% 0.0700 51.1)",
+          "oklch(95% 0.0227 51.1)"
+        ]
+      },
+      "surface-canvas": {
+        "role": "neutral",
+        "displayName": "Superfície principal",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Superfície alternativa",
+        "canonical": "#F5F7FA",
+        "tonalRamp": [
+          "oklch(15% 0.0021 258.3)",
+          "oklch(26% 0.0033 258.3)",
+          "oklch(38% 0.0042 258.3)",
+          "oklch(49% 0.0045 258.3)",
+          "oklch(61% 0.0043 258.3)",
+          "oklch(72% 0.0035 258.3)",
+          "oklch(84% 0.0022 258.3)",
+          "oklch(95% 0.0007 258.3)"
+        ]
+      },
+      "surface-inverse": {
+        "role": "neutral",
+        "displayName": "Superfície inversa",
+        "canonical": "#0F2E5A",
+        "tonalRamp": [
+          "oklch(15% 0.0396 257.8)",
+          "oklch(26% 0.0635 257.8)",
+          "oklch(38% 0.0810 257.8)",
+          "oklch(49% 0.0871 257.8)",
+          "oklch(61% 0.0820 257.8)",
+          "oklch(72% 0.0671 257.8)",
+          "oklch(84% 0.0420 257.8)",
+          "oklch(95% 0.0136 257.8)"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Texto principal",
+        "canonical": "#343132",
+        "tonalRamp": [
+          "oklch(15% 0.0021 355.0)",
+          "oklch(26% 0.0034 355.0)",
+          "oklch(38% 0.0043 355.0)",
+          "oklch(49% 0.0046 355.0)",
+          "oklch(61% 0.0043 355.0)",
+          "oklch(72% 0.0035 355.0)",
+          "oklch(84% 0.0022 355.0)",
+          "oklch(95% 0.0007 355.0)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Texto secundário",
+        "canonical": "#555555",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "text-inverse": {
+        "role": "neutral",
+        "displayName": "Texto inverso",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      },
+      "text-on-accent": {
+        "role": "neutral",
+        "displayName": "Texto sobre destaque",
+        "canonical": "#343132",
+        "tonalRamp": [
+          "oklch(15% 0.0021 355.0)",
+          "oklch(26% 0.0034 355.0)",
+          "oklch(38% 0.0043 355.0)",
+          "oklch(49% 0.0046 355.0)",
+          "oklch(61% 0.0043 355.0)",
+          "oklch(72% 0.0035 355.0)",
+          "oklch(84% 0.0022 355.0)",
+          "oklch(95% 0.0007 355.0)"
+        ]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Separador discreto",
+        "canonical": "#D3D4D6",
+        "tonalRamp": [
+          "oklch(15% 0.0013 264.5)",
+          "oklch(26% 0.0022 264.5)",
+          "oklch(38% 0.0027 264.5)",
+          "oklch(49% 0.0030 264.5)",
+          "oklch(61% 0.0028 264.5)",
+          "oklch(72% 0.0023 264.5)",
+          "oklch(84% 0.0014 264.5)",
+          "oklch(95% 0.0005 264.5)"
+        ]
+      },
+      "focus-ring": {
+        "role": "primary",
+        "displayName": "Foco em superfície clara",
+        "canonical": "#005AAA",
+        "tonalRamp": [
+          "oklch(15% 0.0668 253.5)",
+          "oklch(26% 0.1073 253.5)",
+          "oklch(38% 0.1369 253.5)",
+          "oklch(49% 0.1472 253.5)",
+          "oklch(61% 0.1385 253.5)",
+          "oklch(72% 0.1135 253.5)",
+          "oklch(84% 0.0709 253.5)",
+          "oklch(95% 0.0230 253.5)"
+        ]
+      },
+      "status-info": {
+        "role": "primary",
+        "displayName": "Informação",
+        "canonical": "#005AAA",
+        "tonalRamp": [
+          "oklch(15% 0.0668 253.5)",
+          "oklch(26% 0.1073 253.5)",
+          "oklch(38% 0.1369 253.5)",
+          "oklch(49% 0.1472 253.5)",
+          "oklch(61% 0.1385 253.5)",
+          "oklch(72% 0.1135 253.5)",
+          "oklch(84% 0.0709 253.5)",
+          "oklch(95% 0.0230 253.5)"
+        ]
+      },
+      "status-success": {
+        "role": "secondary",
+        "displayName": "Confirmação",
+        "canonical": "#00933C",
+        "tonalRamp": [
+          "oklch(15% 0.0750 148.6)",
+          "oklch(26% 0.1204 148.6)",
+          "oklch(38% 0.1536 148.6)",
+          "oklch(49% 0.1651 148.6)",
+          "oklch(61% 0.1554 148.6)",
+          "oklch(72% 0.1273 148.6)",
+          "oklch(84% 0.0796 148.6)",
+          "oklch(95% 0.0258 148.6)"
+        ]
+      },
+      "status-warning": {
+        "role": "tertiary",
+        "displayName": "Atenção",
+        "canonical": "#F8C200",
+        "tonalRamp": [
+          "oklch(15% 0.0778 88.3)",
+          "oklch(26% 0.1250 88.3)",
+          "oklch(38% 0.1594 88.3)",
+          "oklch(49% 0.1713 88.3)",
+          "oklch(61% 0.1613 88.3)",
+          "oklch(72% 0.1321 88.3)",
+          "oklch(84% 0.0826 88.3)",
+          "oklch(95% 0.0268 88.3)"
+        ]
+      },
+      "status-danger": {
+        "role": "secondary",
+        "displayName": "Erro",
+        "canonical": "#A31721",
+        "tonalRamp": [
+          "oklch(15% 0.0784 24.6)",
+          "oklch(26% 0.1259 24.6)",
+          "oklch(38% 0.1606 24.6)",
+          "oklch(49% 0.1726 24.6)",
+          "oklch(61% 0.1625 24.6)",
+          "oklch(72% 0.1331 24.6)",
+          "oklch(84% 0.0832 24.6)",
+          "oklch(95% 0.0270 24.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Título de abertura",
+        "purpose": "Abertura institucional com espaço para o título."
+      },
+      "title": {
+        "displayName": "Título",
+        "purpose": "Título de tarefa, seção ou item da agenda."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Leitura, instruções e valores de campos."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Nome de campo, ação ou destino de navegação."
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "767px"
+      },
+      {
+        "name": "tablet",
+        "value": "1024px"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "shadow-control-default",
+        "value": "0 0 5px 0 rgb(0 0 0 / 0.5)",
+        "purpose": "Efeito observado no kit do site, para referência histórica."
+      },
+      {
+        "name": "shadow-card-proposed",
+        "value": "0 1px 2px rgb(15 46 90 / 0.08), 0 8px 24px rgb(15 46 90 / 0.08)",
+        "purpose": "Cartão que precisa se destacar do plano de leitura."
+      },
+      {
+        "name": "shadow-overlay-proposed",
+        "value": "0 12px 40px rgb(15 46 90 / 0.18)",
+        "purpose": "Painel sobreposto à superfície principal."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-duration-fast",
+        "value": "120ms",
+        "purpose": "Mudança curta de cor."
+      },
+      {
+        "name": "motion-duration-base",
+        "value": "180ms",
+        "purpose": "Abertura de região."
+      },
+      {
+        "name": "motion-duration-slow",
+        "value": "280ms",
+        "purpose": "Deslocamento de painel maior."
+      },
+      {
+        "name": "motion-ease-standard",
+        "value": "cubic-bezier(0.2, 0, 0.2, 1)",
+        "purpose": "Curva compartilhada das transições opcionais."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ação principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Confirmação de presença em uma escala.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Confirmar presença</button>",
+      "css": ".ds-primary { min-block-size: 44px; padding: .625rem 1rem; border: 0; border-radius: 7px; background: #005AAA; color: #FFFFFF; font: 600 .9375rem/1.5 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; cursor: pointer; }\n.ds-primary:is(:hover, :active):enabled { background: #0F2E5A; }\n.ds-primary:focus-visible { outline: 2px solid #005AAA; outline-offset: 3px; }\n.ds-primary:disabled { background: #F5F7FA; color: #555555; border: 1px solid #D3D4D6; cursor: default; }"
+    },
+    {
+      "name": "Campo de busca",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Campo com rótulo persistente e borda identificável no fundo claro.",
+      "html": "<label class=\"ds-field\">Buscar congregação<input type=\"search\" name=\"congregacao\"></label>",
+      "css": ".ds-field { display: grid; gap: .375rem; max-inline-size: 28rem; color: #343132; font: 600 .9375rem/1.5 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-field input { min-inline-size: 0; min-block-size: 44px; padding: .5rem .75rem; border: 1px solid #555555; border-radius: 7px; background: #FFFFFF; color: #343132; font: 500 .9375rem/1.5 Nunito, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-field input:hover { border-color: #0F2E5A; }\n.ds-field input:focus-visible { outline: 2px solid #005AAA; outline-offset: 3px; }"
+    },
+    {
+      "name": "Navegação da unidade",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "O sublinhado e o estado acessível identificam o destino atual.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Unidade\"><span class=\"ds-unit\">Congregação Exemplo</span><a href=\"#agenda\" aria-current=\"page\">Agenda</a><a href=\"#avisos\">Avisos</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; gap: .25rem; padding: .375rem; background: #0F2E5A; }\n.ds-nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: .75rem; color: #FFFFFF; font: 600 .9375rem/1.5 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; text-decoration: none; }\n.ds-nav a:is([aria-current=\"page\"], :hover, :active) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }\n.ds-nav a:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }\n.ds-nav .ds-unit { display: inline-flex; align-items: center; padding-inline: .75rem; color: #FFFFFF; font: 600 1.1875rem/1.4 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; overflow-wrap: anywhere; }"
+    },
+    {
+      "name": "Confirmação de presença",
+      "kind": "chip",
+      "refersTo": "status-success",
+      "description": "Texto legível e indicador verde para um estado confirmado.",
+      "html": "<span class=\"ds-status\" role=\"status\"><svg viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m3.5 10 4.3 4.5 8.7-9\"/></svg>Presença confirmada</span>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: .375rem; padding: .25rem .625rem; border-radius: 999px; background: #FFFFFF; color: #343132; font: 500 .9375rem/1.5 Nunito, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-status svg { flex-shrink: 0; color: #00933C; }"
+    },
+    {
+      "name": "Item da agenda",
+      "kind": "card",
+      "refersTo": "agenda-card",
+      "description": "Compromisso fictício da área do membro com local, horário e resposta atual. O destino do link ilustra a página do ensaio.",
+      "html": "<article class=\"ds-agenda\"><h3><a href=\"/membro/agenda/ensaio-do-coral\">Ensaio do coral</a></h3><p>Templo da Congregação Exemplo</p><p><time datetime=\"2026-12-05T19:00\">5 de dezembro de 2026, às 19h</time></p><p>Aguardando resposta</p></article>",
+      "css": ".ds-agenda { padding: 1.25rem; border: 1px solid #D3D4D6; border-radius: 10px; background: #FFFFFF; color: #343132; font: 500 .9375rem/1.5 Nunito, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; overflow-wrap: anywhere; }\n.ds-agenda h3 { margin: 0 0 .375rem; color: #0F2E5A; font: 600 1.1875rem/1.4 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-agenda p { margin: 0; }\n.ds-agenda time { color: #555555; }\n.ds-agenda a { display: inline-flex; align-items: center; min-block-size: 44px; color: #005AAA; text-decoration: underline; text-underline-offset: .18em; }\n.ds-agenda a:is(:hover, :active) { color: #0F2E5A; }\n.ds-agenda a:focus-visible { outline: 2px solid #005AAA; outline-offset: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Em cada tarefa, deixe visíveis a unidade, o estado e a próxima ação permitida.",
+    "overview": "Em cada tarefa, deixe visíveis a unidade, o estado e a próxima ação permitida. Uma secretária que trabalha pela sede e pelo setor precisa saber em nome de quem está agindo. Um membro que abre a escala no celular precisa reconhecer o ensaio e saber se a resposta foi recebida. A assinatura institucional identifica quem oferece o serviço. A hierarquia da tela acompanha a tarefa.",
+    "dos": [
+      "Confira se a pessoa identifica sua unidade, o objeto da ação e o estado atual na primeira leitura.",
+      "Siga as referências do componente até os aliases do tema e os primitivos compartilhados. Verifique contraste no fundo real, inclusive no hover e no foco.",
+      "Percorra a tarefa com teclado e em largura estreita. Confira ordem de foco, nomes acessíveis, mensagens anunciadas, texto ampliado e conteúdo longo.",
+      "Exercite sucesso, vazio, erro e recuperação com dados fictícios. Inclua troca de contexto ou conexão instável quando afetarem a tarefa."
+    ],
+    "donts": [
+      "Extrair cores do brasão, aplicar filtros ao arquivo ou reconstruir a assinatura com fontes de interface.",
+      "Usar texto branco em amarelo ou laranja, verde de sucesso para texto pequeno ou a borda sutil como único limite de um campo claro.",
+      "Declarar confirmação local enquanto a resposta do servidor é desconhecida, ou exibir “Nenhum resultado” para uma consulta que falhou.",
+      "Promover uma amostra do painel a token institucional. Uma nova escala, tema escuro ou variante de marca exige finalidade, pares de contraste e registro de origem."
+    ]
+  }
+}
