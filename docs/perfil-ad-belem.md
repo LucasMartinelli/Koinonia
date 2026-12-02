@@ -1,0 +1,406 @@
+# Perfil da Assembleia de Deus — Ministério do Belém
+
+> Documento de contexto para o projeto Koinonia, nome interno do SaaS white-label destinado à AD Belém.
+>
+> Base: pesquisa apresentada na conversa em dezembro de 2026. Esta consolidação preserva as datas e limitações das fontes; não representa um censo institucional nem um regimento aprovado pela igreja.
+
+## 1. Objetivo e leitura principal
+
+Compreender a identidade, a organização e a rotina do Ministério do Belém para orientar um sistema útil a pastores, secretarias, tesourarias, líderes e membros.
+
+O problema de produto é coordenar uma rede extensa sem impor à congregação local processos incompatíveis com sua realidade. O impacto esperado é reduzir retrabalho administrativo e melhorar a organização das atividades. A validação inicial tem esforço moderado: exige observar um setor, congregações de portes diferentes e ao menos um campo.
+
+**Conclusão da pesquisa:** há uma identidade ministerial forte e atividades recorrentes compartilhadas, mas existem diferenças importantes entre congregações, setores, campos e coordenações de departamentos. A plataforma deve preservar essas diferenças dentro de regras claras de governança.
+
+### Como interpretar este documento
+
+- **Evidência institucional:** informação publicada pela sede, convenção ou unidade local; confirma o que foi divulgado, não necessariamente um cadastro auditado.
+- **Contexto acadêmico:** interpretação histórica e social, com os limites do período estudado.
+- **Inferência de produto:** conclusão nossa a partir da pesquisa; precisa ser testada.
+- **Lacuna:** informação que não foi encontrada de forma pública, recente e representativa.
+
+O recorte é o **Ministério do Belém sediado em São Paulo**. Não se devem misturar automaticamente seus dados com os de todas as Assembleias de Deus brasileiras, da igreja de Belém do Pará ou de outros ministérios.
+
+## 2. Porte: igrejas, setores, campos e pessoas
+
+| Indicador divulgado | Data e abrangência | Fonte | Limitação |
+|---|---|---|---|
+| **2.500 igrejas** | Outubro de 2024; capital e Grande São Paulo | [S1](#s1) | Não é o total nacional do ministério |
+| **94 setores** | Maio de 2024; região metropolitana | [S2](#s2) | Retrato da estrutura mencionada naquela campanha |
+| **173 campos** | Maio de 2024; interior | [S2](#s2) | Não informa a quantidade de congregações de cada campo |
+| **Mais de 500 mil membros e congregados** | Outubro de 2017; Grande São Paulo | [S3](#s3) | Dado histórico; reúne categorias diferentes |
+| **70 congregações no Setor 05 — Osasco** | Abril de 2026 | [S4](#s4) | Exemplo local, sem representar o tamanho médio de um setor |
+
+Não foi encontrado um censo público recente que consolide todas as igrejas e todos os membros do Ministério do Belém no Brasil, com critérios de contagem suficientemente claros.
+
+A biografia institucional do presidente também menciona **8,3 mil templos e 2 milhões de fiéis**, associados à CONFRADESP, em uma narrativa com referências históricas. Esses números não devem ser tratados como dimensionamento atual do mercado do SaaS. [S5](#s5)
+
+### Regras para usar esses números
+
+1. Não somar dados de períodos ou abrangências diferentes.
+2. Não equiparar membros, congregados, frequentadores e participantes de eventos.
+3. Não converter a quantidade de setores ou campos em quantidade de igrejas sem um cadastro das unidades.
+4. Não assumir que todos os integrantes de uma convenção estejam sob uma única administração operacional.
+5. Não interpretar o maior número de identificação de um setor como a quantidade de setores ativos.
+6. Não projetar assinaturas ou receita diretamente a partir do total histórico de fiéis.
+
+Para o negócio, precisamos distinguir **templos físicos, unidades administrativas, entidades jurídicas, contratantes, membros cadastrados e usuários ativos**.
+
+## 3. História e continuidade institucional
+
+| Marco | Significado |
+|---|---|
+| **1927** | Fundação do trabalho paulista por Daniel Berg |
+| **15 de novembro** | Data celebrada como aniversário da instituição |
+| **6 de janeiro de 1980** | José Wellington Bezerra da Costa assume a presidência, sucedendo Cícero Canuto de Lima |
+| **15 de novembro de 2023** | Inauguração da nova sede, no aniversário de 96 anos |
+| **2027** | Centenário, calculado a partir da fundação em 1927 |
+
+A nova sede está na **Rua Dr. Fomm, 140, Belenzinho, São Paulo**. A inauguração marcou a mudança da sede anteriormente instalada na Rua Conselheiro Cotegipe, 273. [S6](#s6)
+
+As publicações institucionais consultadas em 2026 identificam **José Wellington Bezerra da Costa como presidente** e **José Wellington Costa Junior como vice-presidente**. Esses cargos devem ser tratados como dados atualizáveis. [S4](#s4) [S5](#s5) [S7](#s7)
+
+A origem paulista em 1927 é documentada pela publicação comemorativa da CONFRADESP. Ela deve ser distinguida da origem das Assembleias de Deus brasileiras em Belém do Pará, em 1911. [S3](#s3) [S11](#s11)
+
+**Inferência de produto:** a continuidade da liderança e a memória institucional tornam o reconhecimento pastoral e a adequação à identidade da igreja elementos importantes da adoção. A autoridade para homologar o sistema, entretanto, precisa ser explicitamente identificada em cada abrangência.
+
+## 4. Presença territorial
+
+O núcleo paulista é o mais claramente documentado nesta pesquisa. Os exemplos abaixo demonstram presença e não constituem ranking de tamanho ou lista completa.
+
+| Região | Exemplos documentados |
+|---|---|
+| Capital — Leste | Belém, São Miguel Paulista, Guaianases e Itaquera |
+| Capital — Norte e Oeste | Santana e Lapa |
+| Capital — Sul | Indianópolis e Cidade Ademar |
+| Grande São Paulo | Osasco, Barueri, Guarulhos e Caieiras |
+| Interior paulista | Jundiaí e Campinas |
+
+Fontes: diretório oficial de setores, sites de unidades e de departamentos. [S8](#s8) [S9](#s9) [S10](#s10) [S12](#s12) [S13](#s13)
+
+Há também presença fora de São Paulo. A CONFRADEMS possui registro na CGADB e identifica lideranças de cidades sul-mato-grossenses como Três Lagoas, Dourados e Naviraí. Seu site menciona atividades em templo do Ministério do Belém. Nos Estados Unidos, a AD Belém mantém uma estrutura sediada na Flórida. [S14](#s14) [S15](#s15) [S16](#s16)
+
+**Limite da pesquisa:** não foi produzido um mapa nacional completo de unidades, membros ou vínculos jurídicos. A expansão além de São Paulo exigirá identificar quem administra cada conjunto de igrejas, quais convenções estão envolvidas e quem pode contratar e autorizar o compartilhamento de dados.
+
+## 5. Organização: igreja, setor, campo, ministério e convenção
+
+### 5.1 Estruturas que precisam ser distinguidas
+
+| Estrutura | Papel observado | Cuidado de interpretação |
+|---|---|---|
+| Congregação local | Comunidade com dirigente, obreiros e atividades próprias | Porte e recursos variam |
+| Sede de setor | Igreja que também coordena várias congregações | É simultaneamente comunidade local e unidade de coordenação |
+| Sede do ministério | Presidência, direção geral e atividades ministeriais | Não presumir acesso irrestrito a qualquer informação pessoal |
+| Campo | Conjunto de igrejas com pastor-presidente e maior autonomia administrativa | Não tratar como simples sinônimo de setor |
+| Coordenação de departamento | Liderança de mulheres, jovens, adolescentes e outras áreas | Pode abranger igrejas, setores ou polos internos |
+| Convenção | Organização de ministros e vínculos institucionais | Não equivale automaticamente à administração das congregações |
+
+A publicação institucional de 2017 descreve setores na Grande São Paulo e campos no interior. O estudo de Fajardo distingue a autonomia dos campos. O estatuto publicado da CONFRADESP estabelece finalidades convencionais e reconhece liberdade de atuação das igrejas. São referências para compreender a estrutura, não substitutos dos documentos atuais de cada unidade. [S3](#s3) [S11](#s11) [S17](#s17)
+
+### 5.2 “Regional” não é um nível universal
+
+Foram encontrados dois usos diferentes:
+
+- **Acima de vários setores:** a regional central da UMADEB reunia 23 setores, segundo publicação de junho de 2024. [S18](#s18)
+- **Dentro de um setor:** o CREIO de Guarulhos organiza quatro polos regionais, além de liderança geral, secretaria, tesouraria e departamentos. [S9](#s9)
+
+**Inferência de produto:** a hierarquia administrativa das igrejas e a coordenação dos departamentos devem ser representadas separadamente, com vínculos entre elas. Uma estrutura rígida de três níveis pode atender parte do piloto, mas não deve ser considerada universal.
+
+Também é necessário preservar o histórico de mudanças de dirigentes e vínculos. A transição pastoral de Osasco, em 2026, é um exemplo público de alteração formal de responsabilidade. [S4](#s4)
+
+## 6. Doutrina e identidade religiosa
+
+O credo oficial caracteriza uma identidade pentecostal, com posições conservadoras explicitadas. Entre os pontos publicados estão:
+
+- Inspiração divina e autoridade da Bíblia.
+- Trindade e divindade de Jesus Cristo.
+- Salvação pela graça, mediante a fé em Cristo.
+- Batismo em águas por imersão.
+- Batismo no Espírito Santo, com a evidência do falar em outras línguas.
+- Atualidade dos dons espirituais.
+- Santificação e vida cristã.
+- Arrebatamento antes da Grande Tribulação e posterior reinado milenar de Cristo.
+- Juízo final e vida eterna.
+- Casamento entendido como união entre homem e mulher.
+
+Fonte: credo publicado pela sede. [S19](#s19)
+
+### Consequências para conteúdo e confiança
+
+**Recomendações de produto:** materiais de ensino, acervo teológico e ferramentas de preparação de sermões devem ter autoria, referências e critérios de curadoria reconhecidos pela liderança. Um catálogo de pregadores precisa identificar quem homologou o cadastro e em qual abrangência essa aprovação vale.
+
+Não foi encontrada base suficiente para afirmar aplicação uniforme de regras específicas de vestuário, aparência ou participação em atividades em todas as unidades. Essas práticas precisam ser levantadas localmente. Também não se deve deduzir a opinião individual de cada membro a partir do credo institucional.
+
+## 7. Departamentos, grupos e frentes de trabalho
+
+O quadro combina exemplos da sede, de setores e de campos. Nem toda congregação possui todas as estruturas ou utiliza as mesmas siglas.
+
+| Área | Atividades observadas | Referências |
+|---|---|---|
+| Círculo de Oração / UFADEB | Oração, conjuntos, encontros e congressos femininos | [S20](#s20), [S23](#s23) |
+| Mocidade / UMADEB | Cultos, conjuntos, ensaios, pré-encontros, congressos e caravanas | [S18](#s18), [S21](#s21) |
+| Adolescentes / CREIO | Formação, cultos, música, eventos e atividades próprias | [S9](#s9) |
+| Infantil / Belém Kids | Cultos infantis, atividades bíblicas e EBF | [S10](#s10) |
+| Varões / UVADEB | Conjuntos, cultos e encontros masculinos | [S7](#s7), [S10](#s10) |
+| Escola Bíblica Dominical — EBD | Ensino regular e preparação de professores | [S12](#s12), [S23](#s23) |
+| Música | Corais, bandas, orquestras e formação musical | [S6](#s6), [S12](#s12) |
+| Missões e evangelismo | Conferências, cultos missionários e ações evangelísticas | [S12](#s12) |
+| Casais e famílias | Encontros e atividades específicas | [S10](#s10) |
+| Obreiros e ensino teológico | Reuniões, escolas bíblicas e preparação ministerial | [S12](#s12), [S22](#s22) |
+
+### Distinções importantes
+
+- **Departamento:** estrutura de organização de uma área ou público.
+- **Conjunto:** formação musical que pode estar vinculada a um departamento.
+- **Turma da EBD:** agrupamento de ensino, que pode compartilhar participantes com outros grupos.
+- **Equipe de serviço:** organização operacional, como comunicação, recepção ou apoio a um evento.
+
+Essas distinções são uma proposta de modelagem, sujeita ao vocabulário adotado pela igreja. A mesma pessoa pode ter múltiplos vínculos.
+
+O CREIO de Guarulhos, por exemplo, descreve frentes de música, eventos, teatro e criação. Isso evidencia atuação além do conjunto musical. [S9](#s9)
+
+## 8. Frequência de cultos e rotina semanal
+
+### 8.1 Exemplo da sede ministerial
+
+| Periodicidade | Atividades publicadas |
+|---|---|
+| Domingo | EBD pela manhã e culto da família à noite |
+| Terça-feira | Oração e doutrina |
+| Quarta-feira | Círculo de Oração e culto de libertação |
+| Quinta-feira | Culto público |
+| Durante a semana | Ensaios de banda, coral e orquestra; preparação de professores |
+| Mensal | Ceia, reuniões de obreiros, vigília e culto da UMADEB |
+| Periódica | Batismo em águas, sujeito à confirmação da programação |
+
+Essa é a programação publicada da sede, não uma norma para todas as congregações nem garantia de realização futura sem confirmação. [S23](#s23)
+
+### 8.2 Variações locais
+
+O quadro de horários das congregações de Jundiaí mostra combinações como domingo, quarta e sexta-feira, além de EBD, círculo de oração e reuniões específicas. Existem diferenças nos dias da Ceia e na distribuição dos cultos com participação dos departamentos. [S24](#s24)
+
+**Não foi encontrada uma medida representativa de quantas vezes por semana cada membro frequenta a igreja.** A frequência dos eventos na agenda não é a frequência individual dos participantes.
+
+**Inferência de produto:** a agenda deve acomodar encontros semanais, regras mensais como “segundo sábado”, exceções, ensaios e eventos com várias sessões. O cadastro não deve restringir a igreja a um único culto por dia.
+
+## 9. Congressos, aniversários e eventos típicos
+
+### 9.1 Eventos documentados
+
+- Congressos e encontros de mulheres, jovens e adolescentes.
+- Festividades de varões e atividades infantis.
+- EBF, encontros de EBD e escolas bíblicas.
+- Congressos e conferências de missões.
+- Aniversários de conjuntos, da igreja e celebrações pastorais.
+- Formação e preparação de obreiros.
+
+As agendas e publicações mostram eventos em diferentes abrangências: local, setorial, regional e ministerial. [S10](#s10) [S12](#s12) [S22](#s22)
+
+O jornal institucional registra em 2026 os **45 anos da UMADEB**, os **45 anos do Círculo de Oração**, o encontro CREIO e a **80ª Escola Bíblica de Obreiros**. São exemplos da continuidade desses ciclos. [S22](#s22)
+
+### 9.2 Exemplos concretos
+
+**UFADEB — Jardim Ângela:** congresso de quatro dias, em maio de 2025, com preletores, cantores, regentes e mobilização de oração entre congregações. [S20](#s20)
+
+**UMADEB geral:** encontro de três dias, em julho de 2024, com várias sessões, coral, caravanas e estrutura de alimentação. [S21](#s21)
+
+**Caieiras:** o calendário consultado, referente a 2025, inclui atividades infantis, EBF, missões, casais e eventos de departamentos. Deve ser usado como exemplo histórico de composição de agenda, não como calendário vigente. [S10](#s10)
+
+Não foi encontrada uma regra pública determinando aniversário anual para todo conjunto de toda congregação.
+
+### 9.3 Leitura operacional
+
+**Inferência:** um congresso pode exigir coordenação de tema, programação, convidados, repertório, ensaios, transporte, alimentação, comunicação e equipes. Isso dá contexto às ideias de agenda de pregadores e compartilhamento de kits entre igrejas, sem comprovar ainda a prioridade comercial dessas funcionalidades.
+
+## 10. Perfil social e econômico
+
+### 10.1 O que a pesquisa sustenta
+
+O estudo de Maxwell Fajardo, publicado em 2015, relaciona a expansão assembleiana à urbanização, à migração e à formação de bairros populares. Ao tratar do Belém, identifica diferenças socioeconômicas entre setores e transformações associadas à consolidação dos bairros. [S11](#s11)
+
+**A origem popular da instituição não permite atribuir uma classe social uniforme aos membros atuais.** O estudo oferece contexto histórico e interpretação social, não uma distribuição contemporânea de renda do ministério.
+
+### 10.2 O que permanece desconhecido
+
+Não foi encontrado levantamento público recente e representativo do Ministério do Belém que estabeleça:
+
+| Dimensão | Situação |
+|---|---|
+| Renda média e distribuição por classe | Não estabelecidas |
+| Escolaridade | Não estabelecida |
+| Idade, sexo e raça/cor | Não estabelecidos para o conjunto do ministério |
+| Profissões e situação de emprego | Não estabelecidas |
+| Acesso à internet e familiaridade digital | Não estabelecidos |
+| Frequência individual aos cultos | Não estabelecida |
+| Orçamento e capacidade de pagamento das congregações | Não estabelecidos |
+
+A divulgação do Censo 2022 consultada apresenta grandes grupos religiosos, sem identificar denominações específicas. Ela não fornece um perfil estatístico próprio do Ministério do Belém. Esta observação se refere à publicação consultada, não a uma afirmação sobre toda divulgação futura do IBGE. [S25](#s25)
+
+### 10.3 Hipóteses para validar no piloto
+
+- Diferentes níveis de familiaridade digital entre usuários.
+- Disponibilidade limitada para tarefas administrativas.
+- Variação de equipamentos, conectividade e orçamento.
+- Acúmulo de funções por algumas pessoas.
+- Necessidade de apoio presencial durante a implantação.
+
+Essas são hipóteses de descoberta, não conclusões demográficas. Não se deve inferir renda, escolaridade ou habilidade digital de uma pessoa por sua religião, idade ou endereço.
+
+## 11. Vida comunitária, ensino e serviço
+
+A campanha de apoio ao Rio Grande do Sul, em 2024, documenta uma mobilização de congregações, setores, campos, voluntários e sede para coleta, separação e transporte de doações. É evidência de ação coletiva entre diferentes níveis da instituição. [S2](#s2)
+
+Jundiaí descreve escola teológica, escola de música e formação bíblica para diferentes públicos. A pesquisa também encontrou estruturas próprias de adolescentes e atividades regulares de preparação de professores. [S12](#s12) [S9](#s9) [S23](#s23)
+
+**Inferência de produto:** um acervo útil pode reunir conteúdo bíblico e orientação prática para servir na igreja. Materiais sobre transmissão, organização de eventos infantis e formação de equipes são propostas coerentes com esse contexto, mas sua demanda e seus responsáveis editoriais ainda precisam ser validados.
+
+## 12. Implicações para o projeto Koinonia
+
+Estas são diretrizes decorrentes da pesquisa, não um novo catálogo de funcionalidades nem uma alteração automática do escopo já documentado.
+
+| Diretriz | Justificativa | Trade-off |
+|---|---|---|
+| Distinguir setor e campo | Há diferenças de autonomia e organização | Exige validar regras, mas reduz adaptações posteriores |
+| Separar coordenação administrativa e departamentos | Regionais podem atravessar setores ou existir dentro deles | Modelo mais flexível, com configuração inicial controlada |
+| Permitir múltiplos vínculos por pessoa | Participações e funções podem se sobrepor | Requer clareza de permissões e prevenção de duplicidade |
+| Priorizar agenda e comunicação | A rotina contém muitos eventos recorrentes e especiais | Gera valor frequente, mas depende de responsáveis pela atualização |
+| Estabelecer curadoria | Conteúdo e pregadores precisam de reconhecimento institucional | Aumenta confiança, mas demanda responsáveis e revisão |
+| Combinar homologação superior e adoção local | A direção coordena; secretaria e líderes operam | Requer treinamento e acompanhamento do uso real |
+| Dimensionar comercialmente por unidades verificadas | Os dados públicos têm datas e abrangências distintas | Projeções iniciais mais conservadoras e verificáveis |
+
+O produto deve exibir a identidade da AD Belém ou da unidade autorizada. **Koinonia permanece como nome interno do projeto.**
+
+## 13. Próximo levantamento e implantação gradual
+
+### Amostra inicial recomendada
+
+- Uma sede de setor.
+- Três congregações de portes e condições operacionais diferentes.
+- Uma secretaria de campo, para comparar autonomia e processos.
+- Representantes de secretaria, tesouraria, pastorado, departamentos e membros.
+
+Essa amostra serve à descoberta operacional; não deve ser apresentada como pesquisa estatística representativa de todo o ministério.
+
+### Insumos a solicitar
+
+| Insumo | O que resolve |
+|---|---|
+| Organograma atual e responsáveis | Valida níveis, funções e autoridade para homologação |
+| Cadastro oficial de unidades | Confirma igrejas ativas, vínculos e abrangência do piloto |
+| Calendário anual e rotina semanal | Revela recorrências, sobreposições e responsáveis |
+| Modelos de documentos | Expõe solicitações, aprovações e circulação entre unidades |
+| Regimentos e políticas aplicáveis | Delimita autonomia e acesso a informações |
+| Inventário básico de ferramentas e equipamentos | Orienta migração, treinamento e suporte |
+
+### Roteiro de validação
+
+1. **Piloto:** observar os processos e operar um escopo pequeno em um setor e suas congregações selecionadas.
+2. **Validação:** medir tempo gasto, retrabalho, conclusão das tarefas e uso recorrente; registrar diferenças entre unidades.
+3. **Padronização:** homologar regras, materiais de treinamento, importação e suporte com os responsáveis.
+4. **Expansão:** replicar por setores e, depois, adaptar para campos conforme a autonomia efetivamente encontrada.
+
+O primeiro marco deve ser um mapa operacional validado, com unidades, pessoas responsáveis, documentos e agenda. A pesquisa pública orienta esse trabalho, mas não substitui a participação da secretaria e da liderança.
+
+## 14. Fontes consultadas
+
+Os links abaixo correspondem às fontes da pesquisa consolidada. Datas indicadas são de publicação ou do período explicitamente documentado; páginas sem data não foram tratadas como censos atuais.
+
+### S1
+
+[AD Belém celebra 90 anos de vida do Pr. José Wellington Bezerra da Costa](https://ad.org.br/ad-belem-celebra-90-anos-de-vida-do-pr-jose-wellington-bezerra-da-costa/) — sede; 15/10/2024. Referência às 2.500 igrejas na capital e Grande São Paulo.
+
+### S2
+
+[Participe da campanha SOS Rio Grande do Sul](https://ad.org.br/participe-da-campanha-sos-rio-grande-do-sul/) — sede; 13/05/2024. Setores, campos e mobilização de doações.
+
+### S3
+
+[CONFRADESP em Revista — nº 02, outubro de 2017](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf) — publicação institucional comemorativa dos 90 anos; especialmente página impressa 16. Números históricos e organização em setores e campos. O conteúdo relevante foi localizado na indexação do PDF; a abertura integral apresentou limite de tamanho durante a pesquisa.
+
+### S4
+
+[Transição pastoral no Setor de Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/) — sede; 01/04/2026. Setor 05, 70 congregações e mudança de direção.
+
+### S5
+
+[Pastor Presidente](https://ad.org.br/pastor-presidente/) — sede; página biográfica sem data clara de atualização. História da presidência e números apresentados em contexto histórico.
+
+### S6
+
+[AD Ministério do Belém inaugura novo templo em SP](https://ad.org.br/ad-ministerio-do-belem-inaugura-novo-templo-em-sp/) — sede; novembro de 2023. Aniversário, inauguração e participação dos departamentos.
+
+### S7
+
+[Culto de ação de graças celebra 92 anos de vida do pastor José Wellington](https://ad.org.br/culto-de-acao-de-gracas-celebra-92-anos-de-vida-do-pastor-jose-wellington/) — sede; 2026. Liderança e participação musical e institucional.
+
+### S8
+
+[Diretório de igrejas e setores](https://ad.org.br/locations/) — sede; diretório online. Exemplos de localização, sem inferência de total pela paginação.
+
+### S9
+
+[Sobre o CREIO Guarulhos](https://www.creioguarulhos.com.br/sobre) — departamento local. Estrutura e polos regionais; a página identifica seus números de participantes como referentes ao início de 2023.
+
+### S10
+
+[Eventos — AD Belém, Setor 25, Caieiras](https://adcaieiras.org.br/eventos/) — calendário de 2025. Exemplos de grupos e atividades.
+
+### S11
+
+[Fajardo, Maxwell Pinheiro. “Onde a luta se travar”: a expansão das Assembleias de Deus no Brasil urbano (1946–1980)](https://repositorio.unesp.br/server/api/core/bitstreams/e46581bd-a24a-4921-b194-0130f979137f/content) — tese de doutorado, UNESP, 2015. Especialmente páginas impressas 162–175 para organização e diferenças sociais. Contexto acadêmico, não levantamento demográfico atual.
+
+### S12
+
+[A Igreja — AD Jundiaí](https://www.adjundiai.org.br/a-igreja-2) — apresentação institucional. Vínculo com o Ministério do Belém, história, ensino e música.
+
+### S13
+
+[AD Belém Campinas](https://adbelemcampinas.org/) — site institucional. Presença local e estrutura apresentada; conteúdo localizado também pela indexação da página.
+
+### S14
+
+[CONFRADEMS-80 — CGADB](https://cgadb.org.br/confradems-80/) — registro institucional da convenção e lideranças.
+
+### S15
+
+[CONFRADEMS](https://confradems.com.br/) — página institucional de inscrições, com menção a evento no Ministério do Belém em Nova Andradina/MS.
+
+### S16
+
+[Sobre nós — AD Belém USA](https://adbelem.org/about.php) — estrutura nos Estados Unidos. Seu conteúdo não foi usado para estimar o tamanho atual do ministério brasileiro.
+
+### S17
+
+[Estatuto — CONFRADESP](https://confradesp.com.br/estatuto/) — texto institucional publicado. Consultar a versão vigente e os documentos das igrejas antes de definir regras operacionais ou jurídicas.
+
+### S18
+
+[Vem aí! Mais um pré-encontro da UMADEB](https://ad.org.br/vem-ai-mais-um-pre-encontro-da-umadeb/) — sede; 10/06/2024. Regional central composta por 23 setores.
+
+### S19
+
+[Nosso credo](https://ad.org.br/nosso-credo/) — sede. Referência doutrinária institucional.
+
+### S20
+
+[“Como subiu, Jesus voltará”: encontro da UFADEB 14 reforça esperança da volta de Cristo](https://ad.org.br/como-subiu-jesus-voltara-encontro-da-ufadeb-14-reforca-esperanca-da-volta-de-cristo/) — sede; 03/06/2025, sobre evento de maio de 2025.
+
+### S21
+
+[Juventude assembleiana celebra o 43º encontro](https://ad.org.br/juventude-assembleiana-celebra-o-43o-encontro/) — sede; julho de 2024. Programação e organização da UMADEB.
+
+### S22
+
+[Jornal AD Belém](https://ad.org.br/jornal-ad-belem/) — índice institucional das edições. Referências de 2026 a encontros e aniversários; não confundir mês da edição com data exata de cada evento.
+
+### S23
+
+[Programação da sede — Assista ao vivo](https://ad.org.br/watch-live/) — agenda institucional sem data clara de atualização. Confirmar horários antes de divulgar eventos futuros.
+
+### S24
+
+[Horários dos cultos — AD Jundiaí](https://www.adjundiai.org.br/horarios-de-cultos) — quadro por congregação. Exemplos de variação local.
+
+### S25
+
+[Censo Demográfico 2022 — Religiões: resultados preliminares da amostra](https://www.ibge.gov.br/estatisticas/sociais/populacao/22827-censo-demografico-2022.html?edicao=43582&t=resultados) — IBGE; divulgação de 2025. A descrição metodológica consultada apresenta grandes grupos religiosos, sem denominações específicas; conteúdo recuperado pela indexação, com bloqueio de acesso direto durante a pesquisa.
