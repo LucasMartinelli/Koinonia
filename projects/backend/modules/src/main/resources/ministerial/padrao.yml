@@ -1,0 +1,23 @@
+# Pacote ministerial padrão — neutro e fictício. A configuração real da instância
+# vive fora do núcleo, indicada por koinonia.ministerial.configuracao.
+slug: organizacao-exemplo
+nomeExibido: Organização Exemplo
+tiposUnidade:
+  - SEDE
+  - CONGREGACAO
+  - PONTO_DE_PREGACAO
+  - MINISTERIO
+categoriasVinculo:
+  - MEMBRO
+  - CONGREGADO
+  - VISITANTE
+  - AUXILIAR
+tiposGrupo:
+  - DEPARTAMENTO
+  - EQUIPE
+  - CLASSE
+  - CONJUNTO
+identidadeVisual:
+  corPrimaria: "#2F5D8C"
+  corSecundaria: "#8C5A2F"
+  familiaTipografica: sistema

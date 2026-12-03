@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: koinonia-worker
+  main:
+    web-application-type: none
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/koinonia}
+    username: ${DATABASE_USER:koinonia}
+    password: ${DATABASE_PASSWORD:koinonia}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: false
+
+server:
+  port: ${SERVER_PORT:8081}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9081}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+koinonia:
+  worker:
+    intervalo-ms: ${WORKER_INTERVALO_MS:2000}
+    lote: ${WORKER_LOTE:10}
+    max-tentativas: ${WORKER_MAX_TENTATIVAS:8}
+  notificacao:
+    email:
+      falhar: ${EMAIL_FALHAR:false}

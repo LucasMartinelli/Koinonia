@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: koinonia-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/koinonia}
+    username: ${DATABASE_USER:koinonia}
+    password: ${DATABASE_PASSWORD:koinonia}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+koinonia:
+  identidade:
+    provedor: ${IDENTIDADE_PROVEDOR:dev}
+  notificacao:
+    email:
+      falhar: ${EMAIL_FALHAR:false}
