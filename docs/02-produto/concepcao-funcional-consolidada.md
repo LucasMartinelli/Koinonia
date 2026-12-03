@@ -4,7 +4,7 @@
 >
 > Documento de concepção funcional. Consolida a pesquisa inicial e as ideias discutidas nesta conversa. Organiza **43 funcionalidades em 15 módulos**, com usuários, níveis institucionais, interfaces, limites de acesso, dependências e evolução.
 >
-> Projeto interno: **Koinonia**. A experiência apresentada às igrejas e aos membros deve usar a identidade da **AD Belém**, do setor ou da igreja, conforme padrão institucional aprovado.
+> Projeto interno: **Koinonia**. A experiência apresentada às igrejas e aos membros deve usar a identidade do ministério contratante — na primeira instância, a **AD Belém** — e, quando autorizado, do setor ou da igreja. O núcleo funcional deve permanecer reutilizável por outros ministérios assembleianos.
 >
 > Status: proposta para validação com secretaria, pastoreado, tesouraria e lideranças. Não é um regimento institucional, escopo contratual fechado nem compromisso de desenvolver todas as funcionalidades no primeiro lançamento.
 >
@@ -21,6 +21,8 @@
 **Esforço:** grande para a visão completa; controlável por módulos e implantação em ondas. Integração, migração, regras de acesso e suporte são parte do esforço.
 
 **Escopo institucional inicial:** AD Belém, com piloto em um setor e algumas congregações, expansão pela capital e demais unidades mediante homologação. A ambição de expansão para o ministério inteiro não pressupõe que todas as unidades tenham a mesma autonomia, contrato ou rotina.
+
+**Adaptação multi-ministério:** o público-alvo é o segmento das Assembleias de Deus, composto por ministérios independentes, cada um com liderança, hierarquia, regras e identidade próprias. Belém é a primeira instância; Santo Amaro, Madureira, Vitória em Cristo e outros podem se tornar instâncias futuras. Essa visão não amplia o piloto: ela exige que regras específicas sejam configuráveis e que o núcleo não carregue o Belém como constante.
 
 ## 2. Estrutura da AD Belém: evidência e modelo de trabalho
 
@@ -39,7 +41,8 @@ As notícias exemplificam a estrutura; seus números históricos não são usado
 
 | Conceito | Significado neste documento |
 |---|---|
-| **Ministério / administração principal** | Âmbito de coordenação institucional da AD Belém contemplado no projeto |
+| **Ministério / administração principal** | Nível de coordenação central dentro de uma instância; no piloto, a administração da AD Belém. Não é sinônimo de ministério cliente |
+| **Ministério cliente / instância** | Organização independente das Assembleias de Deus atendida por uma implantação do produto; no piloto, a AD Belém. Outros ministérios não são unidades dentro da árvore do Belém |
 | **Sede principal** | Pode indicar a administração ministerial ou o templo principal; a interface precisa esclarecer qual contexto está aberto |
 | **Setor** | Agrupamento administrativo regional de congregações, com direção e sede setorial |
 | **Sede do setor** | Igreja/local que abriga a coordenação do setor e também tem membros, departamentos e cultos próprios |
@@ -67,7 +70,7 @@ O diagrama representa o recorte do piloto, não o organograma nacional completo.
 
 **Exemplo de interface:** uma pessoa autorizada na sede setorial pode escolher “Igreja local — sede do setor” ou “Gestão do setor”. No primeiro contexto ela vê os membros daquela igreja; no segundo, pendências e consolidados das congregações autorizadas.
 
-**Expansão:** permitir tipos de unidade e vínculos homologados, com vigência. Não impor a todos os campos a sequência campo → setor → congregação. Não criar, por antecipação, um editor irrestrito de hierarquias e regras.
+**Expansão:** permitir tipos de unidade e vínculos homologados, com vigência. Não impor a todos os campos a sequência campo → setor → congregação. Não criar, por antecipação, um editor irrestrito de hierarquias e regras. A mesma restrição vale entre ministérios: não tratar a árvore da AD Belém como modelo universal nem compartilhar dados apenas por pertencerem ao mesmo segmento denominacional.
 
 ### 2.4 Duas dimensões que se cruzam
 
@@ -93,6 +96,8 @@ O produto é integrado, mas não precisa expor a mesma tela para todos. Recomend
 
 **“No app do pastor/pregador/líder” não obriga aplicativos distintos.** O mesmo usuário pode ser membro, professor e pregador. Os menus e ações disponíveis acompanham os papéis e o contexto selecionado.
 
+**No painel web administrativo, a mesma regra vale para secretaria, tesouraria, pastorado e coordenação.** A unidade de construção é um único backoffice modular; “perfil” é uma combinação de papel, escopo, departamento, unidade e vigência, não um aplicativo separado nem um enum fixo de segurança. A primeira implementação deve prototipar essas diferenças em um backoffice 100% mockado, com navegação e fluxos adaptados por perfil antes da integração com a API real. Ver [ADR-0001](../04-decisoes/adr-0001-backoffice-unico-modular.md) e [spec do backoffice mockado](../03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md).
+
 ### 3.1 Experiência móvel por perfil
 
 | Perfil | Prioridades no aplicativo |
@@ -116,7 +121,7 @@ Navegação base proposta para membros: **Início / Agenda / Meus grupos / Servi
 - Conteúdo público acessível por link; não exigir instalação para conhecer um evento.
 - Listas imprimíveis e atendimento assistido para quem não usa smartphone.
 - Identificar sempre a unidade, o alcance e a pessoa responsável pela ação.
-- Personalização controlada de marca, campos e modelos; não criar uma versão distinta de produto por igreja.
+- Personalização controlada de marca, campos e modelos; não criar uma versão distinta de produto por igreja. Entre ministérios, permitir pacotes de adaptação com tema, vocabulário, hierarquia e documentos próprios, sem hard-coding no núcleo.
 
 ## 4. Regras de identidade, acesso e circulação de dados
 
@@ -224,10 +229,10 @@ Organiza unidades e suas relações administrativas.
 - **Nível e alcance:** Principal e setor; local consulta e mantém campos delegados.
 - **Quem usa e quando:** Sede e secretaria, ao implantar ou reorganizar unidades.
 - **Dor e métrica:** Evitar cadastros e relatórios com escopos inconsistentes; medir unidades com estrutura validada.
-- **MVP da funcionalidade:** Árvore de unidades, códigos estáveis, responsáveis e situação.
-- **Depois:** Reorganizações com vigência e estruturas paralelas regionais.
-- **Dependências:** Organograma homologado; cadastro institucional.
-- **Risco e mitigação:** Não presumir que campo e setor sejam equivalentes nem que convenção seja sede; validar cada vínculo.
+- **MVP da funcionalidade:** Árvore de unidades, tipos homologados, códigos estáveis, responsáveis e situação.
+- **Depois:** Reorganizações com vigência, estruturas paralelas regionais e pacotes de estrutura por ministério.
+- **Dependências:** Organograma homologado; cadastro institucional; definição da instância ministerial.
+- **Risco e mitigação:** Não presumir que campo e setor sejam equivalentes, que convenção seja sede nem que a árvore da AD Belém sirva para outro ministério; validar cada vínculo.
 - **Esforço / prioridade / classificação:** G / P0 / Adaptação central.
 
 #### F02 — Papéis e acessos por escopo
@@ -560,8 +565,8 @@ Oferece uma experiência simples com conteúdo e serviços relevantes para cada 
 - **Dor e métrica:** Criar utilidade recorrente; medir uso semanal em ações úteis e conclusão de tarefas.
 - **MVP da funcionalidade:** Início, agenda, meus grupos/escalas e perfil; área pública; acesso web pelo celular.
 - **Depois:** Publicação nativa nas lojas, notificações avançadas e serviços adicionais.
-- **Dependências:** 03, 09, 10, 14 e 18; identidade visual aprovada; decisão sobre app existente.
-- **Risco e mitigação:** Não exigir instalação para ver eventos públicos; não prometer mesma capacidade offline/push em todos os dispositivos.
+- **Dependências:** 03, 09, 10, 14 e 18; pacote de identidade visual da instância aprovado; decisão sobre app existente.
+- **Risco e mitigação:** Não exigir instalação para ver eventos públicos; não prometer mesma capacidade offline/push em todos os dispositivos; não embutir nome, brasão, cores ou textos da AD Belém nos componentes compartilhados.
 - **Esforço / prioridade / classificação:** G / P0 recortado / Recorrente.
 
 #### F20 — Transmissões, notícias e materiais
@@ -910,7 +915,7 @@ Ajuda voluntários a concluir tarefas e indica quem resolve cada dúvida.
 
 ### M15 — Operação comercial do SaaS
 
-**Objetivo do módulo:** Administrar contratos, assinaturas e participação recorrente de canais.
+**Objetivo do módulo:** Administrar contratos, assinaturas, instâncias ministeriais e participação recorrente de canais.
 
 **Responsabilidade entre níveis:** Operação comercial e contratantes/beneficiários autorizados; fora das rotinas de membros.
 
@@ -924,7 +929,7 @@ Controla contratos e participação recorrente do canal separadamente do dinheir
 - **Nível e alcance:** Fornecedor, contratante e beneficiário; sem acesso pelo app geral de membros.
 - **Quem usa e quando:** Operação do SaaS e contratante em cada competência.
 - **Dor e métrica:** Evitar diferenças de cobrança e comissão; medir divergências entre recebido, devido e repassado.
-- **MVP da funcionalidade:** Contratante, unidades cobertas, valor, regra com vigência e extrato conferido.
+- **MVP da funcionalidade:** Contratante, instância/ministério, unidades cobertas, valor, regra com vigência e extrato conferido.
 - **Depois:** Cobrança automática e divisão de pagamentos quando justificadas.
 - **Dependências:** Contrato e beneficiários aprovados; meio de cobrança.
 - **Risco e mitigação:** Não misturar comissão comercial com dízimos ou repasse eclesiástico; acesso reservado e termos transparentes.
@@ -1031,6 +1036,7 @@ Responsabilidades: autor responde pelo envio; revisor decide publicação; mante
 | Tema | Estado | Diretriz |
 |---|---|---|
 | Foco AD Belém e identidade do cliente | Direção informada pelo usuário | Produto com marca institucional; nome interno não aparece para os usuários finais |
+| Adaptação para outros ministérios | Direção informada pelo usuário | Núcleo desacoplado; cada ministério como instância independente com configuração e tema próprios; fork apenas como exceção |
 | Sistema integrado e app dos membros | Direção informada pelo usuário | Compartilhar dados e processos, adaptando telas por papel |
 | Implantação top-down com piloto | Direção informada pelo usuário | Patrocínio central e execução em ondas |
 | Presença de setores, congregações e sede principal | Sustentada por fontes e contexto do usuário | Modelar contextos distintos de administração |
@@ -1038,7 +1044,8 @@ Responsabilidades: autor responde pelo envio; revisor decide publicação; mante
 | Pregadores, convites, sermões e materiais | Ideias solicitadas para o universo de funcionalidades | Incluídas no catálogo; não presumir todas no MVP |
 | Mesma base para acervo, kits e guias | Recomendação de produto | Reutilizar infraestrutura, separar públicos e curadoria |
 | Mesmo app com papéis adicionais | Recomendação de experiência | Evitar múltiplos apps sem necessidade comprovada |
-| Web móvel/PWA ou app nas lojas | Decisão técnica pendente | Validar integração ao app existente e requisitos reais de dispositivo |
+| Backoffice único e modular | Direção técnica registrada | Um shell de gestão com navegação por permissões/contexto; construção inicial 100% mockada conforme ADR-0001 |
+| Distribuição do app Flutter e adoção do Flutter Web | Decisão técnica pendente | Validar integração ao app existente, lojas e requisitos reais de dispositivo |
 | Fluxos documentais e aprovadores | Pendente de descoberta | Observar casos reais e exceções |
 | Preço e percentuais de participação | Pendente de formalização | Regras transparentes com vigência; nenhum valor é fixado aqui |
 | Prioridades P0/P1/P2 | Proposta inicial | Revisar com dados do piloto e situação dos sistemas existentes |
@@ -1068,6 +1075,8 @@ Recomendação: terceiro caminho, com diagnóstico do ambiente atual antes de de
 
 Hipótese: **um setor, sua igreja sede e 3–5 congregações piloto no total**, incluindo perfis de diferentes tamanhos e familiaridade digital. O setor coordena o piloto; sua igreja sede também participa como unidade local, sem dupla contagem.
 
+Antes do piloto operacional, um **backoffice navegável 100% mockado** deve validar a experiência dos vários perfis administrativos. Esse mock não amplia o núcleo fechado: tesouraria e demais módulos futuros aparecem apenas para testar navegação, limites de acesso e vocabulário, sem operação real.
+
 1. **M01:** estrutura inicial e permissões.
 2. **M02/M14:** cadastro mínimo, importação e conferência.
 3. **M03:** grupos e escala simples de uma ou duas equipes.
@@ -1096,7 +1105,7 @@ Não expandir o compromisso inicial por haver muitas ideias úteis. A ordem pode
 
 Tesouraria completa, conciliação automática, repasses automáticos, segurança infantil sem processo treinado, chat, rede social, marketplace, Bíblia/Harpa próprias, IA pastoral, transmissão própria, editor universal de processos e sincronização offline de toda a operação.
 
-A exclusão é de prioridade inicial, não promessa de nunca avaliar. Recursos já existentes podem ser acessados por link ou integração quando apropriado.
+A exclusão é de prioridade inicial, não promessa de nunca avaliar. Recursos já existentes podem ser acessados por link ou integração quando apropriado. Da mesma forma, operação comercial e implantação ativa em outros ministérios ficam fora do piloto; a separação entre núcleo e adaptação ministerial, porém, é uma restrição de desenho desde o início.
 
 ## 11. Implantação, homologação e adoção
 
@@ -1108,6 +1117,7 @@ A exclusão é de prioridade inicial, não promessa de nunca avaliar. Recursos j
 | Padronização | Papéis, importação, treinamento e suporte repetíveis | Nova unidade consegue iniciar pelo playbook |
 | Replicação | Segundo setor ou contexto diferente | Exceções resolvidas sem versões próprias do produto |
 | Expansão | Ondas para capital e demais unidades homologadas | Capacidade de migração, suporte, acesso e continuidade demonstrada |
+| Adaptação a segundo ministério | Provar reuso do núcleo em outra hierarquia e identidade | Configuração, tema e integrações alterados sem reescrever módulos centrais |
 
 Aprovação ministerial viabiliza rollout; não substitui validação operacional. Adotar nomes e fluxos reconhecíveis, designar um campeão por igreja e treinar por tarefa.
 
@@ -1159,7 +1169,7 @@ Requisitos de concepção:
 - Filas e estados pendentes claros; não confirmar offline uma ação que dependa de consistência imediata, como retirada infantil ou disponibilidade disputada.
 - Sem ranking de fé, espiritualidade, disciplina, contribuições ou popularidade de pregadores.
 
-**Infraestrutura:** preferir operação modular simples, evitar complexidade distribuída prematura e usar serviços existentes para vídeo, mapas/rotas, mensagens e pagamentos. Arquivos grandes e vídeo impactam custo; favorecer links e limites de armazenamento.
+**Infraestrutura:** preferir operação modular simples, evitar complexidade distribuída prematura e usar serviços existentes para vídeo, mapas/rotas, mensagens e pagamentos. Arquivos grandes e vídeo impactam custo; favorecer links e limites de armazenamento. Núcleo e configuração ministerial precisam ser separados desde o primeiro deploy. Uma instância por ministério é suficiente no início; multi-tenancy compartilhado não é requisito.
 
 **Integrações por ordem de necessidade:** CSV/PDF e links; e-mail transacional; calendário e notificações; pagamentos e conciliação; integrações de sistemas existentes mediante disponibilidade e autorização. Não pressupor que um fornecedor exponha API.
 
@@ -1209,6 +1219,7 @@ A pesquisa comparou nove fornecedores. A tabela abaixo preserva o benchmark, sem
 | Limites de acesso e atendimento | Responsáveis institucionais e privacidade | Matriz de papéis, dados e finalidades |
 | Contratante, preço e participação comercial | Patrocinador e responsáveis pelo contrato | Unidades cobertas, suporte, regras e beneficiários |
 | Tecnologia do app e integração existente | Produto, engenharia e responsáveis pelo app atual | Capacidades necessárias e condições de acesso |
+| Modelo de adaptação entre ministérios | Produto, engenharia e operação | Inventário de regras variáveis, pacote de configuração, isolamento de dados e critérios para extensão ou fork |
 | Rotina que define o piloto | Usuários operacionais e patrocinador | Frequência, tempo gasto, retrabalho e adesão |
 
 **Próximo passo prático:** observar uma transferência, um documento, uma escala, uma chamada/relatório de EBD e uma publicação entre igrejas; conversar com pregador e curador potencial; montar a matriz “já atende / atende parcialmente / falta” e selecionar o recorte do piloto.

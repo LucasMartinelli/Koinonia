@@ -10,11 +10,12 @@ Esta pasta deve concentrar os documentos necessários para transformar specs em 
 
 | Documento | Quando criar | Conteúdo |
 |---|---|---|
-| `plano-de-discovery-operacional.md` | Antes do piloto | Entrevistas, observação de rotinas, amostra de unidades e artefatos a coletar |
+| [Plano de descoberta operacional](plano-de-discovery-operacional.md) | Antes do piloto | Roteiro disponível para entrevistas, demonstrações, validação das entregas entre unidades e identificação dos sistemas em produção |
 | `diagnostico-sistemas-existentes.md` | Antes de decidir construir/integrar | ADBELEMSP, sistemas de secretaria/tesouraria, exportações, contratos e fonte oficial por domínio |
 | `plano-piloto.md` | Após aprovação do recorte | Unidades, participantes, cronograma, critérios de entrada/saída, riscos e rollback |
 | `plano-importacao.md` | Antes de importar dados | Origem, mapeamento, validação, deduplicação, amostra e responsáveis |
 | `plano-treinamento.md` | Antes da primeira onda | Trilhas por papel, materiais, atendimento assistido e suporte |
+| `pacote-adaptacao-ministerio.md` | Antes de replicar para outra instância | Tema, vocabulário, hierarquia, modelos, integrações, recursos habilitados e diferenças que exigem extensão |
 | `runbook-operacao.md` | Antes de produção | Incidentes, backup/restauração, suporte, rotinas e contatos |
 
 ## Critérios mínimos para iniciar um piloto
@@ -26,8 +27,11 @@ Esta pasta deve concentrar os documentos necessários para transformar specs em 
 - [ ] matriz inicial de acesso validada;
 - [ ] treinamento mínimo por papel preparado;
 - [ ] critérios de sucesso e de parada definidos;
-- [ ] processo de rollback/convivência documentado.
+- [ ] processo de rollback/convivência documentado;
+- [ ] pacote de configuração ministerial revisado, incluindo tema, hierarquia, modelos, integrações e recursos habilitados.
 
 ## Princípio
 
 Não medir implantação apenas por “sistema entregue”. Medir por **rotinas reais concluídas**, qualidade dos dados, adoção recorrente e redução verificável de retrabalho.
+
+Replicação dentro da AD Belém não é o mesmo que adaptação a outro ministério. Para expansão futura, medir também quanto da configuração pode mudar sem alteração de código. Um segundo ministério deve exigir nova instância, contrato, autoridade e pacote de adaptação — não recadastramento na árvore do Belém nem compartilhamento presumido de dados.

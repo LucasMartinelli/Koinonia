@@ -19,6 +19,8 @@ O Koinonia é o nome interno de uma proposta de plataforma integrada para apoiar
 
 A proposta inicial não é “construir tudo”. É validar um núcleo operacional em um setor e algumas congregações, começando pelo diagnóstico do que já existe — especialmente o ADBELEMSP — para decidir integrar, aproveitar, conviver ou substituir parcialmente.
 
+**Adaptação multi-ministério.** A AD Belém é o primeiro ministério e a primeira instância. Como as Assembleias de Deus se organizam em ministérios independentes — por exemplo Belém, Santo Amaro, Madureira e Vitória em Cristo — o produto deve nascer com o núcleo desacoplado das particularidades do Belém. A expansão para outros ministérios não é escopo do piloto, mas arquitetura, dados e design não podem inviabilizá-la.
+
 ## 2. Contexto e evidências
 
 Principais evidências já documentadas:
@@ -51,6 +53,7 @@ Problemas esperados a validar:
 | Facilitar participação | Membros encontram agenda, avisos, grupos e escalas em uma experiência única | Uso semanal em ações úteis; confirmações concluídas |
 | Apoiar coordenação sem invadir autonomia | Setor acompanha pendências autorizadas sem acesso irrestrito à operação local | Pendências resolvidas; revisão de permissões sem incidentes |
 | Validar implantação replicável | Aprender como importar, treinar e suportar congregações diferentes | Tempo até primeira rotina concluída; adoção por unidade |
+| Preservar núcleo reutilizável | Regras comuns separadas da configuração da AD Belém | Dependências hard-coded inventariadas; adaptação fictícia de tema/vocabulário validada |
 
 As metas numéricas ainda não devem ser fixadas antes da medição inicial do piloto.
 
@@ -96,7 +99,14 @@ A rotina administrativa deve ser escolhida com a secretaria. A transferência en
 - membros e líderes conseguem concluir ações úteis pelo celular;
 - secretarias conseguem operar uma rotina real com menos retrabalho;
 - dados importados são confiáveis o suficiente para uso;
-- a coordenação acompanha pendências sem assumir controle indevido das unidades.
+- a coordenação acompanha pendências sem assumir controle indevido das unidades;
+- as particularidades do Belém ficam concentradas em configuração institucional, não espalhadas pelo código.
+
+### 6.4 Backoffice mockado como primeira fatia de validação
+
+Antes de integrar autenticação, API e banco de dados reais, a primeira fatia de construção será um **backoffice web navegável 100% mockado**. Ele deve usar um único shell modular e dados fictícios para validar navegação, contexto por unidade, permissões aparentes e fluxos prioritários com vários perfis — secretaria local e setorial, tesouraria, pastorado, coordenação, liderança e administração da instância.
+
+A presença da tesouraria no mock serve para validar navegação, isolamento e vocabulário de uma onda futura; **não coloca tesouraria completa no piloto operacional**. Da mesma forma, o seletor de perfis do mock é uma ferramenta de demonstração, não um modelo de autenticação. O detalhamento está na [spec técnica e plano do backoffice mockado](../03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md) e a decisão de forma está registrada no [ADR-0001](../04-decisoes/adr-0001-backoffice-unico-modular.md).
 
 ## 7. Fora do primeiro corte
 
@@ -152,6 +162,14 @@ Requisitos transversais:
 - Possibilidade de atendimento assistido e listas impressas durante transição.
 - Evitar complexidade distribuída prematura; usar integrações para capacidades genéricas quando adequado.
 
+### 9.4 Portabilidade e adaptação entre ministérios
+
+- O núcleo deve modelar ministério/organização raiz, unidades, vínculos, papéis e processos sem nomes ou hierarquias fixos da AD Belém.
+- Tema, brasão, domínio, vocabulário, modelos documentais, fluxos homologados, integrações e recursos habilitados devem compor um pacote de adaptação da instância.
+- O piloto pode operar um único ministério por instância/banco; não é requisito construir multi-tenancy compartilhado. Ainda assim, dados, permissões e deployment precisam ter fronteira explícita para permitir instância independente ou evolução futura.
+- Forks devem ser exceção. Divergências devem ser resolvidas primeiro por configuração, composição de módulos ou pontos de extensão estáveis.
+- Nenhum compartilhamento de dados entre ministérios deve ser presumido; autoridade, contrato e tratamento de dados são próprios de cada instância.
+
 ## 10. Dependências e integrações
 
 Dependências críticas antes de implementar o piloto:
@@ -162,6 +180,7 @@ Dependências críticas antes de implementar o piloto:
 4. **Modelos reais de documentos:** cartas, certificados, transferências e autoridades emissoras.
 5. **Política de acesso:** papéis, escopos, exceções e revisão.
 6. **Responsáveis operacionais:** secretaria, tesouraria, liderança, curadores e suporte.
+7. **Inventário de adaptação ministerial:** quais regras, textos, modelos, hierarquias, integrações e elementos visuais são específicos da instância AD Belém.
 
 Ordem preferencial de integrações: CSV/PDF e links; e-mail transacional; calendário e notificações; pagamentos/conciliação em onda posterior; integrações com sistemas existentes somente quando houver disponibilidade e autorização.
 
@@ -193,6 +212,7 @@ Não usar abertura de notificação como prova de leitura nem frequência como m
 | Baixa adoção local | Piloto inconclusivo | Treinamento, atendimento assistido e escolha de rotinas com dor real |
 | Diferenças entre congregações | Regras rígidas não aderem | Separar exigência institucional de preferência local |
 | Promessas públicas antecipadas | Expectativa incorreta | Comunicação como proposta/piloto; matriz de mensagens aprovada |
+| Acoplamento ao Belém | Reescrita ou fork difícil de manter ao atender outro ministério | Tokens semânticos, configuração versionada, hierarquia modelável e inventário de dependências específicas |
 
 ## 13. Decisões pendentes
 
@@ -206,8 +226,9 @@ As decisões abaixo estão registradas também no [log de decisões](../04-decis
 6. Política editorial para acervo e materiais.
 7. Matriz final de acesso a dados sensíveis.
 8. Contratante, modelo comercial e responsabilidades de suporte.
-9. Tecnologia de app e possível integração com ADBELEMSP.
+9. Distribuição do app Flutter, adoção do Flutter Web e possível integração com o ADBELEMSP.
 10. Rotina administrativa escolhida para o piloto.
+11. Modelo de adaptação para outros ministérios: configuração por instância, extensão ou fork.
 
 ## 14. Critérios para sair da fase de PRD
 

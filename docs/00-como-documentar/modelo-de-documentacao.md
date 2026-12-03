@@ -63,6 +63,7 @@ Cada camada responde uma pergunta diferente. Misturar tudo em um único document
 ### 4.3 Uma spec técnica está pronta quando tiver
 
 - arquitetura proposta e limites dos módulos;
+- separação entre núcleo, configuração ministerial e instância;
 - modelo de dados e regras de retenção;
 - integrações e contratos esperados;
 - segurança, permissões e privacidade;
@@ -104,6 +105,7 @@ Use nomes estáveis, em minúsculas, sem datas no nome:
 5. **Documentar exceções.** Em processos eclesiásticos, exceções e casos de borda costumam ser mais importantes que o caminho feliz.
 6. **Registrar reversibilidade.** Decisões de migração, integração e contrato precisam indicar como desfazer ou conviver.
 7. **Escrever para pessoas não técnicas quando possível.** A validação depende de secretaria, tesouraria, pastorado e lideranças.
+8. **Classificar o que é núcleo e o que é ministério.** Em specs e ADRs, registrar se cada regra pertence ao núcleo reutilizável, à configuração da instância AD Belém ou a uma exceção local. Isso preserva a adaptação futura para outros ministérios sem impor multi-tenancy prematuro.
 
 ## 7. Estrutura ideal de pastas
 

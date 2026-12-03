@@ -1,0 +1,101 @@
+{
+  "@@locale": "pt",
+  "appTitle": "AD Belém",
+  "ministryName": "AD Belém",
+  "ministryUnitName": "Templo Central — Sé",
+  "tabHome": "Início",
+  "tabAgenda": "Agenda",
+  "tabGroups": "Meus grupos",
+  "tabServing": "Serviços",
+  "tabProfile": "Perfil",
+  "personaVisitor": "Visitante",
+  "personaMember": "Membro",
+  "personaLeader": "Líder de ministério",
+  "personaPastor": "Pastor dirigente",
+  "personaPickerTitle": "Entrar como",
+  "personaPickerSubtitle": "Protótipo com dados fictícios — escolha um perfil para explorar cada jornada.",
+  "mockBanner": "Dados fictícios",
+  "homeGreeting": "Paz, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "homeNextService": "Próximo culto",
+  "homeYourScales": "Suas escalas",
+  "homeLatestNotices": "Últimos avisos",
+  "homeQuickLinks": "Acesso rápido",
+  "@homeQuickLinks": {
+    "description": "Título da grade de atalhos na home"
+  },
+  "noticesShort": "Avisos",
+  "groupsShort": "Grupos",
+  "@groupsShort": {
+    "description": "Rótulo curto para grupos (atalhos)"
+  },
+  "@noticesShort": {
+    "description": "Rótulo curto para avisos (atalhos)"
+  },
+  "homeNoScales": "Você não tem escalas neste período.",
+  "homeSeeAll": "Ver tudo",
+  "agendaTitle": "Agenda",
+  "agendaFilterAll": "Todos",
+  "agendaFilterServices": "Cultos",
+  "agendaFilterEvents": "Eventos",
+  "agendaFilterRehearsals": "Ensaios",
+  "agendaEmpty": "Nada programado neste período.",
+  "agendaClearFilters": "Limpar filtros",
+  "groupsTitle": "Meus grupos",
+  "groupsEmptyVisitor": "Entre como membro para ver seus grupos e ministérios.",
+  "groupMembersCount": "{count} participantes",
+  "@groupMembersCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "servingTitle": "Serviços",
+  "servingNextScale": "Próximas escalas",
+  "servingConfirmPresence": "Confirmar presença",
+  "servingSending": "Enviando…",
+  "servingConfirmed": "Presença confirmada",
+  "servingConfirmedMessage": "Presença confirmada para {date}.",
+  "@servingConfirmedMessage": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "servingDecline": "Não poderei ir",
+  "servingConnectionErrorTitle": "Falha na conexão",
+  "servingConnectionError": "Não foi possível confirmar sua presença. Tente novamente.",
+  "servingRetry": "Tentar novamente",
+  "servingScaleChanged": "Sua escala foi alterada pelo líder. Confira o novo horário.",
+  "servingEmpty": "Você não tem escalas neste período.",
+  "servingUnauthorized": "Apenas membros escalados vem esta área. Entre como membro para explorar.",
+  "servingRole": "Função",
+  "servingCallTime": "Chegada",
+  "servingStartTime": "Início",
+  "noticesTitle": "Avisos",
+  "noticesEmpty": "Nenhum aviso por aqui ainda.",
+  "profileTitle": "Perfil",
+  "profileSection": "Conta",
+  "profileSwitchPersona": "Trocar de perfil",
+  "profileAbout": "Sobre este protótipo",
+  "profileAboutBody": "Protótipo navegável do aplicativo de membros. Todos os dados são fictícios e nada é enviado a servidores.",
+  "profileNotifications": "Notificações",
+  "profilePushNotices": "Avisos da igreja",
+  "profilePushScales": "Lembretes de escala",
+  "publicWelcomeTitle": "Bem-vindo à {ministry}",
+  "@publicWelcomeTitle": {
+    "placeholders": {
+      "ministry": {}
+    }
+  },
+  "publicWelcomeBody": "Acompanhe cultos e eventos, conheça nossos grupos e visite-nos.",
+  "publicVisitUs": "Como chegar",
+  "publicServices": "Cultos",
+  "publicEnter": "Entrar",
+  "commonCancel": "Cancelar",
+  "commonConfirm": "Confirmar",
+  "commonLoading": "Carregando",
+  "commonBack": "Voltar"
+}

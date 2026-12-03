@@ -22,7 +22,7 @@ Resuma o problema técnico e os requisitos funcionais/não funcionais que precis
 
 ## 3. Arquitetura proposta
 
-Descreva componentes, limites e fluxo de dados. Inclua diagrama se necessário.
+Descreva componentes, limites e fluxo de dados. Inclua diagrama se necessário. Separe explicitamente núcleo, pacote de configuração ministerial e deployment/instância. Identifique o que é hard-coded propositalmente no piloto e o custo de removê-lo.
 
 ```text
 [componente] → [serviço] → [armazenamento]
@@ -43,7 +43,7 @@ Descreva componentes, limites e fluxo de dados. Inclua diagrama se necessário.
 ## 6. Segurança e privacidade
 
 - autenticação/autorização;
-- isolamento por unidade/escopo;
+- isolamento por ministério/instância, unidade e escopo;
 - dados sensíveis e minimização;
 - criptografia/proteção de arquivos;
 - auditoria;
@@ -88,6 +88,7 @@ Descreva componentes, limites e fluxo de dados. Inclua diagrama se necessário.
 ## 11. Rollout
 
 - ambientes;
+- instância/ministério-alvo e compatibilidade da configuração;
 - feature flags ou migração por ondas;
 - critérios de entrada/saída;
 - monitoramento após lançamento.

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Koinonia
-description: Sistema visual em validação para a secretaria, a área do membro e as páginas públicas da AD Belém em São Paulo.
+description: Sistema visual em validação para a secretaria, a área do membro e as páginas públicas de ministérios assembleianos, com a AD Belém como primeira instância.
 # Início dos valores gerados por tokens:generate
 colors:
   primary: "#005AAA"
@@ -118,11 +118,11 @@ components:
 
 **Em cada tarefa, deixe visíveis a unidade, o estado e a próxima ação permitida.** Uma secretária que trabalha pela sede e pelo setor precisa saber em nome de quem está agindo. Um membro que abre a escala no celular precisa reconhecer o ensaio e saber se a resposta foi recebida. A assinatura institucional identifica quem oferece o serviço. A hierarquia da tela acompanha a tarefa.
 
-**Em validação · 2 de dezembro de 2026 · Tema claro para web responsiva.** Koinonia é o nome interno do projeto. A pesquisa registra evidências públicas do Ministério do Belém em São Paulo. A seção 8 propõe tokens para o produto. Este guia usa essa proposta e especifica como aplicá-la nas primeiras telas. A identidade externa, o uso por unidade e as regras oficiais do brasão dependem de validação institucional. [Pesquisa visual](design/official-tokens.md) · [PRD do piloto](docs/02-produto/prd-plataforma-integrada.md)
+**Em validação · 2 de dezembro de 2026 · Tema claro para web responsiva.** Koinonia é o nome interno do projeto. A pesquisa registra evidências públicas do Ministério do Belém em São Paulo, primeira instância de referência. A seção 8 propõe o tema Belém. Este guia usa essa proposta e especifica como aplicá-la nas primeiras telas. A camada semântica deve permanecer estável para outros ministérios; cores, tipografia, assets e textos de marca pertencem ao pacote da instância. A identidade externa, o uso por unidade e as regras oficiais do brasão dependem de validação institucional. [Pesquisa visual](design/official-tokens.md) · [PRD do piloto](docs/02-produto/prd-plataforma-integrada.md)
 
-**Para implementar uma tela**, escolha o componente pela função e confira seus estados em *Components*. Use as variáveis semânticas da distribuição CSS ou as exportações TypeScript. Por exemplo, a cor de fundo de `components.button-primary` resolve para `colors.primary`, que corresponde a `--color-brand-primary` e referencia `--adb-blue-600`. As outras chaves de `colors` correspondem a `--color-<papel>`. [Guia de integração e validação](design-system/README.md)
+**Para implementar uma tela**, escolha o componente pela função e confira seus estados em *Components*. Use as variáveis semânticas da distribuição CSS ou as exportações TypeScript. Por exemplo, a cor de fundo de `components.button-primary` resolve para `colors.primary`, que corresponde a `--color-brand-primary` e, no tema Belém, referencia `--adb-blue-600`. As outras chaves de `colors` correspondem a `--color-<papel>`. [Guia de integração e validação](design-system/README.md)
 
-**Para alterar o sistema**, edite os primitivos e as métricas no JSON compartilhado e os aliases de cor no JSON do tema claro. A geração atualiza CSS, TypeScript e a região do YAML acima que vai de `colors` a `spacing`. As receitas em `components` e as orientações de uso são editadas neste documento. O YAML permite que uma ferramenta leia o sistema mesmo quando recebe apenas este arquivo. [Tokens compartilhados](design-system/themes/tokens.shared.json) · [Tema claro](design-system/themes/tokens.light.json) · [Formato DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)
+**Para alterar o sistema**, edite os primitivos e as métricas no JSON compartilhado e os aliases de cor no JSON do tema claro. A geração atualiza CSS, TypeScript e a região do YAML acima que vai de `colors` a `spacing`. As receitas em `components` e as orientações de uso são editadas neste documento. Para adaptar outro ministério, crie primitivos, assets e um mapeamento de aliases próprios; não edite receitas de componentes nem referencie `--adb-*` nelas. O YAML permite que uma ferramenta leia o sistema mesmo quando recebe apenas este arquivo. [Tokens compartilhados](design-system/themes/tokens.shared.json) · [Tema claro](design-system/themes/tokens.light.json) · [Formato DESIGN.md](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md)
 
 | Área proposta | Primeira informação | Organização da tela |
 |---|---|---|
@@ -131,6 +131,8 @@ components:
 | Pública · `/publico/` | Horário, local e congregação | Leitura aberta de conteúdo publicado. Exibir endereço e horários sem exigir conta. |
 
 As três áreas seguem a proposta de frontend do piloto. A especificação funcional da tarefa determina campos, papéis e transições. [Arquitetura do MVP](docs/03-especificacoes/tecnicas/spec-tecnica-arquitetura-alto-nivel-mvp.md) · [Catálogo funcional](docs/02-produto/concepcao-funcional-consolidada.md)
+
+A área **Gestão** é um único shell modular, não um conjunto de aplicativos separados por secretaria, tesouraria ou setor. A navegação deve deixar sempre visíveis unidade, papel e contexto em uso. No backoffice 100% mockado, o seletor de perfil/contexto é apenas ferramenta de demonstração; na experiência real, esses dados virão da sessão e das concessões. [Plano do backoffice mockado](docs/03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md)
 
 ## Colors
 
@@ -170,6 +172,8 @@ Razões de contraste em sRGB para cores opacas. Para texto comum, adote 4,5:1 co
 | Reprodução em uma tinta escura | [Versão monocromática](design/referencias-assets/logo-ad-belem-2024-mono.png) |
 
 O cabeçalho institucional segue a família clássica. O app ADBELEMSP usa a família moderna, com outro desenho do templo e outra paleta. Escolha uma família para cada composição. Os primitivos `--adb-modern-*` registram cores medidas no arquivo. Para compor a UI, escolha os aliases semânticos do tema. Preserve o arquivo, a proporção e as cores. Quando a imagem for a única identificação, forneça o nome da instituição como texto alternativo. Se o mesmo nome já estiver ao lado no mesmo link, use `alt=""` na imagem. Confira a legibilidade no tamanho final. A comunicação do ministério ainda precisa confirmar área de proteção, tamanho mínimo e autorização de uso. Rádio, TV, jornal e outras convenções têm identidades próprias. [Inventário e procedência dos arquivos](design/referencias-assets/FONTES.md)
+
+Os arquivos acima pertencem ao pacote de marca da AD Belém. Componentes do núcleo devem consumir slots configuráveis — logo horizontal, brasão, ícone e nome exibido — não estes caminhos diretamente. Outro ministério deve fornecer assets autorizados e textos alternativos próprios.
 
 ## Typography
 
@@ -253,5 +257,6 @@ Implemente a confirmação com formulário funcional por teclado e por toque. Se
 - Usar texto branco em amarelo ou laranja, verde de sucesso para texto pequeno ou a borda sutil como único limite de um campo claro.
 - Declarar confirmação local enquanto a resposta do servidor é desconhecida, ou exibir “Nenhum resultado” para uma consulta que falhou.
 - Promover uma amostra do painel a token institucional. Uma nova escala, tema escuro ou variante de marca exige finalidade, pares de contraste e registro de origem.
+- Referenciar primitivos `--adb-*`, caminhos de assets ou o nome da AD Belém em componentes compartilhados. Componentes usam aliases semânticos e slots; o tema/pacote da instância resolve os valores.
 
 **Manutenção.** Se a evidência institucional mudar, atualize a pesquisa e identifique quais papéis semânticos ela afeta. Se a mudança for uma decisão do Koinonia, registre-a como proposta de produto, edite os tokens-fonte, regenere os arquivos derivados e confira a validação. Atualize as receitas e as amostras que usam a decisão e repita os testes dos pares afetados. O histórico de marca e o contrato de implementação têm finalidades distintas.

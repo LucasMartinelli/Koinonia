@@ -18,6 +18,8 @@
 
 **Recomendação:** desenvolver sob medida os processos efetivamente diferenciados da AD Belém e usar integrações para capacidades genéricas. A aprovação da sede deve viabilizar a implantação em ondas; não substitui validação da rotina local.
 
+**Restrição de arquitetura:** “sob medida” significa aderente à operação assembleiana, não hard-coded ao Belém. Estruturas, termos, modelos documentais, identidade visual e integrações específicas do ministério devem ficar isolados em configuração da instância. A hipótese de negócio pressupõe que outros ministérios independentes possam adotar instâncias próprias sem reescrever o núcleo.
+
 ## 2. Achado que altera o ponto de partida
 
 Já existe o **ADBELEMSP**, encontrado na Google Play e na App Store. A descrição anuncia localização de igrejas, carteira digital, pedidos de transferência, cartas de recomendação e grupos. A Google Play aponta o site ad.org.br e o contato da sede; o desenvolvedor é Going2. [S01–S02]
@@ -31,6 +33,8 @@ O site institucional lista setores e departamentos como círculo de oração, jo
 Não confundir Ministério do Belém, em São Paulo, com outras organizações que utilizam “Belém” no nome.
 
 ## 3. Método e limites
+
+O levantamento operacional de 03/12/2026 ampliou o inventário com tutoriais históricos do ERP do Belém, materiais do Setor 14, aplicações de ensino e exemplos de campos do interior. Cada registro identifica quem o publicou e o que ainda depende de demonstração. [Secretaria e sistemas existentes](operacao-ad-belem/secretaria-e-sistemas.md) · [Tesouraria e patrimônio](operacao-ad-belem/tesouraria-e-patrimonio.md)
 
 Foram examinadas páginas e documentações públicas de **nove fornecedores**: inChurch, Eklesia, Atos6, Prover, SIGE Igrejas, Religio, Pastorear, Planning Center e ChurchTools. Também foram consultadas as fichas de ADBELEMSP e IEADC e fontes institucionais/legais.
 
@@ -94,6 +98,8 @@ Separar conceitualmente:
 - **Unidade e entidade jurídica:** não presumir correspondência de um para um.
 
 O compartilhamento entre unidades deve acontecer por operações autorizadas e consultas específicas. Um cadastro lógico integrado não significa uma ficha pessoal aberta a todo o ministério.
+
+No contexto das Assembleias de Deus, ministérios como Belém, Santo Amaro, Madureira e Vitória em Cristo são organizações independentes, com liderança e regras próprias. Portanto, um ministério não deve ser modelado como simples congregação de outro. O piloto do Belém deve ter uma instância raiz própria; futuros ministérios podem receber instâncias separadas e pacotes de configuração específicos.
 
 | Experiência | Conteúdo prioritário |
 |---|---|
@@ -660,9 +666,11 @@ Isso não é certificação de conformidade; é um conjunto de decisões para or
 
 Começar com uma aplicação modular e operação simples, sem exigir microserviços. Ter uma base lógica consistente, armazenamento de anexos controlado, observabilidade básica e processos de recuperação.
 
+Essa simplicidade não significa acoplar o código ao Belém. Separar núcleo, configuração ministerial e deployment: tema/identidade, hierarquia, vocabulário, templates e integrações variam por instância. Um fork deve ser exceção para divergência de produto que não caiba em configuração ou extensão estável.
+
 Usar provedores existentes para vídeo, mapas/rotas, e-mail e pagamentos quando necessário. No início, compartilhar links pelo WhatsApp pode resolver a divulgação; automação oficial deve ser uma integração posterior com custos e regras próprios.
 
-A experiência móvel pode começar pela web/PWA se os testes de uso forem satisfatórios. Publicação nas lojas deve considerar o app existente, propriedade das contas, notificações e manutenção; não é decisão apenas de framework.
+A experiência móvel pode incluir um canal Flutter Web se os testes de uso forem satisfatórios. Publicação nas lojas deve considerar o app existente, propriedade das contas, notificações e manutenção; não é decisão apenas de framework.
 
 Não priorizar Bíblia/Harpa próprias, rede social, marketplace de profissionais, chat interno, IA pastoral, transmissão própria ou contabilidade completa. Podem aparecer em concorrentes, mas ampliam manutenção, moderação, licenciamento ou risco sem provar a principal hipótese do projeto.
 
@@ -671,6 +679,8 @@ Não priorizar Bíblia/Harpa próprias, rede social, marketplace de profissionai
 O patrocinador institucional, o contratante e quem paga podem ser atores diferentes. Precisam estar definidos antes de escalar.
 
 Hipótese inicial: contrato por setor/campo ou acordo institucional com unidades cobertas. Facilita implantação top-down, mas concentra receita e exige continuidade contratual. Não apresentar preço sem conhecer número de unidades, migração, suporte, custos de pagamentos e responsabilidades.
+
+Na expansão, cada ministério tende a ser contratante e instância independente, ainda que compartilhe o mesmo núcleo de software. O modelo comercial precisa distinguir licenciamento do núcleo, implantação, configuração ministerial, hospedagem e suporte; não presumir consolidação de dados entre ministérios.
 
 Separar três fluxos:
 

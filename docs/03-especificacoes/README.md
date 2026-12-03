@@ -13,7 +13,7 @@ Esta pasta transforma o PRD e o catálogo funcional em documentos implementávei
 | `funcionais/` | Fluxos, regras, permissões, estados, erros e critérios de aceite | “O que o sistema deve fazer?” |
 | `tecnicas/` | Arquitetura, dados, integrações, segurança, migração, testes e operação | “Como vamos construir e operar?” |
 
-Uma spec funcional não deve depender de uma tecnologia específica. Uma spec técnica não deve redefinir o escopo do produto.
+Uma spec funcional não deve depender de uma tecnologia específica. Uma spec técnica não deve redefinir o escopo do produto. Ambas devem separar o comportamento do núcleo da configuração da instância ministerial: quando uma regra for específica da AD Belém ou puder variar em outro ministério, isso precisa estar explícito.
 
 ## 2. Quando criar uma spec
 
@@ -52,6 +52,7 @@ funcionais/spec-piloto-agenda-avisos-e-grupos.md
 
 | Ordem | Spec/fatia | Funcionalidades relacionadas | Por quê |
 |---:|---|---|---|
+| 0 | [Backoffice navegável 100% mockado](./tecnicas/spec-tecnica-backoffice-mockado.md) | Transversal, em profundidade seletiva | Validar shell único, navegação, contexto e vários perfis antes da API |
 | 1 | Núcleo institucional e permissões | F01, F02 | Tudo depende de unidades, papéis e escopo |
 | 2 | Cadastro mínimo e importação | F03, F33 | Sem dados confiáveis não há piloto |
 | 3 | Grupos e escalas | F09, F10 | Valor recorrente para líderes e membros |
@@ -82,6 +83,7 @@ Use o [template de spec funcional](../99-templates/template-spec-funcional.md).
 
 - requisitos que a solução precisa atender;
 - arquitetura proposta e limites de módulos;
+- separação entre núcleo, configuração ministerial e deployment;
 - modelo de dados e retenção;
 - contratos/APIs e integrações;
 - segurança, permissões e privacidade;
@@ -99,4 +101,5 @@ Uma funcionalidade só deve ser considerada pronta para implementação quando:
 2. permissões e dados sensíveis estiverem explícitos;
 3. critérios de aceite forem verificáveis;
 4. dependências de integração/migração tiverem uma spec técnica ou ADR;
-5. houver dados fictícios para testes e demonstrações.
+5. houver dados fictícios para testes e demonstrações;
+6. as particularidades ministeriais estiverem classificadas como núcleo, configuração da instância ou exceção local.

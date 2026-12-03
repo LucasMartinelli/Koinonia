@@ -31,6 +31,13 @@ Incluir explicitamente quem **não** pode acessar.
 
 - 
 
+### Núcleo x adaptação ministerial
+
+- O que pertence ao núcleo reutilizável?
+- O que é configuração da instância AD Belém?
+- O que pode variar em outro ministério ou por unidade?
+- Existe alguma regra hard-coded propositalmente no piloto? Como será removida?
+
 ## 4. Conceitos e dados
 
 | Conceito/dado | Descrição | Sensível? | Fonte oficial |

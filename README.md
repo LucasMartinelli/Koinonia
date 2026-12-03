@@ -1,6 +1,8 @@
 # Koinonia
 
-Koinonia é o nome interno de uma plataforma em concepção para a Assembleia de Deus — Ministério do Belém, sediado em São Paulo. A proposta é oferecer um software como serviço (SaaS), com a identidade visual da AD Belém ou da unidade autorizada, para integrar o trabalho das secretarias, a coordenação entre igrejas e a participação dos membros.
+Koinonia é o nome interno de uma plataforma em concepção para ministérios das Assembleias de Deus. O primeiro ministério atendido é o Ministério do Belém, sediado em São Paulo. A proposta é oferecer um software como serviço (SaaS) white-label, com a identidade visual do ministério ou da unidade autorizada, para integrar o trabalho das secretarias, a coordenação entre igrejas e a participação dos membros.
+
+Outros ministérios — como Santo Amaro, Madureira ou Vitória em Cristo — devem poder adotar instâncias próprias com tema, vocabulário, hierarquia, modelos e integrações específicos. Essa adaptabilidade é um requisito de arquitetura, não um compromisso de expansão comercial no piloto.
 
 O projeto parte de uma hipótese a validar com as congregações. Reunir cadastros, agendas e solicitações em um só lugar pode reduzir o tempo gasto procurando informações e repetindo registros em sistemas, planilhas e grupos de mensagens.
 
@@ -20,17 +22,21 @@ O piloto reuniria cadastro básico, grupos, escalas, agenda e avisos. As secreta
 
 ## Arquitetura preliminar
 
-O painel e o app de membros usam a mesma API. O **Firebase Authentication com Identity Platform** cuida do login e do segundo fator. A API verifica a identidade com o Firebase Admin SDK e consulta no PostgreSQL o que a pessoa pode fazer em cada unidade. Visitantes podem consultar a agenda pública sem entrar.
+O backoffice único e modular em Angular e o app de membros em Flutter usam a mesma API. O **Firebase Authentication com Identity Platform** cuida do login e do segundo fator. A API verifica a identidade com o Firebase Admin SDK e consulta no PostgreSQL o que a pessoa pode fazer em cada unidade. Visitantes podem consultar a agenda pública sem entrar.
+
+A primeira fatia de construção do backoffice é um protótipo web navegável **100% mockado**, já contemplando vários perfis e contextos antes da integração real. Ele está em `projects/admin`. [Plano do backoffice mockado](docs/03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md)
+
+**Princípio de desacoplamento.** Os clientes e a API devem depender de contratos, permissões e configuração, não de regras ou textos fixos da AD Belém. O núcleo modela pessoas, unidades, vínculos, eventos e documentos de forma genérica; um pacote de adaptação ministerial reúne tema, brasão, vocabulário, hierarquia homologada, modelos documentais e integrações. O piloto pode operar uma única instância, mas nenhum fluxo deve presumir que Belém é o único ministério possível.
 
 ```mermaid
 flowchart TB
     accTitle: Arquitetura preliminar do Koinonia
-    accDescr: O painel Angular e o app Ionic usam Firebase para login e acessam a API Spring Boot pelo Cloudflare Tunnel. Na VPS, a API grava dados e tarefas no PostgreSQL. O worker processa a fila. API e worker acessam o R2 privado, e o worker envia e-mail.
+    accDescr: O backoffice Angular e o app Flutter usam Firebase para login e acessam a API Spring Boot pelo Cloudflare Tunnel. Na VPS, a API grava dados e tarefas no PostgreSQL. O worker processa a fila. API e worker acessam o R2 privado, e o worker envia e-mail.
 
     subgraph clientes["Interfaces do Koinonia"]
         direction TB
-        painel("<b>Painel e site público</b><br/>Angular · navegador")
-        app("<b>App de membros</b><br/>Ionic · web, Android e iOS")
+        painel("<b>Backoffice e site público</b><br/>Angular · navegador")
+        app("<b>App de membros</b><br/>Flutter · Android e iOS<br/>Flutter Web em avaliação")
     end
 
     firebase("<b>Firebase Authentication</b><br/>Login e segundo fator")
@@ -68,7 +74,19 @@ flowchart TB
 
 **Da escala ao aviso.** Quando um membro confirma presença, a API grava a resposta e a tarefa de notificação na mesma transação. A secretaria já pode ver a confirmação enquanto o worker envia o e-mail. [Especificação técnica e inventário de artefatos](docs/03-especificacoes/tecnicas/spec-tecnica-arquitetura-alto-nivel-mvp.md)
 
-O Cloudflare Workers Static Assets distribui os dois frontends web separadamente. O projeto Ionic também gera os pacotes Android e iOS via Capacitor. A publicação nas lojas e a relação com o ADBELEMSP seguem em avaliação. [Decisão D-0009](docs/04-decisoes/decision-log.md)
+O Cloudflare Workers Static Assets distribui o build Angular. Se o Flutter Web for adotado, o app de membros terá uma publicação web própria. A distribuição nas lojas e a relação com o ADBELEMSP seguem em avaliação. [Decisão D-0009](docs/04-decisoes/decision-log.md)
+
+
+## Desenvolvimento
+
+```bash
+npm run admin:start      # backoffice mockado em http://localhost:4200/gestao/inicio
+npm run admin:verify     # typecheck, lint, testes unitários e build do admin
+npm run admin:test:e2e   # fluxos Playwright do admin
+npm run tokens:check     # verifica tokens do design system
+```
+
+A licença PrimeUI local é configurada sem commitar chave; detalhes em [projects/admin/README.md](projects/admin/README.md).
 
 ## Documentação
 

@@ -232,7 +232,7 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
 
 ## 8. Camada semântica proposta para o Koinonia
 
-> **Importante:** esta seção é uma **proposta derivada** das evidências públicas, criada para produto digital. Ela não deve ser apresentada como token oficial publicado pela igreja.
+> **Importante:** esta seção é uma **proposta derivada** das evidências públicas, criada para produto digital. Ela não deve ser apresentada como token oficial publicado pela igreja. Estes tokens formam o tema da instância AD Belém: os primitivos `--adb-*` não são universais do Koinonia. Para outro ministério, documentar a nova fonte de marca e criar equivalentes com namespace próprio, preservando os aliases semânticos `--color-*` consumidos pelos componentes.
 
 ### 8.1 Primitivos de cor
 
@@ -456,6 +456,8 @@ Síntese da linguagem pública observada:
 - **Audiovisual/rádio:** ciano/azul vivo, amarelo dourado, brilho e alto contraste para leitura rápida.
 
 Tom recomendado para o Koinonia: **sóbrio, acolhedor, institucional e funcional**, evitando tanto a aparência genérica de template quanto excesso de elementos religiosos decorativos. O brasão deve aparecer como assinatura institucional; a interface deve ser sustentada pelos neutros, azul-marinho e azul primário, com amarelo/laranja usados como acentos controlados.
+
+Essa direção descreve a instância AD Belém. O núcleo de componentes deve aceitar outra combinação de tokens e assets sem perder acessibilidade, hierarquia ou comportamento; portanto, não transformar azul-marinho, brasão ou tipografia do Belém em dependência obrigatória do produto.
 
 ## 13. Pendências de validação com a igreja
 

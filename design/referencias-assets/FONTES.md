@@ -5,6 +5,10 @@ da plataforma Koinonia. Curadoria: apenas a maior resolução de cada arte, prio
 fundo transparente. Os direitos das marcas pertencem à Igreja Evangélica Assembleia
 de Deus Ministério do Belém — uso interno do projeto.
 
+Estes arquivos compõem o pacote de marca da instância AD Belém; não são assets universais
+do núcleo Koinonia. Componentes, slides, vídeo e apps devem referenciá-los por slots ou
+configuração, permitindo substituição por assets autorizados de outro ministério.
+
 ## Brasão — versão clássica atual (templo em linhas)
 
 | Arquivo | Descrição | Dimensões | Fundo | Fonte |

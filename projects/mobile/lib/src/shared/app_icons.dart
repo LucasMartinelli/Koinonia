@@ -1,0 +1,30 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Acesso compatível aos ícones Phosphor. O pacote phosphor_flutter ainda usa
+/// herança de IconData — incompatível com Flutter 3.50 — então consumimos suas
+/// fontes publicadas e instanciamos IconData diretamente, sem importar as
+/// classes legadas do pacote.
+abstract final class AppIcons {
+  static const house = IconData(0xe2c2, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const houseFill = IconData(0xe2c2, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const calendarBlank = IconData(0xe10a, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const calendarBlankFill = IconData(0xe10a, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const usersThree = IconData(0xe68e, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const usersThreeFill = IconData(0xe68e, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const handHeart = IconData(0xe810, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const handHeartFill = IconData(0xe810, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const userCircle = IconData(0xe4c4, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const userCircleFill = IconData(0xe4c4, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const calendarPlus = IconData(0xe714, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const shareNetwork = IconData(0xe408, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const mapPin = IconData(0xe316, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const warningFill = IconData(0xe4e0, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const checkCircleFill = IconData(0xe184, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const calendarX = IconData(0xe10c, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const calendarCheck = IconData(0xe712, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const arrowLeft = IconData(0xe058, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const megaphone = IconData(0xe324, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const arrowsLeftRight = IconData(0xe0a0, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const wifiSlash = IconData(0xe4f2, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const caretRight = IconData(0xe13a, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+}

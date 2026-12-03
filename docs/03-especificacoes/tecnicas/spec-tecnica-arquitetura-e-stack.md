@@ -35,11 +35,13 @@ O produto precisa atender:
 - dados sensíveis religiosos e eventualmente dados de crianças;
 - importação/migração de sistemas existentes;
 - possível coexistência ou integração com o ADBELEMSP;
+- adaptação futura a outros ministérios independentes das Assembleias de Deus, cada um com instância, hierarquia, identidade e regras próprias;
 - operação simples, com baixo custo e complexidade controlada.
 
 Restrições importantes:
 
 - evitar microserviços prematuros;
+- não hard-codar AD Belém, ADBELEMSP, brasão, hierarquia ou documentos no núcleo;
 - evitar duplicar cadastros mestres;
 - não pressupor API pública do ADBELEMSP;
 - usar dados fictícios em desenvolvimento e demonstrações;
@@ -52,13 +54,14 @@ Arquitetura inicial recomendada:
 
 [Cliente Web Admin]
         |
-[Cliente Mobile/PWA]
+[Cliente Mobile/Flutter]
         |
 [Portal Público]
         |
         v
 [API Backend / Aplicação Principal]
         |
+        +--> [Configuração ministerial e tema da instância]
         +--> [Banco de dados transacional]
         +--> [Storage de arquivos]
         +--> [Serviço de autenticação]
@@ -67,6 +70,8 @@ Arquitetura inicial recomendada:
         +--> [Logs, métricas e auditoria]
 
 A tendência inicial é um monólito modular ou uma aplicação modular simples, com módulos bem separados internamente.
+
+Desde a concepção, separar núcleo de produto, configuração ministerial e deployment. O núcleo implementa capacidades comuns; o pacote da instância define identidade visual, vocabulário, tipos de unidade, hierarquia, documentos, integrações e recursos habilitados. Um ministério por instância/banco é suficiente no início; multi-tenancy compartilhado é evolução, não pré-requisito. Fork apenas para divergência que não caiba em configuração ou extensão estável.
 
 A separação em microserviços só deve ser considerada se houver necessidade operacional comprovada.
 
@@ -139,19 +144,7 @@ Responsabilidades:
 - solicitações;
 - perfil do membro.
 
-Tecnologia proposta:
-- a definir
-
-Opções em análise:
-- PWA
-- React Native/Expo
-- app nativo separado
-- integração/evolução do ADBELEMSP
-
-Esta decisão depende do diagnóstico do ADBELEMSP.
-
-Decisão relacionada:
-- D-0009 — tecnologia de app e relação com ADBELEMSP.
+A arquitetura de alto nível adota Flutter para Android e iOS. A adoção do Flutter Web, a distribuição nas lojas e a integração com o ADBELEMSP seguem em análise na D-0009. [Arquitetura de alto nível](./spec-tecnica-arquitetura-alto-nivel-mvp.md)
 
 
 4.4 Portal público
@@ -303,6 +296,7 @@ Módulos prováveis:
 - importação e migração;
 - relatórios;
 - auditoria e privacidade;
+- configuração ministerial e identidade da instância;
 - administração da plataforma.
 
 Cada módulo deve ter limites claros, mesmo dentro de uma aplicação única.
@@ -312,6 +306,7 @@ Cada módulo deve ter limites claros, mesmo dentro de uma aplicação única.
 
 Entidades centrais prováveis:
 
+- Ministério/organização raiz da instância
 - Pessoa
 - Usuário
 - Unidade institucional
@@ -349,6 +344,7 @@ Integrações potenciais:
 Cada integração deve registrar:
 
 - sistema;
+- ministério/instância a que pertence;
 - responsável;
 - dados trocados;
 - direção do fluxo;
@@ -362,7 +358,7 @@ Cada integração deve registrar:
 Requisitos:
 
 - permissões verificadas no backend;
-- isolamento por unidade/escopo;
+- isolamento por ministério/instância, unidade e escopo;
 - autenticação reforçada para administradores;
 - logs de auditoria sem conteúdo sensível desnecessário;
 - criptografia em trânsito e repouso;
@@ -402,7 +398,8 @@ A stack deve ser escolhida considerando:
 5. custo;
 6. disponibilidade de conhecimento na equipe;
 7. ecossistema;
-8. capacidade de evoluir sem reescrita completa.
+8. capacidade de evoluir sem reescrita completa;
+9. adaptabilidade a outros ministérios sem fork desnecessário.
 
 
 11. DECISÕES PENDENTES
@@ -411,12 +408,13 @@ A stack deve ser escolhida considerando:
 |----|---------|--------|-----------------|
 | ARCH-001 | Backend/framework principal | pendente | sim |
 | ARCH-002 | Frontend administrativo | pendente | sim |
-| ARCH-003 | PWA, app nativo ou integração com ADBELEMSP | pendente | sim |
+| ARCH-003 | Flutter Web, distribuição do app Flutter e integração com o ADBELEMSP | pendente | sim |
 | ARCH-004 | Banco de dados | pendente | sim |
 | ARCH-005 | Infraestrutura/deploy | pendente | sim |
 | ARCH-006 | Autenticação própria ou gerenciada | pendente | sim |
 | ARCH-007 | Storage e retenção de arquivos | pendente | talvez |
 | ARCH-008 | Estratégia de notificações | pendente | talvez |
+| ARCH-009 | Modelo de configuração, instância, extensão ou fork entre ministérios | pendente | sim |
 
 
 12. ADRs RELACIONADOS
@@ -427,6 +425,7 @@ Registrar aqui quando forem criados:
 - ADR-____ — relação com ADBELEMSP
 - ADR-____ — estratégia de autenticação e permissões
 - ADR-____ — estratégia de migração e fonte oficial de dados
+- ADR-____ — estratégia de adaptação entre ministérios e instâncias
 
 
 13. PERGUNTAS ABERTAS
@@ -439,6 +438,7 @@ Registrar aqui quando forem criados:
 | O app precisa estar nas lojas no piloto? | produto/liderança | sim |
 | Quais dados precisam ser migrados no primeiro piloto? | secretaria/implantação | sim |
 | Quais rotinas exigem funcionamento offline? | usuários operacionais | sim |
+| Quais regras, textos, documentos e integrações variam por ministério? | produto/engenharia/liderança da instância | sim |
 
 
 14. PRÓXIMO PASSO

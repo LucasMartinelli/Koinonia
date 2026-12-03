@@ -2,7 +2,7 @@
 
 > **Camada:** ideação e pesquisa · **Tipo:** contexto institucional · **Status:** consolidado para validação
 >
-> Documento de contexto para o projeto Koinonia, nome interno do SaaS white-label destinado à AD Belém.
+> Documento de contexto para o projeto Koinonia, nome interno do SaaS white-label cuja primeira instância é destinada à AD Belém. Outros ministérios das Assembleias de Deus podem se tornar instâncias independentes no futuro; este documento, porém, descreve evidências específicas do Belém e não deve ser generalizado.
 >
 > Base: pesquisa apresentada na conversa em dezembro de 2026. Esta consolidação preserva as datas e limitações das fontes; não representa um censo institucional nem um regimento aprovado pela igreja.
 
@@ -21,7 +21,7 @@ O problema de produto é coordenar uma rede extensa sem impor à congregação l
 - **Inferência de produto:** conclusão nossa a partir da pesquisa; precisa ser testada.
 - **Lacuna:** informação que não foi encontrada de forma pública, recente e representativa.
 
-O recorte é o **Ministério do Belém sediado em São Paulo**. Não se devem misturar automaticamente seus dados com os de todas as Assembleias de Deus brasileiras, da igreja de Belém do Pará ou de outros ministérios.
+O recorte é o **Ministério do Belém sediado em São Paulo**. Não se devem misturar automaticamente seus dados com os de todas as Assembleias de Deus brasileiras, da igreja de Belém do Pará ou de outros ministérios. Essa separação também orienta a arquitetura: regras confirmadas aqui pertencem ao pacote de adaptação da AD Belém até que se prove que fazem parte do núcleo comum.
 
 ## 2. Porte: igrejas, setores, campos e pessoas
 
@@ -56,7 +56,7 @@ Para o negócio, precisamos distinguir **templos físicos, unidades administrati
 | **15 de novembro** | Data celebrada como aniversário da instituição |
 | **6 de janeiro de 1980** | José Wellington Bezerra da Costa assume a presidência, sucedendo Cícero Canuto de Lima |
 | **15 de novembro de 2023** | Inauguração da nova sede, no aniversário de 96 anos |
-| **2027** | Centenário, calculado a partir da fundação em 1927 |
+| **15 de novembro de 2027** | Data da celebração do centenário anunciada pela sede em 14/10/2026. [Anúncio institucional](https://ad.org.br/pastor-jose-wellington-completa-92-anos-nesta-quarta-feira/) |
 
 A nova sede está na **Rua Dr. Fomm, 140, Belenzinho, São Paulo**. A inauguração marcou a mudança da sede anteriormente instalada na Rua Conselheiro Cotegipe, 273. [S6](#s6)
 
@@ -268,11 +268,16 @@ Estas são diretrizes decorrentes da pesquisa, não um novo catálogo de funcion
 | Priorizar agenda e comunicação | A rotina contém muitos eventos recorrentes e especiais | Gera valor frequente, mas depende de responsáveis pela atualização |
 | Estabelecer curadoria | Conteúdo e pregadores precisam de reconhecimento institucional | Aumenta confiança, mas demanda responsáveis e revisão |
 | Combinar homologação superior e adoção local | A direção coordena; secretaria e líderes operam | Requer treinamento e acompanhamento do uso real |
+| Separar núcleo e adaptação ministerial | Ministérios assembleianos são independentes, embora tenham rotinas semelhantes | Evita customizações espalhadas; exige configurar vocabulário, hierarquia, modelos e tema sem multiplicar forks |
 | Dimensionar comercialmente por unidades verificadas | Os dados públicos têm datas e abrangências distintas | Projeções iniciais mais conservadoras e verificáveis |
 
 O produto deve exibir a identidade da AD Belém ou da unidade autorizada. **Koinonia permanece como nome interno do projeto.**
 
+Para o desenho técnico, a AD Belém é a primeira **instância ministerial**. Identidade visual, brasão, organograma, modelos documentais, vocabulário e integrações descritos neste documento devem ser tratados como evidência ou configuração dessa instância, não como constantes do núcleo. A semelhança entre ministérios assembleianos favorece reutilização, mas cada ministério terá autoridade, contrato, dados e possivelmente infraestrutura próprios.
+
 ## 13. Próximo levantamento e implantação gradual
+
+O levantamento de 03/12/2026 detalha a diretoria, os encargos, as decisões da sede e os fluxos já visíveis nas fontes da igreja. Inclui um diretório de setores com proveniência por ficha e relaciona os sistemas encontrados com os exemplos de documentação em uso ou publicados em cada época. [Pesquisa operacional](operacao-ad-belem/README.md) · [Roteiro de campo](../05-implantacao/plano-de-discovery-operacional.md)
 
 ### Amostra inicial recomendada
 

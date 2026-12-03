@@ -21,12 +21,12 @@ Este plano descreve como criar o **backend** do Koinonia e integrá-lo aos clien
 
 ## 2. Estrutura do monorepo
 
-Reconciliado com o que já existe (`projects/mobile`) e com o ADR-0001 (`projects/backoffice`). **Divergência intencional** da tabela de artefatos da spec de alto nível (`apps/web`, `services/api`): a nomenclatura `projects/` foi adotada depois; a spec deve ser atualizada quando este plano for validado.
+Reconciliado com o que já existe (`projects/mobile` e `projects/admin`). A nomenclatura canônica de artefatos é `projects/`; a spec de alto nível já usa essa convenção.
 
 ```text
 koinonia/
 ├── projects/
-│   ├── backoffice/                 Angular — painel gestão + páginas públicas (nasce mockado, ADR-0001)
+│   ├── admin/                      Angular — painel gestão + páginas públicas (mock navegável, ADR-0001)
 │   ├── mobile/                     Flutter — app de membros (já scaffoldado, nasce mockado)
 │   └── backend/
 │       ├── pom.xml                 parent Maven — BOM Spring Boot, Java 25
@@ -45,7 +45,7 @@ koinonia/
 ├── infra/
 │   └── compose/                    api, worker, db, cloudflared
 ├── ops/                            runbooks de deploy, recuperação e suporte
-├── design-system/                  tokens — consome backoffice e mobile
+├── design-system/                  tokens — consome admin e mobile
 └── docs/                           documentação existente
 ```
 
@@ -188,7 +188,7 @@ Mínimo para as fases 1–3; cada tabela pertence a um módulo e carrega `organi
 | `lote_importacao` / `item_importacao` | importacao | origem, prévia, estado, duplicados candidatos, reversão — fase 2 |
 | `documento` / `solicitacao` | secretaria | fase 5, conforme rotina escolhida |
 
-Flyway em sequência única em `db/migrations/`, descrição prefixada pelo módulo (`V007__estrutura_relacao_unidade.sql`); Hibernate em modo validate. Configuração ministerial versionada fora das migrações do núcleo — migrações nunca dependem de dados Belém.
+Flyway em sequência única — **implementado em `projects/backend/modules/src/main/resources/db/migration/`** (as migrações viajam no jar dos módulos e o Flyway roda dentro das aplicações, sem montagem de SQL no compose; a estrutura `db/migrations` na raiz não é usada), descrição prefixada pelo módulo (`V007__estrutura_relacao_unidade.sql`); Hibernate em modo validate. Configuração ministerial versionada fora das migrações do núcleo — migrações nunca dependem de dados Belém.
 
 ## 6. Fases de implementação
 
@@ -223,7 +223,7 @@ Backend:
 
 Convergência com os clientes ⇄:
 - [ ] `projects/mobile`: troca do repositório mockado de escalas pelo cliente real — login Firebase, "minhas escalas", confirmar presença; avaliação documentada do Flutter Web alimenta D-0009
-- [ ] `projects/backoffice`: troca dos repositórios mockados de pessoas/escalas/pendências pelos reais nas telas da jornada — as demais áreas continuam mockadas atrás do selo de dados fictícios
+- [ ] `projects/admin`: troca dos repositórios mockados de pessoas/escalas/pendências pelos reais nas telas da jornada — as demais áreas continuam mockadas atrás do selo de dados fictícios
 
 Testes da jornada (os três critérios da spec):
 - [ ] repetir a mesma confirmação mantém uma única resposta
@@ -238,7 +238,7 @@ Testes da jornada (os três critérios da spec):
 - [ ] `pessoas`: família/responsáveis legais, contatos, vínculo com vigência completo; família não implica permissão de acesso
 - [ ] `importacao`: modelo CSV, upload para R2 via `ArquivoStoragePort`, prévia, validação por campo, candidatos a duplicado (homônimos sem fusão automática), conferência de amostra, aprovação, reversão de lote preservando alterações legítimas posteriores
 - [ ] chaves de origem estáveis para reprocessamento sem duplicação
-- [ ] ⇄ `projects/backoffice`: importação assistida e revisão de cadastro passam a usar a API real
+- [ ] ⇄ `projects/admin`: importação assistida e revisão de cadastro passam a usar a API real
 - [ ] especificar convivência/fonte oficial conforme D-0004 antes de qualquer dado real
 
 **Critério de saída:** carga fictícia de duas unidades importada com amostra conferida e aprovada; lote revertível; divergências reportadas com proveniência.

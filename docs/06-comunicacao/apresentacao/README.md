@@ -33,6 +33,7 @@ A **landing page** deve servir como material de apoio e consulta posterior, não
 5. **Ser transparente sobre privacidade.** Membros, crianças, contribuições, atendimento pastoral e esboços privados exigem regras específicas.
 6. **Usar linguagem institucional e pastoral.** Evitar tom de startup, promessas de revolução, métricas não validadas e vocabulário comercial agressivo.
 7. **Apresentar o piloto como aprendizado controlado.** O objetivo do piloto é validar rotinas reais, não apenas “testar telas”.
+8. **Não transformar expansão multi-ministério em promessa institucional.** A adaptabilidade para outros ministérios é uma restrição interna de arquitetura e produção. Na comunicação com a AD Belém, o foco permanece na sua operação; peças e protótipos devem apenas evitar acoplamento desnecessário à marca ou estrutura do Belém.
 
 ## 3. Públicos e objetivos
 
@@ -303,6 +304,8 @@ Assets mínimos:
 - QR Code/URL final;
 - legendas.
 
+Organizar logotipo, cores, tipografia, nome exibido, domínio e CTA como pacote de marca da instância. Cenas, mockups e componentes devem receber esses valores por parâmetro; assim a estrutura da peça pode ser reutilizada futuramente por outro ministério sem regravar ou redesenhar tudo.
+
 Nunca usar dados reais de membros, crianças, contribuições ou atendimento pastoral nas telas.
 
 ### Etapa 4 — Implementação em Remotion
@@ -332,12 +335,15 @@ video/
       script.ts
       scenes.ts
       copy.ts
+      ministry.ts
+      theme.ts
 ```
 
 Boas práticas:
 
 - separar conteúdo (`copy.ts`, `scenes.ts`) da apresentação visual;
 - parametrizar versão 16:9 e 9:16 desde o início;
+- parametrizar nome do ministério, assets, tokens, domínio e CTA; não embutir esses valores nas cenas compartilhadas;
 - usar componentes reutilizáveis para phone frames, cartões e legendas;
 - manter textos longos fora das telas de celular simuladas;
 - revisar frame a frame se algum dado sensível aparecer.

@@ -4,6 +4,9 @@
   "scripts": {
     "tokens:validate": "node design-system/scripts/tokens.mjs validate",
     "tokens:generate": "node design-system/scripts/tokens.mjs generate",
-    "tokens:check": "node design-system/scripts/tokens.mjs check"
+    "tokens:check": "node design-system/scripts/tokens.mjs check",
+    "admin:start": "npm --prefix projects/admin start",
+    "admin:verify": "npm --prefix projects/admin run verify",
+    "admin:test:e2e": "npm --prefix projects/admin run test:e2e"
   }
 }

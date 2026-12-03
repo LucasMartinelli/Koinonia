@@ -1,0 +1,66 @@
+# Compose local do walking skeleton — jornada da Fase 1 ponta a ponta.
+#
+# Uso:
+#   docker compose -f infra/compose/compose.yaml up --build
+#
+# A API sobe em http://localhost:8080 com os dados fictícios do devseed
+# (duas unidades: sede e congregação norte). Login dev: header
+# Authorization: Bearer dev:<conta> — contas no V900__fixtures_ficticias.sql.
+#
+# O tunnel do Cloudflare entra quando o deploy na VPS for decidido —
+# por ora o compose é só o ambiente local de convergência.
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: koinonia
+      POSTGRES_PASSWORD: koinonia
+      POSTGRES_DB: koinonia
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koinonia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../../projects/backend
+      dockerfile: api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/koinonia
+      DATABASE_USER: koinonia
+      DATABASE_PASSWORD: koinonia
+      # devseed carrega a estrutura fictícia compartilhada com os mocks —
+      # nunca apontar isso em ambiente com dados reais
+      FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/devseed
+      IDENTIDADE_PROVEDOR: dev
+      EMAIL_FALHAR: ${EMAIL_FALHAR:-false}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    build:
+      context: ../../projects/backend
+      dockerfile: worker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/koinonia
+      DATABASE_USER: koinonia
+      DATABASE_PASSWORD: koinonia
+      EMAIL_FALHAR: ${EMAIL_FALHAR:-false}
+
+volumes:
+  db-data:

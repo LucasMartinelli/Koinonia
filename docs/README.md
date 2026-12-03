@@ -9,6 +9,8 @@ Esta pasta organiza a documentação do projeto por **momento de decisão**, nã
 5. **como** implantar, validar e comunicar.
 
 > **Status atual:** concepção/descoberta. Nenhum documento representa aprovação institucional, escopo contratual fechado ou compromisso de implementação completa.
+>
+> **Princípio transversal:** a AD Belém é a primeira instância ministerial, não o limite do produto. Documentos de produto, arquitetura e design devem distinguir o núcleo reutilizável da configuração específica do ministério, permitindo futuras instâncias de outros ministérios das Assembleias de Deus sem reescrita.
 
 ## Leitura recomendada
 
@@ -21,7 +23,11 @@ Para entender o projeto pela primeira vez:
 5. [Concepção funcional consolidada](./02-produto/concepcao-funcional-consolidada.md) — catálogo detalhado de módulos, funcionalidades, fluxos e riscos.
 6. [Apresentação institucional](./06-comunicacao/apresentacao/README.md) — como comunicar e validar a proposta com os públicos da igreja.
 
+Para entender a operação que o Koinonia pretende assumir, comece pelo dossiê da AD Belém/SP. Ele reúne glossário, diretoria, cargos, sistemas existentes, fluxos de secretaria e tesouraria, planos anunciados e lacunas por módulo. [Dossiê operacional e índices da coleta](./01-ideacao-e-pesquisa/operacao-ad-belem/README.md) · [Roteiro para validação com a igreja](./05-implantacao/plano-de-discovery-operacional.md)
+
 Para desenhar uma tela, consulte os componentes e critérios no guia de design. Para implementá-la, use os tokens distribuídos pelo pacote. A pesquisa visual registra a origem das cores, tipografia e assinaturas. [Guia de design](../DESIGN.md) · [Pacote de tokens](../design-system/README.md) · [Pesquisa visual](../design/official-tokens.md)
+
+Para a construção inicial do backoffice, consulte a decisão sobre o shell único e o plano do protótipo navegável 100% mockado. [ADR-0001](./04-decisoes/adr-0001-backoffice-unico-modular.md) · [Spec técnica do backoffice mockado](./03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md)
 
 ## Estrutura
 
@@ -35,6 +41,7 @@ docs/
   01-ideacao-e-pesquisa/
     perfil-institucional-ad-belem.md
     pesquisa-mercado-e-concepcao-inicial.md
+    operacao-ad-belem/               # pesquisa operacional, fontes e índices da coleta
 
   02-produto/
     prd-plataforma-integrada.md     # fonte de verdade do escopo proposto
@@ -83,11 +90,14 @@ docs/
 5. **Separar fato, hipótese, proposta e decisão.** Este projeto lida com uma instituição real; inferências precisam ser explicitamente marcadas.
 6. **Manter IDs estáveis.** Funcionalidades usam `F01`–`F43`; módulos usam `M01`–`M15`; decisões usarão `D-0001` ou `ADR-0001`.
 7. **Não usar dados reais de membros em exemplos.** Documentos, protótipos, vídeos e testes devem usar dados fictícios.
+8. **Separar núcleo de adaptação ministerial.** Toda regra específica da AD Belém deve ser identificada como configuração da instância. Decisões sobre novos ministérios devem explicitar instância, configuração, extensão ou fork; não presumir multi-tenancy nem compartilhamento de dados.
 
 ## Lacunas que ainda precisam ser preenchidas
 
 Estas são as próximas peças mais importantes, em ordem sugerida:
 
+- [ ] Modelo de adaptação ministerial: limites do núcleo, pacote de configuração/tema, estratégia de instância e critérios para extensão ou fork.
+- [ ] Validação do backoffice mockado com secretaria, tesouraria, pastorado, coordenação e administração.
 - [ ] Discovery operacional com secretaria, tesouraria, pastorado e líderes do piloto.
 - [ ] Diagnóstico do ADBELEMSP e dos sistemas/planilhas atuais, incluindo fonte oficial por domínio.
 - [ ] Primeira spec funcional do núcleo do piloto: estrutura institucional, papéis e cadastro mínimo.
