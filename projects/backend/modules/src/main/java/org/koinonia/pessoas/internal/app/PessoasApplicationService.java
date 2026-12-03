@@ -86,6 +86,17 @@ public class PessoasApplicationService implements PessoasOperacoes {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public long contarCadastrosIncompletos(UUID unidadeId) {
+        return vinculoRepository.findByUnidadeIdAndSituacao(unidadeId, "ATIVO").stream()
+                .filter(v -> v.vigenteEm(LocalDate.now()))
+                .map(v -> pessoaRepository.findById(v.getPessoaId()).orElse(null))
+                .filter(p -> p != null && (p.getDataNascimento() == null
+                        || (p.getEmail() == null && p.getTelefone() == null)))
+                .count();
+    }
+
     /** Consulta nominal para uso interno de outros módulos (composição de leituras). */
     @Transactional(readOnly = true)
     public List<PessoaInfo> consultarPorIds(List<UUID> pessoaIds) {

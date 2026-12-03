@@ -17,6 +17,12 @@ public interface PessoasOperacoes {
     /** Unidades em que a pessoa tem vínculo vigente — base da segmentação de avisos e agenda. */
     List<UUID> unidadesVinculadas(UUID pessoaId);
 
+    /**
+     * Cadastros ativos da unidade sem dados essenciais (nascimento ou contato) —
+     * item da fila operacional de secretaria. Regra de completude fica no módulo.
+     */
+    long contarCadastrosIncompletos(UUID unidadeId);
+
     /** Cadastro mínimo com vínculo inicial: nome + categoria + unidade + início de vigência. */
     PessoaInfo cadastrar(UUID unidadeId, String nome, String categoria, LocalDate inicioVigencia,
                          LocalDate dataNascimento, String email, String telefone);

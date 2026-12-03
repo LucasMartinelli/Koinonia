@@ -544,6 +544,118 @@ paths:
         '200': {description: Ciência registrada (ou já existente)}
         '422': {description: Aviso fora de vigência ou conta sem pessoa associada}
 
+  /unidades/{unidadeId}/tesouraria/lancamentos:
+    post:
+      summary: Registra lançamento no mês aberto — fechamento nasce por preguiça
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '201': {description: Lançamento registrado}
+        '403': {description: Sem papel de tesouraria/secretaria na unidade}
+        '409': {description: Mês já prestado — lançamentos travados}
+        '422': {description: Categoria fora do pacote ministerial ou tipo inválido}
+    get:
+      summary: Lançamentos do mês da unidade
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: ano
+          in: query
+          required: true
+          schema: {type: integer}
+        - name: mes
+          in: query
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: Lista de lançamentos}
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/prestacao:
+    post:
+      summary: Presta o mês — trava os lançamentos, aguarda aprovação do superior
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Fechamento prestado}
+        '409': {description: Fechamento não está aberto}
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/aprovacao:
+    post:
+      summary: Aprova prestação — exige concessão em unidade ANCESTRAL, nunca na própria
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Fechamento aprovado}
+        '403': {description: Sem concessão em unidade superior}
+        '409': {description: Só se aprova fechamento prestado}
+  /unidades/{unidadeId}/tesouraria/consolidado:
+    get:
+      summary: Consolidado hierárquico do mês — unidade e toda a subárvore, por unidade e categoria
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: ano
+          in: query
+          required: true
+          schema: {type: integer}
+        - name: mes
+          in: query
+          required: true
+          schema: {type: integer}
+      responses:
+        '200': {description: Consolidado do escopo}
+  /unidades/{unidadeId}/secretaria/fila:
+    get:
+      summary: Fila operacional de secretaria — pendências de escala, importações aguardando, cadastros incompletos
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Contadores operacionais}
+  /unidades/{unidadeId}/calendario:
+    get:
+      summary: Calendário consolidado — eventos (audiência resolvida) e escalas publicadas ordenados
+      tags: [agenda]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+        - name: inicio
+          in: query
+          required: true
+          schema: {type: string, format: date-time}
+        - name: fim
+          in: query
+          required: true
+          schema: {type: string, format: date-time}
+      responses:
+        '200': {description: Linha do tempo ordenada}
+
 components:
   securitySchemes:
     bearerAuth:

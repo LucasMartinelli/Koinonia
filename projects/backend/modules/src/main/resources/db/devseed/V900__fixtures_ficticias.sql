@@ -65,7 +65,9 @@ insert into concessao (id, conta_id, unidade_id, departamento, papel, inicio_vig
     ('00000000-0000-0000-0000-000000000604', '00000000-0000-0000-0000-000000000504',
      '00000000-0000-0000-0000-000000000101', null, 'TESOUREIRO', date '2020-01-01', now()),
     ('00000000-0000-0000-0000-000000000605', '00000000-0000-0000-0000-000000000504',
-     '00000000-0000-0000-0000-000000000104', null, 'TESOUREIRO', date '2020-01-01', now());
+     '00000000-0000-0000-0000-000000000104', null, 'TESOUREIRO', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000606', '00000000-0000-0000-0000-000000000504',
+     '00000000-0000-0000-0000-000000000102', null, 'TESOUREIRO', date '2020-01-01', now());
 
 -- Grupo fictício com líder e membro participantes.
 insert into grupo (id, unidade_id, tipo, nome, criado_em) values

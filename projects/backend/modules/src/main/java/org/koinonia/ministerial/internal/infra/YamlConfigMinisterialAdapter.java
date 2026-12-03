@@ -35,6 +35,7 @@ public class YamlConfigMinisterialAdapter implements ConfigMinisterialPort {
                 ConfiguracaoYaml carregada = yaml.readValue(entrada, ConfiguracaoYaml.class);
                 this.configuracao = new ConfiguracaoMinisterial(carregada.slug, carregada.nomeExibido,
                         carregada.tiposUnidade, carregada.categoriasVinculo, carregada.tiposGrupo,
+                        carregada.categoriasFinanceiras,
                         new IdentidadeVisual(carregada.identidadeVisual.corPrimaria,
                                 carregada.identidadeVisual.corSecundaria,
                                 carregada.identidadeVisual.familiaTipografica));
@@ -56,6 +57,7 @@ public class YamlConfigMinisterialAdapter implements ConfigMinisterialPort {
         public List<String> tiposUnidade;
         public List<String> categoriasVinculo;
         public List<String> tiposGrupo;
+        public List<String> categoriasFinanceiras;
         public IdentidadeVisualYaml identidadeVisual;
     }
 

@@ -6,6 +6,9 @@ import java.util.UUID;
 import org.koinonia.grupos.api.EscalaConsultas;
 import org.koinonia.grupos.internal.domain.Atribuicao;
 import org.koinonia.grupos.internal.domain.AtribuicaoRepository;
+import org.koinonia.grupos.internal.domain.Escala;
+import org.koinonia.grupos.internal.domain.EscalaRepository;
+import org.koinonia.grupos.internal.domain.GrupoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +17,29 @@ import org.springframework.transaction.annotation.Transactional;
 public class EscalaConsultasImpl implements EscalaConsultas {
 
     private final AtribuicaoRepository atribuicaoRepository;
+    private final EscalaRepository escalaRepository;
+    private final GrupoRepository grupoRepository;
 
-    public EscalaConsultasImpl(AtribuicaoRepository atribuicaoRepository) {
+    public EscalaConsultasImpl(AtribuicaoRepository atribuicaoRepository, EscalaRepository escalaRepository,
+                               GrupoRepository grupoRepository) {
         this.atribuicaoRepository = atribuicaoRepository;
+        this.escalaRepository = escalaRepository;
+        this.grupoRepository = grupoRepository;
+    }
+
+    @Override
+    public List<EscalaPublicada> escalasPublicadas(UUID unidadeId, java.time.Instant inicio, java.time.Instant fim) {
+        List<EscalaPublicada> resultado = new ArrayList<>();
+        for (var grupo : grupoRepository.findByUnidadeIdOrderByNome(unidadeId)) {
+            for (Escala escala : escalaRepository.findByGrupoIdOrderByInicioEm(grupo.getId())) {
+                if (Escala.PUBLICADA.equals(escala.getStatus())
+                        && !escala.getInicioEm().isBefore(inicio) && !escala.getInicioEm().isAfter(fim)) {
+                    resultado.add(new EscalaPublicada(escala.getId(), escala.getTitulo(), grupo.getNome(),
+                            escala.getInicioEm(), escala.getFimEm()));
+                }
+            }
+        }
+        return resultado;
     }
 
     @Override
