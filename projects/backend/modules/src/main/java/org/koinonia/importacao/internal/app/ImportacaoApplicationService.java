@@ -305,4 +305,19 @@ public class ImportacaoApplicationService {
 
     public record ResultadoReversao(int revertidas, int preservadas) {
     }
+
+    /** Lotes da unidade em ordem recensa — leitura autorizada no serviço. */
+    @Transactional(readOnly = true)
+    public List<ImportacaoLote> listarDaUnidade(UUID unidadeId) {
+        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        return loteRepository.findByUnidadeIdOrderByCriadoEmDesc(unidadeId);
+    }
+
+    /** Busca com autorização de leitura — secretaria/administração/dirigente da unidade do lote. */
+    @Transactional(readOnly = true)
+    public ImportacaoLote buscarAutorizado(UUID loteId) {
+        ImportacaoLote lote = buscar(loteId);
+        autorizacao.exigirPapel(lote.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
+        return lote;
+    }
 }

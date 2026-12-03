@@ -10,14 +10,7 @@ import java.util.UUID;
 import org.koinonia.grupos.internal.app.EscalasApplicationService;
 import org.koinonia.grupos.internal.app.EscalasApplicationService.NovaAtribuicao;
 import org.koinonia.grupos.internal.domain.Atribuicao;
-import org.koinonia.grupos.internal.domain.AtribuicaoRepository;
 import org.koinonia.grupos.internal.domain.Escala;
-import org.koinonia.grupos.internal.domain.EscalaRepository;
-import org.koinonia.grupos.internal.domain.Grupo;
-import org.koinonia.grupos.internal.domain.GrupoRepository;
-import org.koinonia.identidade.api.Autorizacao;
-import org.koinonia.identidade.api.Papel;
-import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,19 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class EscalasController {
 
     private final EscalasApplicationService escalasService;
-    private final EscalaRepository escalaRepository;
-    private final AtribuicaoRepository atribuicaoRepository;
-    private final GrupoRepository grupoRepository;
-    private final Autorizacao autorizacao;
 
-    public EscalasController(EscalasApplicationService escalasService, EscalaRepository escalaRepository,
-                             AtribuicaoRepository atribuicaoRepository, GrupoRepository grupoRepository,
-                             Autorizacao autorizacao) {
+    public EscalasController(EscalasApplicationService escalasService) {
         this.escalasService = escalasService;
-        this.escalaRepository = escalaRepository;
-        this.atribuicaoRepository = atribuicaoRepository;
-        this.grupoRepository = grupoRepository;
-        this.autorizacao = autorizacao;
     }
 
     @PostMapping("/escalas")
@@ -56,33 +39,27 @@ public class EscalasController {
                 .toList();
         Escala escala = escalasService.criarEscala(requisicao.grupoId(), requisicao.titulo(), requisicao.inicioEm(),
                 requisicao.fimEm(), atribuicoes);
-        return EscalaResposta.de(escala, atribuicaoRepository.findByEscalaId(escala.getId()));
+        var composta = escalasService.consultarComAtribuicoes(escala.getId());
+        return EscalaResposta.de(composta.escala(), composta.atribuicoes());
     }
 
     @PostMapping("/escalas/{id}/publicar")
     public EscalaResposta publicar(@PathVariable UUID id) {
-        Escala escala = escalasService.publicar(id);
-        return EscalaResposta.de(escala, atribuicaoRepository.findByEscalaId(escala.getId()));
+        escalasService.publicar(id);
+        var composta = escalasService.consultarComAtribuicoes(id);
+        return EscalaResposta.de(composta.escala(), composta.atribuicoes());
     }
 
     @GetMapping("/escalas/{id}")
     public EscalaResposta consultar(@PathVariable UUID id) {
-        Escala escala = escalaRepository.findById(id)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Escala não encontrada"));
-        Grupo grupo = grupoRepository.findById(escala.getGrupoId()).orElseThrow();
-        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
-                Papel.LIDER);
-        return EscalaResposta.de(escala, atribuicaoRepository.findByEscalaId(id));
+        var composta = escalasService.consultarComAtribuicoes(id);
+        return EscalaResposta.de(composta.escala(), composta.atribuicoes());
     }
 
     @GetMapping("/grupos/{grupoId}/escalas")
     public List<EscalaResposta> listarDoGrupo(@PathVariable UUID grupoId) {
-        Grupo grupo = grupoRepository.findById(grupoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
-        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
-                Papel.LIDER);
-        return escalaRepository.findByGrupoIdOrderByInicioEm(grupoId).stream()
-                .map(e -> EscalaResposta.de(e, atribuicaoRepository.findByEscalaId(e.getId())))
+        return escalasService.listarDoGrupoComAtribuicoes(grupoId).stream()
+                .map(c -> EscalaResposta.de(c.escala(), c.atribuicoes()))
                 .toList();
     }
 

@@ -2,13 +2,11 @@ package org.koinonia.importacao.internal.web;
 
 import java.util.List;
 import java.util.UUID;
-import org.koinonia.identidade.api.Autorizacao;
 import org.koinonia.identidade.api.Papel;
 import org.koinonia.importacao.internal.app.ImportacaoApplicationService;
 import org.koinonia.importacao.internal.app.ImportacaoApplicationService.ResultadoReversao;
 import org.koinonia.importacao.internal.domain.ImportacaoLinha;
 import org.koinonia.importacao.internal.domain.ImportacaoLote;
-import org.koinonia.importacao.internal.domain.ImportacaoLoteRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,14 +22,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class ImportacoesController {
 
     private final ImportacaoApplicationService importacaoService;
-    private final ImportacaoLoteRepository loteRepository;
-    private final Autorizacao autorizacao;
 
-    public ImportacoesController(ImportacaoApplicationService importacaoService,
-                                 ImportacaoLoteRepository loteRepository, Autorizacao autorizacao) {
+    public ImportacoesController(ImportacaoApplicationService importacaoService) {
         this.importacaoService = importacaoService;
-        this.loteRepository = loteRepository;
-        this.autorizacao = autorizacao;
     }
 
     @PostMapping("/unidades/{unidadeId}/importacoes/pessoas")
@@ -45,21 +38,17 @@ public class ImportacoesController {
 
     @GetMapping("/unidades/{unidadeId}/importacoes")
     public List<LoteResposta> listar(@PathVariable UUID unidadeId) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
-        return loteRepository.findByUnidadeIdOrderByCriadoEmDesc(unidadeId).stream().map(LoteResposta::de).toList();
+        return importacaoService.listarDaUnidade(unidadeId).stream().map(LoteResposta::de).toList();
     }
 
     @GetMapping("/importacoes/{loteId}")
     public LoteResposta consultar(@PathVariable UUID loteId) {
-        ImportacaoLote lote = importacaoService.buscar(loteId);
-        autorizacao.exigirPapel(lote.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
-        return LoteResposta.de(lote);
+        return LoteResposta.de(importacaoService.buscarAutorizado(loteId));
     }
 
     @GetMapping("/importacoes/{loteId}/linhas")
     public List<LinhaResposta> linhas(@PathVariable UUID loteId) {
-        ImportacaoLote lote = importacaoService.buscar(loteId);
-        autorizacao.exigirPapel(lote.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
+        importacaoService.buscarAutorizado(loteId);
         return importacaoService.linhas(loteId).stream().map(LinhaResposta::de).toList();
     }
 

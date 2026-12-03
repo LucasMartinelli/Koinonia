@@ -13,9 +13,6 @@ import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.pessoas.internal.app.FamiliaApplicationService;
 import org.koinonia.pessoas.internal.app.FamiliaApplicationService.MembroFamilia;
 import org.koinonia.pessoas.internal.domain.Familia;
-import org.koinonia.pessoas.internal.domain.FamiliaMembroRepository;
-import org.koinonia.pessoas.internal.domain.FamiliaRepository;
-import org.koinonia.pessoas.internal.domain.ResponsavelLegalRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,19 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class FamiliasController {
 
     private final FamiliaApplicationService familiaService;
-    private final FamiliaRepository familiaRepository;
-    private final FamiliaMembroRepository membroRepository;
-    private final ResponsavelLegalRepository responsavelRepository;
-    private final Autorizacao autorizacao;
 
-    public FamiliasController(FamiliaApplicationService familiaService, FamiliaRepository familiaRepository,
-                              FamiliaMembroRepository membroRepository, ResponsavelLegalRepository responsavelRepository,
-                              Autorizacao autorizacao) {
+    public FamiliasController(FamiliaApplicationService familiaService) {
         this.familiaService = familiaService;
-        this.familiaRepository = familiaRepository;
-        this.membroRepository = membroRepository;
-        this.responsavelRepository = responsavelRepository;
-        this.autorizacao = autorizacao;
     }
 
     @PostMapping("/familias")
@@ -52,7 +39,7 @@ public class FamiliasController {
                 .map(m -> new MembroFamilia(m.pessoaId(), m.papel()))
                 .toList();
         Familia familia = familiaService.criarFamilia(requisicao.unidadeId(), requisicao.nome(), membros);
-        return FamiliaResposta.de(familia, membroRepository.findByFamiliaId(familia.getId()).size());
+        return FamiliaResposta.de(familia, familiaService.contarMembros(familia.getId()));
     }
 
     @PostMapping("/familias/{familiaId}/membros")
@@ -72,8 +59,7 @@ public class FamiliasController {
 
     @GetMapping("/pessoas/{dependenteId}/responsaveis")
     public List<ResponsavelResposta> responsaveis(@PathVariable UUID dependenteId) {
-        autorizacao.contaAtual();
-        return responsavelRepository.findByDependenteId(dependenteId).stream()
+        return familiaService.responsaveisDoDependente(dependenteId).stream()
                 .map(r -> new ResponsavelResposta(r.getId(), r.getDependenteId(), r.getResponsavelId(), r.getTipo(),
                         r.getInicioVigencia(), r.getFimVigencia()))
                 .toList();

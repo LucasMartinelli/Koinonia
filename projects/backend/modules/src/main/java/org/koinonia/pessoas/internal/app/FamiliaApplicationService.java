@@ -125,4 +125,17 @@ public class FamiliaApplicationService {
 
     public record MembroFamilia(UUID pessoaId, String papel) {
     }
+
+    /** Contagem de membros para a resposta de criação — composição interna do módulo. */
+    @Transactional(readOnly = true)
+    public int contarMembros(UUID familiaId) {
+        return membroRepository.findByFamiliaId(familiaId).size();
+    }
+
+    /** Responsáveis legais vigentes do dependente — leitura autorizada no serviço. */
+    @Transactional(readOnly = true)
+    public List<ResponsavelLegal> responsaveisDoDependente(UUID dependenteId) {
+        autorizacao.contaAtual();
+        return responsavelRepository.findByDependenteId(dependenteId);
+    }
 }

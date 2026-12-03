@@ -106,4 +106,14 @@ public class PessoasApplicationService implements PessoasOperacoes {
     private PessoaInfo paraInfo(Pessoa p) {
         return new PessoaInfo(p.getId(), p.getNome(), p.getDataNascimento(), p.getEmail(), p.getTelefone());
     }
+
+    /** Listagem autorizada de pessoas ativas da unidade — composição interna de vínculos. */
+    @Transactional(readOnly = true)
+    public List<PessoaInfo> listarAtivasDaUnidade(UUID unidadeId) {
+        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE, Papel.LIDER);
+        var pessoaIds = vinculoRepository.findByUnidadeIdAndSituacao(unidadeId, "ATIVO").stream()
+                .map(v -> v.getPessoaId())
+                .toList();
+        return consultarPorIds(pessoaIds);
+    }
 }

@@ -99,7 +99,7 @@ class Fase4TesourariaHierarquiaIT {
         executar("POST", "/api/v1/unidades/" + SEDE + "/eventos", Map.of(
                 "titulo", "Evento Três Níveis Fictício", "inicioEm", Instant.now().plusSeconds(86400 * 5).toString(),
                 "audiencia", "SUBARVORE"), "dev:secretaria");
-        var agendaNorte = chamarLista("/api/v1/unidades/" + NORTE + "/agenda", "dev:membro");
+        var agendaNorte = chamarLista("/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria");
         assertThat(agendaNorte.stream().map(e -> (String) e.get("titulo")))
                 .contains("Evento Três Níveis Fictício");
     }
@@ -191,6 +191,20 @@ class Fase4TesourariaHierarquiaIT {
         // membro não acessa a fila
         assertThat(executar("GET", "/api/v1/unidades/" + SEDE + "/secretaria/fila", null, "dev:membro")
                 .statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    @Order(7)
+    void meuCalendarioDeduplicadoEOrdenado() throws Exception {
+        var inicio = Instant.now();
+        var fim = inicio.plusSeconds(86400L * 30);
+        var calendario = chamarLista("/api/v1/me/calendario?inicio=" + inicio + "&fim=" + fim, "dev:membro");
+        // o membro tem vínculo na sede: o evento de subárvore criado no teste 1 aparece uma única vez
+        var ocorrencias = calendario.stream()
+                .filter(i -> "Evento Três Níveis Fictício".equals(i.get("titulo"))).count();
+        assertThat(ocorrencias).isEqualTo(1);
+        var instantes = calendario.stream().map(i -> Instant.parse((String) i.get("inicioEm"))).toList();
+        assertThat(instantes).isSorted();
     }
 
     @Test

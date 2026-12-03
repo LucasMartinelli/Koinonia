@@ -3,7 +3,7 @@ package org.koinonia.agenda.internal.web;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.koinonia.agenda.api.VisibilidadeAudiencia;
-import org.koinonia.agenda.internal.app.AgendaApplicationService;
+import org.koinonia.agenda.internal.app.AvisosApplicationService;
 import org.koinonia.agenda.internal.domain.Aviso;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 public class AvisosController {
 
-    private final AgendaApplicationService service;
+    private final AvisosApplicationService service;
 
-    public AvisosController(AgendaApplicationService service) {
+    public AvisosController(AvisosApplicationService service) {
         this.service = service;
     }
 

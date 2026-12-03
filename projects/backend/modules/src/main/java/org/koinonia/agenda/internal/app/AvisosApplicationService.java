@@ -1,0 +1,136 @@
+package org.koinonia.agenda.internal.app;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.koinonia.agenda.api.VisibilidadeAudiencia;
+import org.koinonia.agenda.internal.domain.Aviso;
+import org.koinonia.agenda.internal.domain.AvisoRepository;
+import org.koinonia.agenda.internal.domain.CienciaAviso;
+import org.koinonia.agenda.internal.domain.CienciaAvisoRepository;
+import org.koinonia.estrutura.api.EstruturaOperacoes;
+import org.koinonia.identidade.api.Autorizacao;
+import org.koinonia.identidade.api.Papel;
+import org.koinonia.nucleocomum.api.Auditoria;
+import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
+import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.ErroDominio;
+import org.koinonia.pessoas.api.PessoasOperacoes;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Casos de uso de avisos — separados dos eventos: publicação segmentada, caixa do
+ * membro e ciência explícita têm ciclo de vida e razões de mudança próprios.
+ */
+@Service
+@Transactional
+public class AvisosApplicationService {
+
+    private final AvisoRepository avisos;
+    private final CienciaAvisoRepository ciencias;
+    private final EstruturaOperacoes estrutura;
+    private final PessoasOperacoes pessoas;
+    private final Autorizacao autorizacao;
+    private final Auditoria auditoria;
+
+    public AvisosApplicationService(AvisoRepository avisos, CienciaAvisoRepository ciencias,
+                                    EstruturaOperacoes estrutura, PessoasOperacoes pessoas,
+                                    Autorizacao autorizacao, Auditoria auditoria) {
+        this.avisos = avisos;
+        this.ciencias = ciencias;
+        this.estrutura = estrutura;
+        this.pessoas = pessoas;
+        this.autorizacao = autorizacao;
+        this.auditoria = auditoria;
+    }
+
+    public Aviso publicarAviso(UUID unidadeId, String titulo, String corpo, VisibilidadeAudiencia audiencia,
+                               boolean exigeCiencia, LocalDate validadeInicio, LocalDate validadeFim) {
+        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
+        var unidade = estrutura.consultarUnidade(unidadeId);
+        var aviso = avisos.save(new Aviso(unidade.organizacaoId(), unidadeId, titulo, corpo, audiencia.name(),
+                exigeCiencia, validadeInicio, validadeFim));
+        auditoria.registrar(autorizacao.contaAtual().contaId(),
+                new ContextoInstitucional(unidade.organizacaoId(), unidadeId, null),
+                "AVISO_PUBLICADO", "aviso", aviso.getId(), ResultadoAuditoria.SUCESSO);
+        return aviso;
+    }
+
+    public Aviso revogarAviso(UUID avisoId) {
+        var aviso = avisos.findById(avisoId)
+                .orElseThrow(() -> ErroDominio.naoEncontrado("Aviso não encontrado"));
+        autorizacao.exigirPapel(aviso.getUnidadeOrigemId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
+        aviso.revogar();
+        return avisos.save(aviso);
+    }
+
+    /**
+     * Caixa de avisos do membro: vigentes e visíveis pelas unidades em que ele tem vínculo
+     * vigente — incluindo os de âmbito organização/público — marcando a ciência pendente.
+     */
+    @Transactional(readOnly = true)
+    public List<AvisoVisivel> caixaDeAvisos() {
+        var conta = autorizacao.contaAtual();
+        if (conta.pessoaId() == null) {
+            return List.of();
+        }
+        var hoje = LocalDate.now();
+        var unidadesDoMembro = new ArrayList<>(pessoas.unidadesVinculadas(conta.pessoaId()));
+        if (unidadesDoMembro.isEmpty()) {
+            return List.of();
+        }
+        var superiores = unidadesDoMembro.stream()
+                .flatMap(u -> estrutura.unidadesSuperiores(u).stream())
+                .distinct().toList();
+        var escopo = new ArrayList<>(unidadesDoMembro);
+        escopo.addAll(superiores);
+        var organizacao = estrutura.consultarUnidade(unidadesDoMembro.getFirst()).organizacaoId();
+        estrutura.unidadesDaOrganizacao(organizacao).forEach(u -> escopo.add(u.id()));
+
+        var minhasCiencias = ciencias.findByPessoaId(conta.pessoaId()).stream()
+                .map(CienciaAviso::getAvisoId).collect(Collectors.toSet());
+        return avisos.findByUnidadeOrigemIdInOrderByCriadoEmDesc(escopo).stream()
+                .filter(a -> a.vigenteEm(hoje))
+                .filter(a -> visivelParaMembro(a, unidadesDoMembro, superiores))
+                .map(a -> new AvisoVisivel(a, a.isExigeCiencia() && !minhasCiencias.contains(a.getId())))
+                .toList();
+    }
+
+    private boolean visivelParaMembro(Aviso aviso, List<UUID> unidadesDoMembro, List<UUID> superiores) {
+        return switch (VisibilidadeAudiencia.valueOf(aviso.getAudiencia())) {
+            case ORGANIZACAO, PUBLICA -> true;
+            case UNIDADE, GRUPO -> unidadesDoMembro.contains(aviso.getUnidadeOrigemId());
+            case SUBARVORE -> unidadesDoMembro.contains(aviso.getUnidadeOrigemId())
+                    || superiores.contains(aviso.getUnidadeOrigemId());
+        };
+    }
+
+    /**
+     * Ciência explícita idempotente: repetir é no-op retornando o registro existente.
+     * A unicidade física (aviso, pessoa) é a última linha de defesa sob concorrência.
+     */
+    public CienciaAviso registrarCiencia(UUID avisoId) {
+        var conta = autorizacao.contaAtual();
+        if (conta.pessoaId() == null) {
+            throw ErroDominio.validacao("A conta não está associada a uma pessoa cadastrada");
+        }
+        var aviso = avisos.findById(avisoId)
+                .orElseThrow(() -> ErroDominio.naoEncontrado("Aviso não encontrado"));
+        if (!aviso.vigenteEm(LocalDate.now())) {
+            throw ErroDominio.validacao("O aviso não está vigente");
+        }
+        return ciencias.findByAvisoIdAndPessoaId(avisoId, conta.pessoaId())
+                .orElseGet(() -> ciencias.save(new CienciaAviso(avisoId, conta.pessoaId())));
+    }
+
+    @Transactional(readOnly = true)
+    public long totalCiencias(UUID avisoId) {
+        return ciencias.countByAvisoId(avisoId);
+    }
+
+    public record AvisoVisivel(Aviso aviso, boolean cienciaPendente) {
+    }
+}

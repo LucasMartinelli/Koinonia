@@ -1,5 +1,7 @@
 package org.koinonia.grupos.internal.app;
 
+import java.util.List;
+
 import java.time.LocalDate;
 import java.util.UUID;
 import org.koinonia.estrutura.api.EstruturaOperacoes;
@@ -104,5 +106,22 @@ public class GruposApplicationService {
         if (!liderDoGrupo) {
             throw ErroDominio.naoAutorizado("A conta não é líder vigente deste grupo");
         }
+    }
+
+    // ---------- leituras autorizadas (controllers não tocam repositórios) ----------
+
+    @Transactional(readOnly = true)
+    public List<Grupo> listarDaUnidade(UUID unidadeId) {
+        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE, Papel.LIDER);
+        return grupoRepository.findByUnidadeIdOrderByNome(unidadeId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Participacao> participacoesDoGrupo(UUID grupoId) {
+        Grupo grupo = grupoRepository.findById(grupoId)
+                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
+        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
+                Papel.LIDER);
+        return participacaoRepository.findByGrupoId(grupoId);
     }
 }

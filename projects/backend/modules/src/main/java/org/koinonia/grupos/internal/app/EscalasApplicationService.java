@@ -15,6 +15,7 @@ import org.koinonia.grupos.internal.domain.GrupoRepository;
 import org.koinonia.grupos.internal.domain.Participacao;
 import org.koinonia.grupos.internal.domain.ParticipacaoRepository;
 import org.koinonia.identidade.api.Autorizacao;
+import org.koinonia.identidade.api.Papel;
 import org.koinonia.identidade.api.ContaAutenticada;
 import org.koinonia.nucleocomum.api.AgendadorDeJobs;
 import org.koinonia.nucleocomum.api.Auditoria;
@@ -175,5 +176,63 @@ public class EscalasApplicationService {
     }
 
     public record RespostaResultado(UUID atribuicaoId, String resposta, Instant respondidoEm, boolean registrada) {
+    }
+
+    // ---------- leituras compostas (controllers não tocam repositórios) ----------
+
+    /** Escala com suas atribuições, autorizada no serviço — nunca no controller. */
+    @Transactional(readOnly = true)
+    public EscalaComAtribuicoes consultarComAtribuicoes(UUID escalaId) {
+        Escala escala = escalaRepository.findById(escalaId)
+                .orElseThrow(() -> ErroDominio.naoEncontrado("Escala não encontrada"));
+        Grupo grupo = grupoRepository.findById(escala.getGrupoId()).orElseThrow();
+        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
+                Papel.LIDER);
+        return new EscalaComAtribuicoes(escala, atribuicaoRepository.findByEscalaId(escalaId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<EscalaComAtribuicoes> listarDoGrupoComAtribuicoes(UUID grupoId) {
+        Grupo grupo = grupoRepository.findById(grupoId)
+                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
+        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
+                Papel.LIDER);
+        return escalaRepository.findByGrupoIdOrderByInicioEm(grupoId).stream()
+                .map(e -> new EscalaComAtribuicoes(e, atribuicaoRepository.findByEscalaId(e.getId())))
+                .toList();
+    }
+
+
+    /**
+     * Projeção /me/escalas: exatamente o que o app renderiza — composição interna do
+     * módulo, autorizada pelo contexto ambiente. Itens de escalas não publicadas
+     * não vazam para o membro.
+     */
+    @Transactional(readOnly = true)
+    public List<MinhaAtribuicao> minhasEscalas() {
+        var conta = autorizacao.contaAtual();
+        if (conta.pessoaId() == null) {
+            return List.of();
+        }
+        var resultado = new java.util.ArrayList<MinhaAtribuicao>();
+        for (Atribuicao atribuicao : atribuicaoRepository.findByPessoaId(conta.pessoaId())) {
+            var escala = escalaRepository.findById(atribuicao.getEscalaId()).orElse(null);
+            if (escala == null || !Escala.PUBLICADA.equals(escala.getStatus())) {
+                continue;
+            }
+            String grupoNome = grupoRepository.findById(escala.getGrupoId()).map(Grupo::getNome).orElse("");
+            resultado.add(new MinhaAtribuicao(atribuicao.getId(), escala.getId(), escala.getTitulo(), grupoNome,
+                    escala.getInicioEm(), escala.getFimEm(), atribuicao.getFuncao(), atribuicao.getResposta(),
+                    atribuicao.getVersao()));
+        }
+        return resultado;
+    }
+
+    public record MinhaAtribuicao(UUID atribuicaoId, UUID escalaId, String escalaTitulo, String grupoNome,
+                                  java.time.Instant inicioEm, java.time.Instant fimEm, String funcao,
+                                  String resposta, long versao) {
+    }
+
+    public record EscalaComAtribuicoes(Escala escala, List<Atribuicao> atribuicoes) {
     }
 }

@@ -45,6 +45,13 @@ class ArquiteturaModulosTest {
             .orShould().dependOnClassesThat().resideInAPackage("org.koinonia.identidade.internal..");
 
     @ArchTest
+    static final ArchRule controllers_nao_acessam_repositorios = noClasses()
+            .that().resideInAPackage("..internal.web..")
+            .should().dependOnClassesThat().haveSimpleNameEndingWith("Repository")
+            .because("controllers delegam aos application services — composição e autorização "
+                    + "não são responsabilidade da camada web");
+
+    @ArchTest
     static final ArchRule nucleo_nao_depende_de_modulos_de_dominio = noClasses()
             .that().resideInAPackage("org.koinonia.nucleocomum..")
             .should().dependOnClassesThat().resideInAPackage("org.koinonia.grupos..")

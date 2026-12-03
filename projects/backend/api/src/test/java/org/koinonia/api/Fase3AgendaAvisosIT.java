@@ -102,13 +102,13 @@ class Fase3AgendaAvisosIT {
         eventoSubarvoreId = UUID.fromString(criarEvento(SEDE, "Campanha Ministerial Fictícia", "SUBARVORE"));
 
         // agenda da norte: vê o público, o próprio restrito e o de subárvore da sede (ancestral)
-        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:membro");
+        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria");
         var titulosNorte = agendaNorte.stream().map(e -> (String) e.get("titulo")).toList();
         assertThat(titulosNorte).contains("Culto Público Fictício", "Reunião Interna Norte Fictícia",
                 "Campanha Ministerial Fictícia");
 
         // agenda da sede: vê o público e o de subárvore, mas NÃO o restrito da norte
-        var agendaSede = chamarLista("GET", "/api/v1/unidades/" + SEDE + "/agenda", "dev:membro");
+        var agendaSede = chamarLista("GET", "/api/v1/unidades/" + SEDE + "/agenda", "dev:secretaria");
         var titulosSede = agendaSede.stream().map(e -> (String) e.get("titulo")).toList();
         assertThat(titulosSede).contains("Culto Público Fictício", "Campanha Ministerial Fictícia");
         assertThat(titulosSede).doesNotContain("Reunião Interna Norte Fictícia");
@@ -121,7 +121,7 @@ class Fase3AgendaAvisosIT {
         assertThat(resposta.statusCode()).isEqualTo(200);
 
         // some da agenda da norte sem nenhuma sincronização — a mesma linha era referenciada
-        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:membro");
+        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria");
         assertThat(agendaNorte.stream().map(e -> (String) e.get("titulo")))
                 .doesNotContain("Campanha Ministerial Fictícia");
     }
@@ -183,6 +183,16 @@ class Fase3AgendaAvisosIT {
 
     @Test
     @Order(6)
+    void agendaInternaExigeVinculoOuConcessao() throws Exception {
+        // Carla tem vínculo apenas na sede: lê a agenda da sede, mas não a da norte
+        var sedeOk = executar("GET", "/api/v1/unidades/" + SEDE + "/agenda", null, "dev:membro");
+        assertThat(sedeOk.statusCode()).isEqualTo(200);
+        var norteProibido = executar("GET", "/api/v1/unidades/" + NORTE + "/agenda", null, "dev:membro");
+        assertThat(norteProibido.statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    @Order(7)
     void membroNaoPublicaEventoNemAviso() throws Exception {
         assertThat(executar("POST", "/api/v1/unidades/" + SEDE + "/eventos", Map.of(
                 "titulo", "Tentativa Fictícia", "inicioEm", Instant.now().plusSeconds(86400).toString(),

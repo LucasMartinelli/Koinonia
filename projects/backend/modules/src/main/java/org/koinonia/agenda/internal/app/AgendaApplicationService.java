@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.koinonia.agenda.api.VisibilidadeAudiencia;
-import org.koinonia.agenda.internal.domain.Aviso;
-import org.koinonia.agenda.internal.domain.AvisoRepository;
-import org.koinonia.agenda.internal.domain.CienciaAviso;
-import org.koinonia.agenda.internal.domain.CienciaAvisoRepository;
 import org.koinonia.agenda.internal.domain.Evento;
 import org.koinonia.agenda.internal.domain.EventoRepository;
 import org.koinonia.estrutura.api.EstruturaOperacoes;
@@ -34,19 +30,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class AgendaApplicationService {
 
     private final EventoRepository eventos;
-    private final AvisoRepository avisos;
-    private final CienciaAvisoRepository ciencias;
     private final EstruturaOperacoes estrutura;
     private final PessoasOperacoes pessoas;
     private final Autorizacao autorizacao;
     private final Auditoria auditoria;
 
-    public AgendaApplicationService(EventoRepository eventos, AvisoRepository avisos,
-                                    CienciaAvisoRepository ciencias, EstruturaOperacoes estrutura,
+    public AgendaApplicationService(EventoRepository eventos, EstruturaOperacoes estrutura,
                                     PessoasOperacoes pessoas, Autorizacao autorizacao, Auditoria auditoria) {
         this.eventos = eventos;
-        this.avisos = avisos;
-        this.ciencias = ciencias;
         this.estrutura = estrutura;
         this.pessoas = pessoas;
         this.autorizacao = autorizacao;
@@ -96,6 +87,7 @@ public class AgendaApplicationService {
      */
     @Transactional(readOnly = true)
     public List<Evento> agendaDaUnidade(UUID unidadeId) {
+        exigirVinculoOuConcessao(unidadeId);
         var unidade = estrutura.consultarUnidade(unidadeId);
         var superiores = estrutura.unidadesSuperiores(unidadeId);
         var organizacaoInteira = estrutura.unidadesDaOrganizacao(unidade.organizacaoId()).stream()
@@ -107,6 +99,24 @@ public class AgendaApplicationService {
                 .filter(e -> !"CANCELADO".equals(e.getStatus()))
                 .filter(e -> visivelParaUnidade(e, unidadeId, superiores))
                 .toList();
+    }
+
+    /**
+     * Primitivo de leitura unitária: vínculo vigente ou qualquer concessão na unidade.
+     * Não pode morar no módulo de identidade — vínculos são do módulo de pessoas e a
+     * dependência seria circular; a composição das duas portas fica no consumidor.
+     */
+    private void exigirVinculoOuConcessao(UUID unidadeId) {
+        var conta = autorizacao.contaAtual();
+        boolean concessionado = conta.concessoes().stream().anyMatch(c -> c.unidadeId().equals(unidadeId));
+        if (concessionado) {
+            return;
+        }
+        boolean vinculado = conta.pessoaId() != null
+                && pessoas.unidadesVinculadas(conta.pessoaId()).contains(unidadeId);
+        if (!vinculado) {
+            throw ErroDominio.naoAutorizado("A leitura da agenda exige vínculo ou concessão na unidade");
+        }
     }
 
     private boolean visivelParaUnidade(Evento evento, UUID unidadeId, List<UUID> superiores) {
@@ -127,92 +137,4 @@ public class AgendaApplicationService {
         return eventos.findByAudienciaAndStatusAndInicioEmAfterOrderByInicioEm("PUBLICA", "PUBLICADO", Instant.now());
     }
 
-    // ---------- avisos ----------
-
-    public Aviso publicarAviso(UUID unidadeId, String titulo, String corpo, VisibilidadeAudiencia audiencia,
-                               boolean exigeCiencia, LocalDate validadeInicio, LocalDate validadeFim) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
-        var unidade = estrutura.consultarUnidade(unidadeId);
-        var aviso = avisos.save(new Aviso(unidade.organizacaoId(), unidadeId, titulo, corpo, audiencia.name(),
-                exigeCiencia, validadeInicio, validadeFim));
-        auditoria.registrar(autorizacao.contaAtual().contaId(),
-                new ContextoInstitucional(unidade.organizacaoId(), unidadeId, null),
-                "AVISO_PUBLICADO", "aviso", aviso.getId(), ResultadoAuditoria.SUCESSO);
-        return aviso;
-    }
-
-    public Aviso revogarAviso(UUID avisoId) {
-        var aviso = avisos.findById(avisoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Aviso não encontrado"));
-        autorizacao.exigirPapel(aviso.getUnidadeOrigemId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
-        aviso.revogar();
-        return avisos.save(aviso);
-    }
-
-    /**
-     * Caixa de avisos do membro: vigentes e visíveis pelas unidades em que ele tem vínculo
-     * vigente — incluindo os de âmbito organização/público — marcando a ciência pendente.
-     */
-    @Transactional(readOnly = true)
-    public List<AvisoVisivel> caixaDeAvisos() {
-        var conta = autorizacao.contaAtual();
-        if (conta.pessoaId() == null) {
-            return List.of();
-        }
-        var hoje = LocalDate.now();
-        var unidadesDoMembro = new ArrayList<>(pessoas.unidadesVinculadas(conta.pessoaId()));
-        if (unidadesDoMembro.isEmpty()) {
-            return List.of();
-        }
-        var superiores = unidadesDoMembro.stream()
-                .flatMap(u -> estrutura.unidadesSuperiores(u).stream())
-                .distinct().toList();
-        var escopo = new ArrayList<>(unidadesDoMembro);
-        escopo.addAll(superiores);
-        var organizacao = estrutura.consultarUnidade(unidadesDoMembro.getFirst()).organizacaoId();
-        estrutura.unidadesDaOrganizacao(organizacao).forEach(u -> escopo.add(u.id()));
-
-        var minhasCiencias = ciencias.findByPessoaId(conta.pessoaId()).stream()
-                .map(CienciaAviso::getAvisoId).collect(Collectors.toSet());
-        return avisos.findByUnidadeOrigemIdInOrderByCriadoEmDesc(escopo).stream()
-                .filter(a -> a.vigenteEm(hoje))
-                .filter(a -> visivelParaMembro(a, unidadesDoMembro, superiores))
-                .map(a -> new AvisoVisivel(a, a.isExigeCiencia() && !minhasCiencias.contains(a.getId())))
-                .toList();
-    }
-
-    private boolean visivelParaMembro(Aviso aviso, List<UUID> unidadesDoMembro, List<UUID> superiores) {
-        return switch (VisibilidadeAudiencia.valueOf(aviso.getAudiencia())) {
-            case ORGANIZACAO, PUBLICA -> true;
-            case UNIDADE, GRUPO -> unidadesDoMembro.contains(aviso.getUnidadeOrigemId());
-            case SUBARVORE -> unidadesDoMembro.contains(aviso.getUnidadeOrigemId())
-                    || superiores.contains(aviso.getUnidadeOrigemId());
-        };
-    }
-
-    /**
-     * Ciência explícita idempotente: repetir é no-op retornando o registro existente.
-     * A unicidade física (aviso, pessoa) é a última linha de defesa sob concorrência.
-     */
-    public CienciaAviso registrarCiencia(UUID avisoId) {
-        var conta = autorizacao.contaAtual();
-        if (conta.pessoaId() == null) {
-            throw ErroDominio.validacao("A conta não está associada a uma pessoa cadastrada");
-        }
-        var aviso = avisos.findById(avisoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Aviso não encontrado"));
-        if (!aviso.vigenteEm(LocalDate.now())) {
-            throw ErroDominio.validacao("O aviso não está vigente");
-        }
-        return ciencias.findByAvisoIdAndPessoaId(avisoId, conta.pessoaId())
-                .orElseGet(() -> ciencias.save(new CienciaAviso(avisoId, conta.pessoaId())));
-    }
-
-    @Transactional(readOnly = true)
-    public long totalCiencias(UUID avisoId) {
-        return ciencias.countByAvisoId(avisoId);
-    }
-
-    public record AvisoVisivel(Aviso aviso, boolean cienciaPendente) {
-    }
 }

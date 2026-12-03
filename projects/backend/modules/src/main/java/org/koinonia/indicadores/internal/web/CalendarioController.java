@@ -8,7 +8,8 @@ import java.util.UUID;
 import org.koinonia.agenda.api.AgendaConsultas;
 import org.koinonia.grupos.api.EscalaConsultas;
 import org.koinonia.identidade.api.Autorizacao;
-import org.koinonia.identidade.api.Papel;
+import org.koinonia.nucleocomum.api.erros.ErroDominio;
+import org.koinonia.pessoas.api.PessoasOperacoes;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,12 +27,14 @@ public class CalendarioController {
 
     private final AgendaConsultas agendaConsultas;
     private final EscalaConsultas escalaConsultas;
+    private final PessoasOperacoes pessoas;
     private final Autorizacao autorizacao;
 
     public CalendarioController(AgendaConsultas agendaConsultas, EscalaConsultas escalaConsultas,
-                                Autorizacao autorizacao) {
+                                PessoasOperacoes pessoas, Autorizacao autorizacao) {
         this.agendaConsultas = agendaConsultas;
         this.escalaConsultas = escalaConsultas;
+        this.pessoas = pessoas;
         this.autorizacao = autorizacao;
     }
 
@@ -39,11 +42,24 @@ public class CalendarioController {
                                  Instant inicioEm, Instant fimEm) {
     }
 
+    /** Composição das portas de identidade e pessoas — a dependência circular impede o núcleo. */
+    private void exigirVinculoOuConcessao(UUID unidadeId) {
+        var conta = autorizacao.contaAtual();
+        boolean concessionado = conta.concessoes().stream().anyMatch(c -> c.unidadeId().equals(unidadeId));
+        if (concessionado) {
+            return;
+        }
+        boolean vinculado = conta.pessoaId() != null
+                && pessoas.unidadesVinculadas(conta.pessoaId()).contains(unidadeId);
+        if (!vinculado) {
+            throw ErroDominio.naoAutorizado("A leitura do calendário exige vínculo ou concessão na unidade");
+        }
+    }
+
     @GetMapping("/{unidadeId}/calendario")
     public List<ItemCalendario> calendario(@PathVariable UUID unidadeId,
                                            @RequestParam Instant inicio, @RequestParam Instant fim) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
-                Papel.LIDER, Papel.TESOUREIRO);
+        exigirVinculoOuConcessao(unidadeId);
         var itens = new ArrayList<ItemCalendario>();
         for (var evento : agendaConsultas.eventosVisiveis(unidadeId, inicio, fim)) {
             itens.add(new ItemCalendario("EVENTO", evento.eventoId(), evento.titulo(), evento.local(),

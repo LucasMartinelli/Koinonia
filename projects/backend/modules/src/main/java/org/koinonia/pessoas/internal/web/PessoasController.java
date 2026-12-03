@@ -7,10 +7,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.koinonia.identidade.api.Autorizacao;
-import org.koinonia.identidade.api.Papel;
 import org.koinonia.pessoas.api.PessoasOperacoes;
+import org.koinonia.pessoas.internal.app.PessoasApplicationService;
 import org.koinonia.pessoas.api.PessoasOperacoes.PessoaInfo;
-import org.koinonia.pessoas.internal.domain.VinculoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,12 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class PessoasController {
 
     private final PessoasOperacoes pessoas;
-    private final VinculoRepository vinculoRepository;
+    private final PessoasApplicationService pessoasService;
     private final Autorizacao autorizacao;
 
-    public PessoasController(PessoasOperacoes pessoas, VinculoRepository vinculoRepository, Autorizacao autorizacao) {
+    public PessoasController(PessoasOperacoes pessoas, PessoasApplicationService pessoasService,
+                             Autorizacao autorizacao) {
         this.pessoas = pessoas;
-        this.vinculoRepository = vinculoRepository;
+        this.pessoasService = pessoasService;
         this.autorizacao = autorizacao;
     }
 
@@ -50,11 +50,7 @@ public class PessoasController {
 
     @GetMapping("/unidades/{unidadeId}/pessoas")
     public List<PessoaResposta> listarDaUnidade(@PathVariable UUID unidadeId) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE, Papel.LIDER);
-        var pessoaIds = vinculoRepository.findByUnidadeIdAndSituacao(unidadeId, "ATIVO").stream()
-                .map(v -> v.getPessoaId())
-                .toList();
-        return pessoas.consultarPorIds(pessoaIds).stream().map(PessoaResposta::de).toList();
+        return pessoasService.listarAtivasDaUnidade(unidadeId).stream().map(PessoaResposta::de).toList();
     }
 
     public record CadastrarPessoaRequisicao(@NotNull UUID unidadeId, @NotBlank String nome,

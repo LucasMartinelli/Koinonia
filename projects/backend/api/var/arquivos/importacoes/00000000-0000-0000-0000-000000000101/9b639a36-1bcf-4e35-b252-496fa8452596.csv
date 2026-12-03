@@ -1,0 +1,5 @@
+id_origem,nome,data_nascimento,email,telefone,bairro
+ext-001,Helena Importada Fictícia,12/03/1988,helena@exemplo.test,,Centro
+ext-002,Igor Importado Fictício,1985-07-04,,,
+ext-003,,01/01/1990,,,
+ext-004,Carla Membro Fictícia,08/11/1995,,,

@@ -656,6 +656,23 @@ paths:
       responses:
         '200': {description: Linha do tempo ordenada}
 
+  /me/calendario:
+    get:
+      summary: Calendário do membro — eventos e escalas de todas as suas unidades, deduplicados e ordenados
+      tags: [agenda]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: inicio
+          in: query
+          required: true
+          schema: {type: string, format: date-time}
+        - name: fim
+          in: query
+          required: true
+          schema: {type: string, format: date-time}
+      responses:
+        '200': {description: Linha do tempo do membro}
+
 components:
   securitySchemes:
     bearerAuth:
