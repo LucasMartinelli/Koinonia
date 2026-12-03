@@ -17,10 +17,10 @@ import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
     </div>
 
     <section class="metric-grid" aria-label="Resumo fictício">
-      <article class="metric-card"><strong>{{ data.people().length }}</strong><span>Pessoas no recorte</span><small>fixture determinística</small></article>
-      <article class="metric-card"><strong>{{ data.pendingCount() }}</strong><span>Solicitações pendentes</span><small>ação simulada disponível</small></article>
-      <article class="metric-card"><strong>{{ data.events().length }}</strong><span>Eventos próximos</span><small>agenda mockada</small></article>
-      <article class="metric-card"><strong>{{ data.scales().length }}</strong><span>Escalas visíveis</span><small>confirmações em memória</small></article>
+      @if (context.can('pessoas')) { <article class="metric-card"><strong>{{ data.people().length }}</strong><span>Pessoas no recorte</span><small>fixture determinística</small></article> }
+      @if (context.can('solicitacoes')) { <article class="metric-card"><strong>{{ data.pendingCount() }}</strong><span>Solicitações pendentes</span><small>ação simulada disponível</small></article> }
+      @if (context.can('agenda')) { <article class="metric-card"><strong>{{ proximosEventos().length }}</strong><span>Eventos nos próximos 7 dias</span><small>agenda mockada</small></article> }
+      @if (context.can('escalas')) { <article class="metric-card"><strong>{{ data.scales().length }}</strong><span>Escalas visíveis</span><small>confirmações em memória</small></article> }
     </section>
 
     @if (data.lastMutation()) {
@@ -38,7 +38,7 @@ import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
           }
         </div>
       </section>
-      <section class="panel">
+      @if (context.can('agenda')) { <section class="panel">
         <header class="panel__header"><h2>Próximos 7 dias</h2><span class="mono">a partir de {{ today | date:'dd/MM' }}</span></header>
         <div class="panel__body">
           @for (event of proximosEventos(); track event.id) {
@@ -47,7 +47,7 @@ import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
             <p class="muted">Nenhum evento fictício nos próximos 7 dias deste recorte.</p>
           }
         </div>
-      </section>
+      </section> }
     </div>
 
     <div class="grid-2">
@@ -93,20 +93,20 @@ export class InicioPage {
   });
 
   readonly atencao = computed(() => {
-    const items: { label: string; reason: string; route: string }[] = [];
+    const items: { label: string; reason: string; route: string; capability: 'solicitacoes' | 'escalas' | 'tesouraria' | 'avisos' }[] = [];
     const pendentes = this.data.requests().filter(r => r.status === 'pendente').length;
-    if (pendentes > 0) items.push({ label: `${pendentes} solicitação(ões) pendente(s)`, reason: 'fila da secretaria', route: '/gestao/solicitacoes' });
+    if (pendentes > 0) items.push({ label: `${pendentes} solicitação(ões) pendente(s)`, reason: 'fila da secretaria', route: '/gestao/solicitacoes', capability: 'solicitacoes' });
     const escalasPendentes = this.data.scales().filter(s => s.status === 'pendente' && s.publicada).length;
-    if (escalasPendentes > 0) items.push({ label: `${escalasPendentes} escala(s) sem confirmação`, reason: 'resposta operacional', route: '/gestao/escalas' });
+    if (escalasPendentes > 0) items.push({ label: `${escalasPendentes} escala(s) sem confirmação`, reason: 'resposta operacional', route: '/gestao/escalas', capability: 'escalas' });
     const emSubstituicao = this.data.scales().filter(s => s.status === 'substituicao').length;
-    if (emSubstituicao > 0) items.push({ label: `${emSubstituicao} escala(s) em substituição`, reason: 'cobertura de evento', route: '/gestao/escalas' });
+    if (emSubstituicao > 0) items.push({ label: `${emSubstituicao} escala(s) em substituição`, reason: 'cobertura de evento', route: '/gestao/escalas', capability: 'escalas' });
     const txPendentes = this.data.transactions().filter(tx => tx.status === 'pendente').length;
-    if (txPendentes > 0) items.push({ label: `${txPendentes} lançamento(s) por conciliar`, reason: 'bloqueia fechamento fictício', route: '/gestao/tesouraria/prestacao-contas' });
+    if (txPendentes > 0) items.push({ label: `${txPendentes} lançamento(s) por conciliar`, reason: 'bloqueia fechamento fictício', route: '/gestao/tesouraria/prestacao-contas', capability: 'tesouraria' });
     const prestAbertas = this.data.prestacoes().filter(pc => pc.status === 'aberta').length;
-    if (prestAbertas > 0) items.push({ label: `${prestAbertas} prestação(ões) aberta(s)`, reason: 'fechamento do período', route: '/gestao/tesouraria/prestacao-contas' });
+    if (prestAbertas > 0) items.push({ label: `${prestAbertas} prestação(ões) aberta(s)`, reason: 'fechamento do período', route: '/gestao/tesouraria/prestacao-contas', capability: 'tesouraria' });
     const avisosBaixos = this.data.notices().filter(n => n.ciencia < 50).length;
-    if (avisosBaixos > 0) items.push({ label: `${avisosBaixos} aviso(s) com ciência baixa`, reason: 'comunicação institucional', route: '/gestao/avisos' });
-    return items;
+    if (avisosBaixos > 0) items.push({ label: `${avisosBaixos} aviso(s) com ciência baixa`, reason: 'comunicação institucional', route: '/gestao/avisos', capability: 'avisos' });
+    return items.filter(item => this.context.can(item.capability));
   });
 
   readonly actions = computed(() => {

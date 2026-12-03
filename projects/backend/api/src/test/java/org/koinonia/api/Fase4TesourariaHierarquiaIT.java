@@ -92,14 +92,14 @@ class Fase4TesourariaHierarquiaIT {
         executar("POST", "/api/v1/unidades/" + SEDE + "/avisos", Map.of(
                 "titulo", "Campanha Três Níveis Fictícia", "corpo", "conteúdo fictício",
                 "audiencia", "SUBARVORE", "exigeCiencia", false,
-                "validadeInicio", "2020-01-01"), "dev:secretaria");
+                "validadeInicio", "2020-01-01"), "dev:secretaria::mfa");
 
         // membro tem vínculo na sede — a caixa valida a resolução; a prova de 3 níveis
         // está na agenda: evento de subárvore na sede aparece na congregação norte
         executar("POST", "/api/v1/unidades/" + SEDE + "/eventos", Map.of(
                 "titulo", "Evento Três Níveis Fictício", "inicioEm", Instant.now().plusSeconds(86400 * 5).toString(),
-                "audiencia", "SUBARVORE"), "dev:secretaria");
-        var agendaNorte = chamarLista("/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria");
+                "audiencia", "SUBARVORE"), "dev:secretaria::mfa");
+        var agendaNorte = chamarLista("/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria::mfa");
         assertThat(agendaNorte.stream().map(e -> (String) e.get("titulo")))
                 .contains("Evento Três Níveis Fictício");
     }
@@ -110,13 +110,13 @@ class Fase4TesourariaHierarquiaIT {
         // tesoureiro registra entradas na congregação norte
         var entrada = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/lancamentos", Map.of(
                 "tipo", "ENTRADA", "categoria", "DIZIMO", "valorCentavos", 150000,
-                "dataLancamento", "2026-12-01", "descricao", "Dízimos fictícios da semana"), "dev:tesoureiro");
+                "dataLancamento", "2026-12-01", "descricao", "Dízimos fictícios da semana"), "dev:tesoureiro::mfa");
         assertThat(entrada.statusCode()).isEqualTo(201);
 
         // categoria fora do pacote ministerial é recusada
         var invalida = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/lancamentos", Map.of(
                 "tipo", "ENTRADA", "categoria", "CATEGORIA_INVENTADA", "valorCentavos", 100,
-                "dataLancamento", "2026-12-01"), "dev:tesoureiro");
+                "dataLancamento", "2026-12-01"), "dev:tesoureiro::mfa");
         assertThat(invalida.statusCode()).isEqualTo(422);
 
         // membro comum não registra lançamento
@@ -127,19 +127,19 @@ class Fase4TesourariaHierarquiaIT {
 
         // presta o mês — trava os lançamentos
         var prestacao = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/prestacao",
-                null, "dev:tesoureiro");
+                null, "dev:tesoureiro::mfa");
         assertThat(prestacao.statusCode()).isEqualTo(200);
 
         // mês travado recusa escrita
         var travado = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/lancamentos", Map.of(
                 "tipo", "ENTRADA", "categoria", "OFERTA", "valorCentavos", 5000,
-                "dataLancamento", "2026-12-15"), "dev:tesoureiro");
+                "dataLancamento", "2026-12-15"), "dev:tesoureiro::mfa");
         assertThat(travado.statusCode()).isEqualTo(409);
 
         // a unidade NÃO aprova a própria prestação — tesoureiro tem concessão na norte?
         // (não tem: a concessão dele é sede+setorial, então aqui aprova como superior)
         var aprovacao = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/aprovacao",
-                null, "dev:tesoureiro");
+                null, "dev:tesoureiro::mfa");
         assertThat(aprovacao.statusCode()).isEqualTo(200);
         assertThat(json.readValue(aprovacao.body(), Map.class).get("status")).isEqualTo("APROVADO");
     }
@@ -160,7 +160,7 @@ class Fase4TesourariaHierarquiaIT {
     void consolidadoHierarquicoAgregaSubarvore() throws Exception {
         // consolidado da sede enxerga o lançamento da congregação norte (subárvore recursiva)
         var consolidado = chamarMapa("GET",
-                "/api/v1/unidades/" + SEDE + "/tesouraria/consolidado?ano=2026&mes=12", null, "dev:tesoureiro");
+                "/api/v1/unidades/" + SEDE + "/tesouraria/consolidado?ano=2026&mes=12", null, "dev:tesoureiro::mfa");
         assertThat(((Number) consolidado.get("entradasCentavos")).longValue()).isEqualTo(150000L);
 
         @SuppressWarnings("unchecked")
@@ -182,7 +182,7 @@ class Fase4TesourariaHierarquiaIT {
     @Test
     @Order(5)
     void filaOperacionalDeSecretaria() throws Exception {
-        var fila = chamarMapa("GET", "/api/v1/unidades/" + SEDE + "/secretaria/fila", null, "dev:secretaria");
+        var fila = chamarMapa("GET", "/api/v1/unidades/" + SEDE + "/secretaria/fila", null, "dev:secretaria::mfa");
         // a fila responde os três contadores operacionais — valores dependem das
         // fixtures, mas a estrutura é obrigatória e estável
         assertThat(fila).containsKeys("atribuicoesPendentesResposta",
@@ -213,7 +213,7 @@ class Fase4TesourariaHierarquiaIT {
         var inicio = Instant.now();
         var fim = inicio.plusSeconds(86400L * 30);
         var calendario = chamarLista(
-                "/api/v1/unidades/" + NORTE + "/calendario?inicio=" + inicio + "&fim=" + fim, "dev:secretaria");
+                "/api/v1/unidades/" + NORTE + "/calendario?inicio=" + inicio + "&fim=" + fim, "dev:secretaria::mfa");
         // o evento de subárvore criado no teste 1 aparece na linha do tempo da congregação
         var tiposPorTitulo = calendario.stream()
                 .filter(i -> "Evento Três Níveis Fictício".equals(i.get("titulo")))

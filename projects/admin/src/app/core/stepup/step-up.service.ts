@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 export interface StepUpRequest {
   label: string;
   action: () => void;
+  onCancel?: () => void;
 }
 
 /**
@@ -14,8 +15,8 @@ export interface StepUpRequest {
 export class StepUpService {
   readonly pending = signal<StepUpRequest | null>(null);
 
-  require(label: string, action: () => void): void {
-    this.pending.set({ label, action });
+  require(label: string, action: () => void, onCancel?: () => void): void {
+    this.pending.set({ label, action, onCancel });
   }
 
   confirm(): void {
@@ -25,6 +26,8 @@ export class StepUpService {
   }
 
   cancel(): void {
+    const request = this.pending();
     this.pending.set(null);
+    request?.onCancel?.();
   }
 }

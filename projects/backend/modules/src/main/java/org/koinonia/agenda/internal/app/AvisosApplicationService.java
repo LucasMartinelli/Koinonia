@@ -122,6 +122,12 @@ public class AvisosApplicationService {
         if (!aviso.vigenteEm(LocalDate.now())) {
             throw ErroDominio.validacao("O aviso não está vigente");
         }
+        var unidadesDoMembro = pessoas.unidadesVinculadas(conta.pessoaId());
+        var superioresDoMembro = unidadesDoMembro.stream()
+                .flatMap(u -> estrutura.unidadesSuperiores(u).stream()).distinct().toList();
+        if (!visivelParaMembro(aviso, unidadesDoMembro, superioresDoMembro)) {
+            throw ErroDominio.naoAutorizado("O aviso não é visível para esta pessoa");
+        }
         return ciencias.findByAvisoIdAndPessoaId(avisoId, conta.pessoaId())
                 .orElseGet(() -> ciencias.save(new CienciaAviso(avisoId, conta.pessoaId())));
     }

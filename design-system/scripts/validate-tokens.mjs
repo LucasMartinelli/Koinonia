@@ -98,28 +98,11 @@ const contrastPairs = [
   ['focus-ring', 'surface-muted', 3],
 ];
 
-export function validateTokens(contract, shared, light) {
-  exactKeys(contract, ['shared', 'themes'], 'Contrato');
-  exactKeys(contract.shared, Object.keys(sharedFormats), 'Contrato shared');
-  exactKeys(contract.themes, ['colorAlias'], 'Contrato themes');
-  const used = new Set();
-  validateManifest(contract.shared, used, 'Contrato shared');
-  exactKeys(shared, used, 'Tokens compartilhados');
-  validateManifest(contract.themes, used, 'Contrato themes');
-  exactKeys(light, contract.themes.colorAlias, 'Tema claro');
-
-  for (const [group, names] of Object.entries(contract.shared)) {
-    for (const name of names) {
-      const value = shared[name];
-      if (typeof value !== 'string' || value !== value.trim() || !sharedFormats[group](value)) {
-        throw new Error(`${name}: valor inválido para ${group}: ${JSON.stringify(value)}.`);
-      }
-    }
-  }
-
+function validateThemeAliases(contract, shared, theme, label) {
+  exactKeys(theme, contract.themes.colorAlias, label);
   const primitives = new Set(contract.shared.color);
   const luminances = new Map();
-  for (const [name, value] of Object.entries(light)) {
+  for (const [name, value] of Object.entries(theme)) {
     if (!name.startsWith('--color-') || name === '--color-primary') {
       throw new Error(`${name}: use o prefixo --color- e reserve a chave portátil primary para --color-brand-primary.`);
     }
@@ -130,10 +113,32 @@ export function validateTokens(contract, shared, light) {
   for (const [foreground, background, minimum] of contrastPairs) {
     const names = [`--color-${foreground}`, `--color-${background}`];
     const levels = names.map(name => {
-      if (!luminances.has(name)) throw new Error(`Tema claro: par de contraste exige ${name}.`);
+      if (!luminances.has(name)) throw new Error(`${label}: par de contraste exige ${name}.`);
       return luminances.get(name);
     });
     const ratio = (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
-    if (ratio < minimum) throw new Error(`Contraste ${names.join(' / ')}: ${ratio.toFixed(2)}:1, mínimo ${minimum}:1.`);
+    if (ratio < minimum) throw new Error(`${label} — contraste ${names.join(' / ')}: ${ratio.toFixed(2)}:1, mínimo ${minimum}:1.`);
   }
+}
+
+export function validateTokens(contract, shared, light, dark = null) {
+  exactKeys(contract, ['shared', 'themes'], 'Contrato');
+  exactKeys(contract.shared, Object.keys(sharedFormats), 'Contrato shared');
+  exactKeys(contract.themes, ['colorAlias'], 'Contrato themes');
+  const used = new Set();
+  validateManifest(contract.shared, used, 'Contrato shared');
+  exactKeys(shared, used, 'Tokens compartilhados');
+  validateManifest(contract.themes, used, 'Contrato themes');
+
+  for (const [group, names] of Object.entries(contract.shared)) {
+    for (const name of names) {
+      const value = shared[name];
+      if (typeof value !== 'string' || value !== value.trim() || !sharedFormats[group](value)) {
+        throw new Error(`${name}: valor inválido para ${group}: ${JSON.stringify(value)}.`);
+      }
+    }
+  }
+
+  validateThemeAliases(contract, shared, light, 'Tema claro');
+  if (dark !== null) validateThemeAliases(contract, shared, dark, 'Tema escuro');
 }

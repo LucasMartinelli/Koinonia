@@ -108,9 +108,27 @@ public class PessoasApplicationService implements PessoasOperacoes {
     }
 
     /** Listagem autorizada de pessoas ativas da unidade — composição interna de vínculos. */
+    /**
+     * Leitura de ficha com escopo mínimo: a própria pessoa ou operador (secretaria,
+     * administração ou dirigente) de unidade onde ela tem ou teve vínculo.
+     */
+    @Transactional(readOnly = true)
+    public PessoaInfo consultarAutorizado(UUID pessoaId) {
+        var conta = autorizacao.contaAtual();
+        boolean propriaPessoa = conta.pessoaId() != null && conta.pessoaId().equals(pessoaId);
+        boolean operador = vinculoRepository.findByPessoaId(pessoaId).stream()
+                .anyMatch(v -> conta.temQualquerConcessaoEm(v.getUnidadeId(),
+                        Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE));
+        if (!propriaPessoa && !operador) {
+            throw ErroDominio.naoAutorizado(
+                    "A leitura da ficha exige ser a própria pessoa ou operador da unidade de vínculo");
+        }
+        return consultar(pessoaId);
+    }
+
     @Transactional(readOnly = true)
     public List<PessoaInfo> listarAtivasDaUnidade(UUID unidadeId) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE, Papel.LIDER);
+        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
         var pessoaIds = vinculoRepository.findByUnidadeIdAndSituacao(unidadeId, "ATIVO").stream()
                 .map(v -> v.getPessoaId())
                 .toList();

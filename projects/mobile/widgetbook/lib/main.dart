@@ -25,6 +25,7 @@ class KdsWidgetbookApp extends StatelessWidget {
           themes: [
             WidgetbookTheme(name: 'AD Belém', data: kdsBuildTheme(kdsBelemTheme())),
             WidgetbookTheme(name: 'Comunidade Videira (fictício)', data: kdsBuildTheme(kdsVideiraTheme())),
+            WidgetbookTheme(name: 'AD Belém — escuro', data: kdsBuildTheme(kdsBelemDarkTheme())),
           ],
           themeBuilder: (context, theme, child) => Theme(
             data: theme,
@@ -185,6 +186,124 @@ class KdsWidgetbookApp extends StatelessWidget {
               name: 'Tipografia',
               useCases: [
                 WidgetbookUseCase(name: 'Papéis', builder: (context) => const _TypeShowcase()),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'Hero — variações',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Com ação flutuante',
+                  builder: (context) => KdsHero(
+                    eyebrow: 'PRÓXIMO CULTO',
+                    title: 'Culto de celebração',
+                    supportLine: 'sábado, 18h30 · Templo central',
+                    monumentalNumber: '5',
+                    monumentalLabel: 'dez · sábado',
+                    actionLabel: 'Ver detalhes',
+                    onAction: () {},
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Detalhe com clearance de navegação',
+                  builder: (context) => const KdsHero(
+                    topClearance: 32,
+                    eyebrow: 'CULTO',
+                    title: 'Santa Ceia',
+                    supportLine: '18h30 · Templo central',
+                    monumentalNumber: '9',
+                    monumentalLabel: 'dez',
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'Skeletons',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Geometrias de carregamento',
+                  builder: (context) => const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KdsSkeleton(height: 52, radius: 14),
+                        SizedBox(height: 16),
+                        KdsSkeleton(width: 200, height: 20),
+                        SizedBox(height: 10),
+                        KdsSkeleton(height: 14),
+                        SizedBox(height: 6),
+                        KdsSkeleton(width: 240, height: 14),
+                      ],
+                    ),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Hero skeleton',
+                  builder: (context) => const KdsHeroSkeleton(),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'Botão de voltar',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Sobre superfície clara',
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: KdsBackButton(semanticLabel: 'Voltar', onPressed: () {}),
+                  ),
+                ),
+                WidgetbookUseCase(
+                  name: 'Inverso (sobre hero)',
+                  builder: (context) => Container(
+                    color: Theme.of(context).colorScheme.inverseSurface,
+                    padding: const EdgeInsets.all(16),
+                    child: KdsBackButton(inverse: true, semanticLabel: 'Voltar', onPressed: () {}),
+                  ),
+                ),
+              ],
+            ),
+            WidgetbookComponent(
+              name: 'Pressable',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Foco de teclado e toque',
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Navegue com Tab — o anel de foco aparece apenas no teclado.'),
+                        const SizedBox(height: 12),
+                        KdsPressable(
+                          semanticLabel: 'Ação de demonstração',
+                          onPressed: () {},
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text('Alvo interativo', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary)),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        KdsPressable(
+                          semanticLabel: 'Ação desabilitada',
+                          onPressed: null,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).disabledColor.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Text('Desabilitado — fora da ordem de foco'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ],

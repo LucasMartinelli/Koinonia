@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../shared/app_icons.dart';
 import '../../l10n/app_localizations.dart';
+import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import 'agenda_item_card.dart';
 import 'staggered_entrance.dart';
 
-final agendaFilterProvider = NotifierProvider<_AgendaFilter, String>(_AgendaFilter.new);
+final agendaFilterProvider = NotifierProvider<_AgendaFilter, String>(
+  _AgendaFilter.new,
+);
 
 class _AgendaFilter extends Notifier<String> {
   @override
@@ -16,8 +19,18 @@ class _AgendaFilter extends Notifier<String> {
   void select(String kind) => state = kind;
 }
 
-/// Agenda como índice editorial temporal: título grande, filtros leves e uma
-/// lista contínua — clareza de calendário sem aparência de sistema interno.
+final agendaUnitFilterProvider = NotifierProvider<_AgendaUnitFilter, String>(
+  _AgendaUnitFilter.new,
+);
+
+class _AgendaUnitFilter extends Notifier<String> {
+  @override
+  String build() => 'todas';
+  void select(String unitId) => state = unitId;
+}
+
+/// Agenda como índice editorial temporal: tipo, unidade e continuidade — a
+/// descoberta já ensaia bairro/setor sem virar uma tabela administrativa.
 class AgendaScreen extends ConsumerWidget {
   const AgendaScreen({super.key});
 
@@ -25,6 +38,7 @@ class AgendaScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final filter = ref.watch(agendaFilterProvider);
+    final unitFilter = ref.watch(agendaUnitFilterProvider);
     final agenda = ref.watch(agendaProvider);
     final filters = [
       ('todos', l10n.agendaFilterAll),
@@ -39,21 +53,39 @@ class AgendaScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(KdsSpacingValues.s5, KdsSpacingValues.s5, KdsSpacingValues.s5, KdsSpacingValues.s4),
+            padding: const EdgeInsets.fromLTRB(
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s4,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.agendaTitle, style: kdsTypeRolesOf(context).display.copyWith(fontSize: 42, height: 1, letterSpacing: -1.2)),
+                Text(
+                  l10n.agendaTitle,
+                  style: kdsTypeRolesOf(context).display.copyWith(
+                    fontSize: KdsTypographyValues.fontSizeDisplayMd,
+                    height: 1.05,
+                    letterSpacing: -0.9,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text('A programação da sua comunidade', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Kds.of(context).textSecondary)),
+                Text(
+                  l10n.agendaSubtitle,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: Kds.of(context).textSecondary),
+                ),
               ],
             ),
           ),
           SizedBox(
-            height: 48,
+            height: 46,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: KdsSpacingValues.s5),
+              padding: const EdgeInsets.symmetric(
+                horizontal: KdsSpacingValues.s5,
+              ),
               children: [
                 for (final (kind, label) in filters)
                   Padding(
@@ -61,7 +93,41 @@ class AgendaScreen extends ConsumerWidget {
                     child: KdsChoicePill(
                       label: label,
                       selected: filter == kind,
-                      onTap: () => ref.read(agendaFilterProvider.notifier).select(kind),
+                      onTap: () =>
+                          ref.read(agendaFilterProvider.notifier).select(kind),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 46,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: KdsSpacingValues.s5,
+              ),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: KdsChoicePill(
+                    label: l10n.agendaFilterAll,
+                    selected: unitFilter == 'todas',
+                    onTap: () => ref
+                        .read(agendaUnitFilterProvider.notifier)
+                        .select('todas'),
+                  ),
+                ),
+                for (final unit in mockUnits)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: KdsChoicePill(
+                      label: unit.neighborhood ?? unit.name,
+                      selected: unitFilter == unit.id,
+                      onTap: () => ref
+                          .read(agendaUnitFilterProvider.notifier)
+                          .select(unit.id),
                     ),
                   ),
               ],
@@ -78,26 +144,55 @@ class AgendaScreen extends ConsumerWidget {
                   KdsAgendaCardSkeleton(),
                 ],
               ),
-              error: (_, _) => const KdsEmptyState(
-                title: 'Agenda indisponível',
-                message: 'Não foi possível carregar a programação agora. Verifique sua conexão e tente novamente.',
+              error: (_, _) => KdsEmptyState(
+                title: l10n.agendaUnavailableTitle,
+                message: l10n.agendaUnavailableMessage,
                 icon: AppIcons.calendarX,
               ),
               data: (items) {
-                final filtered = filter == 'todos' ? items : items.where((i) => i.kind == filter).toList();
+                final byKind = filter == 'todos'
+                    ? items
+                    : items.where((i) => i.kind == filter).toList();
+                final filtered = unitFilter == 'todas'
+                    ? byKind
+                    : byKind
+                          .where(
+                            (i) =>
+                                i.locationUnitId == unitFilter ||
+                                i.organizerUnitId == unitFilter,
+                          )
+                          .toList();
+                final hasFilters = filter != 'todos' || unitFilter != 'todas';
                 if (filtered.isEmpty) {
                   return KdsEmptyState(
-                    title: 'Nada por aqui',
+                    title: l10n.agendaEmptyTitle,
                     message: l10n.agendaEmpty,
                     icon: AppIcons.calendarBlank,
-                    actionLabel: filter == 'todos' ? null : l10n.agendaClearFilters,
-                    onAction: filter == 'todos' ? null : () => ref.read(agendaFilterProvider.notifier).select('todos'),
+                    actionLabel: hasFilters ? l10n.agendaClearFilters : null,
+                    onAction: hasFilters
+                        ? () {
+                            ref
+                                .read(agendaFilterProvider.notifier)
+                                .select('todos');
+                            ref
+                                .read(agendaUnitFilterProvider.notifier)
+                                .select('todas');
+                          }
+                        : null,
                   );
                 }
                 return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(KdsSpacingValues.s5, 0, KdsSpacingValues.s5, 112),
+                  padding: const EdgeInsets.fromLTRB(
+                    KdsSpacingValues.s5,
+                    0,
+                    KdsSpacingValues.s5,
+                    112,
+                  ),
                   itemCount: filtered.length,
-                  itemBuilder: (context, index) => StaggeredEntrance(index: index, child: AgendaItemCard(item: filtered[index])),
+                  itemBuilder: (context, index) => StaggeredEntrance(
+                    index: index,
+                    child: AgendaItemCard(item: filtered[index]),
+                  ),
                 );
               },
             ),

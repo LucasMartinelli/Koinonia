@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { loginAs } from './helpers';
 
 test.describe('auth simulada, feedback e erros', () => {
   test('sair leva ao login e entrar restaura a sessão com o perfil escolhido', async ({ page }) => {
@@ -15,7 +16,7 @@ test.describe('auth simulada, feedback e erros', () => {
     await expect(page).toHaveURL(/\/entrar/);
 
     await page.locator('#login-profile').selectOption('tesouraria-local');
-    await expect(page.getByText(/Painel, lançamentos e prestação de contas fictícios/i)).toBeVisible();
+    await expect(page.getByText(/Lançamentos e prestação de contas da congregação fictícia/i)).toBeVisible();
     await page.getByRole('button', { name: 'Entrar na simulação' }).click();
     await expect(page).toHaveURL(/\/gestao\/inicio/);
     await expect(page.getByRole('heading', { name: /Início — Tesouraria local/ })).toBeVisible();
@@ -43,6 +44,7 @@ test.describe('auth simulada, feedback e erros', () => {
   });
 
   test('mutação emite toast central e modo erro bloqueia escrita com feedback', async ({ page }) => {
+    await loginAs(page, 'tesouraria-local');
     await page.goto('/gestao/tesouraria/lancamentos');
     await page.getByRole('button', { name: 'Novo lançamento' }).click();
     await page.locator('#tx-description').fill('Oferta toast E2E');

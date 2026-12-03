@@ -11,6 +11,11 @@
       "--adb-neutral-300",
       "--adb-neutral-50",
       "--adb-white",
+      "--adb-night-900",
+      "--adb-night-800",
+      "--adb-night-600",
+      "--adb-navy-700",
+      "--adb-red-400",
       "--adb-crest-light",
       "--adb-crest-charcoal",
       "--adb-crest-orange",
@@ -35,6 +40,8 @@
     ],
     "fontSize": [
       "--font-size-display-lg",
+      "--font-size-display-md",
+      "--font-size-display-sm",
       "--font-size-title-md",
       "--font-size-body-md",
       "--font-size-label-md"
@@ -76,7 +83,9 @@
     "duration": [
       "--motion-duration-fast",
       "--motion-duration-base",
-      "--motion-duration-slow"
+      "--motion-duration-slow",
+      "--motion-duration-emphasized",
+      "--motion-duration-expressive"
     ],
     "easing": [
       "--motion-ease-standard"

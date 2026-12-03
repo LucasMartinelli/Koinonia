@@ -1,10 +1,15 @@
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/kds_theme.dart';
 import 'kds_motion.dart';
 
 /// Alvo de toque com feedback físico imediato: compressão sutil, opacidade
 /// estável e haptics moderados. É a base dos botões e cartões interativos.
+///
+/// Também é a primitiva de acessibilidade do KDS: alcançável por teclado
+/// (Tab), ativável com Enter/Espaço via [ActivateIntent] e com anel de foco
+/// visível quando a navegação é por teclado — requisito da versão web.
 class KdsPressable extends StatefulWidget {
   const KdsPressable({
     super.key,
@@ -14,6 +19,8 @@ class KdsPressable extends StatefulWidget {
     this.scale = 0.975,
     this.haptic = true,
     this.borderRadius,
+    this.focusBorderRadius,
+    this.autofocus = false,
   });
 
   final Widget child;
@@ -23,45 +30,78 @@ class KdsPressable extends StatefulWidget {
   final bool haptic;
   final BorderRadius? borderRadius;
 
+  /// Raio do anel de foco. Deve acompanhar o raio visual do filho para o
+  /// foco não parecer desalinhado — padrão circular grande, adequado a pills.
+  final BorderRadius? focusBorderRadius;
+  final bool autofocus;
+
   @override
   State<KdsPressable> createState() => _KdsPressableState();
 }
 
 class _KdsPressableState extends State<KdsPressable> {
   var _pressed = false;
+  var _focusHighlight = false;
 
   void _setPressed(bool value) {
     if (_pressed == value) return;
     setState(() => _pressed = value);
   }
 
+  void _activate() {
+    if (widget.haptic) HapticFeedback.selectionClick();
+    widget.onPressed!();
+  }
+
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
     final reduceMotion = KdsMotion.reduceMotion(context);
-    final child = AnimatedScale(
+    final focusRingColor = Kds.of(context).focusRing;
+    final radius = widget.focusBorderRadius ?? widget.borderRadius ?? BorderRadius.circular(16);
+
+    Widget child = AnimatedScale(
       scale: _pressed && enabled ? widget.scale : 1,
       duration: reduceMotion ? Duration.zero : KdsMotion.fast,
       curve: KdsMotion.entrance,
       child: widget.child,
     );
 
+    // Anel de foco desenhado por cima do conteúdo, sem alterar a geometria —
+    // visível apenas quando o foco veio de teclado (não de toque).
+    child = AnimatedContainer(
+      duration: reduceMotion ? Duration.zero : KdsMotion.fast,
+      curve: KdsMotion.standardCurve,
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        border: _focusHighlight && enabled ? Border.all(color: focusRingColor, width: 2.5) : null,
+      ),
+      child: child,
+    );
+
     return Semantics(
       button: true,
       enabled: enabled,
       label: widget.semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: enabled ? (_) => _setPressed(true) : null,
-        onTapCancel: enabled ? () => _setPressed(false) : null,
-        onTapUp: enabled ? (_) => _setPressed(false) : null,
-        onTap: enabled
-            ? () {
-                if (widget.haptic) HapticFeedback.selectionClick();
-                widget.onPressed!();
-              }
-            : null,
-        child: child,
+      child: FocusableActionDetector(
+        enabled: enabled,
+        autofocus: widget.autofocus,
+        mouseCursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onShowFocusHighlight: (value) => setState(() => _focusHighlight = value),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+            if (enabled) _activate();
+            return null;
+          }),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => _setPressed(true) : null,
+          onTapCancel: enabled ? () => _setPressed(false) : null,
+          onTapUp: enabled ? (_) => _setPressed(false) : null,
+          onTap: enabled ? _activate : null,
+          child: child,
+        ),
       ),
     );
   }

@@ -23,10 +23,10 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               <td><strong>{{ scale.evento }}</strong><br><small class="muted">{{ data.unitName(scale.unidadeId) }}</small></td>
               <td>{{ scale.funcao }}</td>
               <td>{{ scale.pessoa }} @if (!scale.publicada) { <ko-tag value="rascunho" severity="secondary" /> }</td>
-              <td><ko-tag [value]="scale.status" [severity]="scale.status === 'confirmada' ? 'success' : scale.status === 'substituicao' ? 'danger' : 'warn'" /></td>
+              <td><ko-tag [value]="scale.status" [severity]="scale.status === 'confirmada' ? 'success' : scale.status === 'substituicao' ? 'danger' : scale.status === 'cancelada' ? 'secondary' : 'warn'" /></td>
               <td class="row-actions">
                 <ko-button label="Detalhe" size="small" appearance="text" (clicked)="openDetail(scale)" />
-                <ko-button label="Confirmar" size="small" appearance="text" [disabled]="scale.status === 'confirmada'" (clicked)="data.confirmScale(scale.id)" />
+                <ko-button label="Confirmar" size="small" appearance="text" [disabled]="scale.status === 'confirmada' || scale.status === 'cancelada'" (clicked)="data.confirmScale(scale.id)" />
               </td>
             </tr>
           } @empty {
@@ -44,7 +44,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           <p><strong>Função</strong><br>{{ scale.funcao }}</p>
           <p><strong>Unidade</strong><br>{{ data.unitName(scale.unidadeId) }}</p>
           <p><strong>Participante atual</strong><br>{{ scale.pessoa }}</p>
-          <p><strong>Situação</strong><br><ko-tag [value]="scale.status" [severity]="scale.status === 'confirmada' ? 'success' : scale.status === 'substituicao' ? 'danger' : 'warn'" />
+          <p><strong>Situação</strong><br><ko-tag [value]="scale.status" [severity]="scale.status === 'confirmada' ? 'success' : scale.status === 'substituicao' ? 'danger' : scale.status === 'cancelada' ? 'secondary' : 'warn'" />
             @if (!scale.publicada) { <ko-tag value="não publicada" severity="secondary" /> }
           </p>
         </div>
@@ -52,7 +52,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         <section class="detail-section">
           <h3>Outras atribuições do mesmo evento no recorte</h3>
           @for (other of siblingsOf(scale); track other.id) {
-            <p class="detail-line"><span class="mono">{{ other.id }}</span> {{ other.funcao }} — {{ other.pessoa }} (<ko-tag [value]="other.status" [severity]="other.status === 'confirmada' ? 'success' : other.status === 'substituicao' ? 'danger' : 'warn'" />)</p>
+            <p class="detail-line"><span class="mono">{{ other.id }}</span> {{ other.funcao }} — {{ other.pessoa }} (<ko-tag [value]="other.status" [severity]="other.status === 'confirmada' ? 'success' : other.status === 'substituicao' ? 'danger' : other.status === 'cancelada' ? 'secondary' : 'warn'" />)</p>
           } @empty {
             <p class="muted">Nenhuma outra atribuição fictícia para este evento no recorte.</p>
           }
@@ -64,8 +64,8 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
             <p class="muted">A escala ainda é rascunho: publicar tornaria a escala visível aos participantes fictícios.</p>
           }
           <div class="header-actions">
-            <ko-button label="Publicar escala" [disabled]="scale.publicada" (clicked)="data.publishScale(scale.id); refreshDetail()" />
-            <ko-button label="Confirmar participação" appearance="outlined" [disabled]="scale.status === 'confirmada'" (clicked)="data.confirmScale(scale.id); refreshDetail()" />
+            <ko-button label="Publicar escala" [disabled]="scale.publicada || scale.status === 'cancelada'" (clicked)="data.publishScale(scale.id); refreshDetail()" />
+            <ko-button label="Confirmar participação" appearance="outlined" [disabled]="scale.status === 'confirmada' || scale.status === 'cancelada'" (clicked)="data.confirmScale(scale.id); refreshDetail()" />
           </div>
 
           <form class="substitute-form" (submit)="submitSubstitution(); $event.preventDefault()">
@@ -73,10 +73,10 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               <label for="substitute-select">Substituir por pessoa ativa do recorte (mesma unidade primeiro)</label>
               <select id="substitute-select" [formControl]="substituteControl">
                 <option value="" disabled>Selecione o substituto fictício…</option>
-                @for (candidate of candidates(); track candidate.id) { <option [value]="candidate.nome">{{ candidate.nome }} — {{ candidate.papel }}{{ candidate.unidadeId === scale.unidadeId ? ' · mesma unidade' : '' }}</option> }
+                @for (candidate of candidates(); track candidate.id) { <option [value]="candidate.id">{{ candidate.nome }} — {{ candidate.id }} · {{ candidate.papel }}{{ candidate.unidadeId === scale.unidadeId ? ' · mesma unidade' : '' }}</option> }
               </select>
             </div>
-            <ko-button label="Simular substituição" severity="danger" appearance="outlined" type="submit" [disabled]="substituteControl.invalid" />
+            <ko-button label="Simular substituição" severity="danger" appearance="outlined" type="submit" [disabled]="substituteControl.invalid || scale.status === 'cancelada'" />
           </form>
         </section>
       }
@@ -104,7 +104,7 @@ export class EscalasPage {
     const scale = this.detail();
     if (!scale) return [];
     return this.data.people()
-      .filter(person => person.nome !== scale.pessoa && person.situacao === 'ativo')
+      .filter(person => person.id !== scale.pessoaId && person.situacao === 'ativo')
       .slice()
       .sort((a, b) => Number(b.unidadeId === scale.unidadeId) - Number(a.unidadeId === scale.unidadeId));
   });
@@ -119,7 +119,7 @@ export class EscalasPage {
   }
 
   siblingsOf(scale: ScaleItem) {
-    return this.data.scales().filter(item => item.id !== scale.id && item.evento === scale.evento && item.data === scale.data);
+    return this.data.scales().filter(item => item.id !== scale.id && item.eventoId === scale.eventoId);
   }
 
   submitSubstitution(): void {

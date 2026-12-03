@@ -3,118 +3,396 @@ import 'package:go_router/go_router.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import 'date_format.dart';
 import '../shared/app_icons.dart';
 
-/// Detalhe editorial de evento. Mantém continuidade visual com o hero da home
-/// e concentra ações contextuais sem transformar a página em um formulário.
+/// Detalhe editorial de evento. Mantém continuidade visual com o hero da home,
+/// abre sempre com retorno visível e concentra ações contextuais sem
+/// transformar a página em um formulário.
 class EventDetailScreen extends ConsumerWidget {
-  const EventDetailScreen({super.key, required this.eventId});
+  const EventDetailScreen({
+    super.key,
+    required this.eventId,
+    this.heroNamespace,
+  });
 
   final String eventId;
 
+  /// Origem da transição compartilhada (ex.: "home"). Como o shell mantém
+  /// todas as branches montadas em IndexedStack, a tag do hero precisa ser
+  /// namespaced por origem — caso contrário a mesma tag existiria em mais de
+  /// uma branch simultaneamente e o HeroController aborta a navegação.
+  final String? heroNamespace;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final agenda = ref.watch(agendaProvider);
     return Scaffold(
       body: agenda.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const Center(child: KdsNotice(flavor: KdsNoticeFlavor.danger, message: 'Não foi possível abrir este evento.')),
+        loading: () => const _EventDetailSkeleton(),
+        error: (_, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(KdsSpacingValues.s5),
+            child: KdsNotice(
+              flavor: KdsNoticeFlavor.danger,
+              message: l10n.eventLoadError,
+            ),
+          ),
+        ),
         data: (items) {
           final event = items.where((item) => item.id == eventId).firstOrNull;
           if (event == null) {
             return KdsEmptyState(
-              title: 'Evento não encontrado',
-              message: 'A programação pode ter sido atualizada. Volte para a agenda para ver os horários atuais.',
-              actionLabel: 'Voltar para agenda',
+              title: l10n.eventNotFoundTitle,
+              message: l10n.eventNotFoundMessage,
+              actionLabel: l10n.eventBackToAgenda,
               onAction: () => context.go('/agenda'),
             );
           }
-          final kds = Kds.of(context);
-          final colors = Theme.of(context).colorScheme;
-          return CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: KdsHero(
-                  greeting: 'Programação da igreja',
-                  eyebrow: event.kind.toUpperCase(),
-                  title: event.title,
-                  supportLine: [formatTime(event.start), if (event.location != null) event.location!].join(' · '),
-                  monumentalNumber: formatDayNumber(event.start),
-                  monumentalLabel: formatMonthAbbrev(event.start),
-                  heroTag: 'event-${event.id}',
-                ),
+          return Stack(
+            children: [
+              CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: KdsHero(
+                      topClearance: KdsSpacingValues.s8,
+                      eyebrow: event.kind.toUpperCase(),
+                      title: event.title,
+                      supportLine: [
+                        formatTime(event.start),
+                        if (event.end != null)
+                          l10n.eventScheduleUntil(formatTime(event.end!)),
+                        event.unitLabel,
+                        if (event.location != null) event.location!,
+                      ].join(' · '),
+                      monumentalNumber: formatDayNumber(event.start),
+                      monumentalLabel: formatMonthAbbrev(event.start),
+                      heroTag: heroNamespace == null
+                          ? null
+                          : '$heroNamespace-event-${event.id}',
+                    ),
+                  ),
+                  SliverToBoxAdapter(child: _EventDetailBody(event: event)),
+                ],
               ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: KdsSecondaryButton(
-                              label: 'Adicionar à agenda',
-                              icon: AppIcons.calendarPlus,
-                              onPressed: () {},
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            width: 56,
-                            height: 52,
-                            child: KdsPressable(
-                              semanticLabel: 'Compartilhar evento',
-                              onPressed: () {},
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.primary.withValues(alpha: 0.10),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Icon(AppIcons.shareNetwork, color: colors.primary),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const KdsSectionHeader(title: 'Sobre esta programação', padding: EdgeInsets.only(top: 28, bottom: 10)),
-                      Text(
-                        'Um encontro da vida comunitária da igreja. Chegue alguns minutos antes para encontrar sua equipe, acomodar visitantes e participar com tranquilidade.',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.55),
-                      ),
-                      const SizedBox(height: 24),
-                      Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: kds.surfaceMuted,
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(AppIcons.mapPin, color: colors.primary),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(event.location ?? 'Local a confirmar', style: Theme.of(context).textTheme.titleSmall),
-                                  const SizedBox(height: 2),
-                                  Text('Endereço e orientações de chegada serão publicados pela secretaria.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: kds.textSecondary)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+              Positioned(
+                top: 0,
+                left: 0,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      left: KdsSpacingValues.s3,
+                      top: KdsSpacingValues.s2,
+                    ),
+                    child: KdsBackButton(
+                      inverse: true,
+                      semanticLabel: l10n.commonBack,
+                      onPressed: () => context.canPop()
+                          ? context.pop()
+                          : context.go('/agenda'),
+                    ),
                   ),
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _EventDetailBody extends StatelessWidget {
+  const _EventDetailBody({required this.event});
+
+  final AgendaItem event;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final kds = Kds.of(context);
+    final colors = Theme.of(context).colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (event.cancelled) ...[
+            KdsNotice(
+              flavor: KdsNoticeFlavor.warning,
+              title: l10n.eventCancelled,
+              message: l10n.eventNotFoundMessage,
+            ),
+            const SizedBox(height: 14),
+          ],
+          Row(
+            children: [
+              Expanded(child: _AddToCalendarButton(event: event)),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 56,
+                height: 52,
+                child: KdsPressable(
+                  semanticLabel: l10n.eventShare,
+                  focusBorderRadius: BorderRadius.circular(16),
+                  onPressed: () {
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(content: Text(l10n.eventShareCopied)),
+                      );
+                  },
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Icon(AppIcons.shareNetwork, color: colors.primary),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (event.description != null) ...[
+            KdsSectionHeader(
+              title: l10n.eventAbout,
+              padding: const EdgeInsets.only(top: 28, bottom: 10),
+            ),
+            Text(
+              event.description!,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(height: 1.55),
+            ),
+          ],
+          if (event.program.isNotEmpty) ...[
+            KdsSectionHeader(
+              title: l10n.eventProgram,
+              padding: const EdgeInsets.only(top: 24, bottom: 4),
+            ),
+            for (var index = 0; index < event.program.length; index++)
+              _ProgramRow(
+                entry: event.program[index],
+                last: index == event.program.length - 1,
+              ),
+          ],
+          const SizedBox(height: 24),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: kds.surfaceMuted.withValues(alpha: 0.62),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l10n.eventOrganizerUnit}: ${event.organizerUnitName}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${l10n.eventAudience}: ${event.audience.name}',
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: kds.textSecondary),
+                ),
+                if (event.recurrence != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    event.recurrence!,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: kds.textSecondary),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: kds.surfaceMuted,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Row(
+              children: [
+                Icon(AppIcons.mapPin, color: colors.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        event.location ?? l10n.locationToConfirm,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        event.address ?? l10n.eventLocationHint,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: kds.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Linha da timeline de programação: horário em coluna fixa alinhado ao
+/// marcador, ritmo vertical contínuo — clareza temporal sem virar tabela.
+class _ProgramRow extends StatelessWidget {
+  const _ProgramRow({required this.entry, required this.last});
+
+  final ProgramEntry entry;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final kds = Kds.of(context);
+    final colors = Theme.of(context).colorScheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 52,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 13),
+              child: Text(
+                entry.time,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          Column(
+            children: [
+              Container(
+                width: 9,
+                height: 9,
+                margin: const EdgeInsets.only(top: 15),
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              if (!last)
+                Expanded(
+                  child: Container(
+                    width: 1.5,
+                    color: kds.borderSubtle.withValues(alpha: 0.7),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 14),
+              child: Text(
+                entry.title,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(height: 1.3),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ação contextual com a matriz de estados completa mesmo no mock:
+/// repouso → enviando → adicionado. Demonstra o feedback sem backend.
+class _AddToCalendarButton extends StatefulWidget {
+  const _AddToCalendarButton({required this.event});
+
+  final AgendaItem event;
+
+  @override
+  State<_AddToCalendarButton> createState() => _AddToCalendarButtonState();
+}
+
+class _AddToCalendarButtonState extends State<_AddToCalendarButton> {
+  var _state = _ActionState.idle;
+
+  Future<void> _add() async {
+    if (_state != _ActionState.idle) return;
+    setState(() => _state = _ActionState.sending);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (mounted) setState(() => _state = _ActionState.done);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (_state) {
+      _ActionState.idle => KdsSecondaryButton(
+        label: l10n.eventAddToCalendar,
+        icon: AppIcons.calendarPlus,
+        onPressed: _add,
+      ),
+      _ActionState.sending => KdsSecondaryButton(
+        label: l10n.eventAddingToCalendar,
+        icon: AppIcons.calendarPlus,
+        onPressed: null,
+      ),
+      _ActionState.done => KdsSecondaryButton(
+        label: l10n.eventAddedToCalendar,
+        icon: AppIcons.checkCircleFill,
+        onPressed: () {},
+      ),
+    };
+  }
+}
+
+enum _ActionState { idle, sending, done }
+
+/// Skeleton do detalhe com a geometria final: hero + barras de conteúdo —
+/// nada de spinner em tela cheia.
+class _EventDetailSkeleton extends StatelessWidget {
+  const _EventDetailSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KdsHeroSkeleton(),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, 24, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                KdsSkeleton(height: 52, radius: 14),
+                SizedBox(height: 28),
+                KdsSkeleton(width: 200, height: 20),
+                SizedBox(height: 12),
+                KdsSkeleton(height: 14),
+                SizedBox(height: 6),
+                KdsSkeleton(height: 14),
+                SizedBox(height: 6),
+                KdsSkeleton(width: 240, height: 14),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

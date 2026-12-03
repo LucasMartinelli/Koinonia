@@ -24,7 +24,7 @@ management:
 
 koinonia:
   identidade:
-    provedor: ${IDENTIDADE_PROVEDOR:dev}
+    provedor: ${IDENTIDADE_PROVEDOR:firebase}
   notificacao:
     email:
       falhar: ${EMAIL_FALHAR:false}

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,38 +24,69 @@ class GroupsScreen extends ConsumerWidget {
     return SafeArea(
       bottom: false,
       child: groups.when(
-        loading: () => ListView(padding: const EdgeInsets.all(KdsSpacingValues.s5), children: const [KdsAgendaCardSkeleton()]),
-        error: (_, _) => const KdsEmptyState(
-          title: 'Grupos indisponíveis',
-          message: 'Não foi possível carregar seus grupos agora.',
+        loading: () => ListView(
+          padding: const EdgeInsets.all(KdsSpacingValues.s5),
+          children: const [KdsAgendaCardSkeleton()],
+        ),
+        error: (_, _) => KdsEmptyState(
+          title: l10n.groupsUnavailableTitle,
+          message: l10n.groupsUnavailableMessage,
           icon: AppIcons.usersThree,
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const KdsEmptyState(
-              title: 'Você ainda não participa de grupos',
-              message: 'Quando você entrar em um ministério ou departamento, ele aparecerá aqui.',
+            return KdsEmptyState(
+              title: l10n.groupsEmptyTitle,
+              message: l10n.groupsEmptyMessage,
               icon: AppIcons.usersThree,
             );
           }
           return ListView(
-            padding: const EdgeInsets.fromLTRB(KdsSpacingValues.s5, KdsSpacingValues.s5, KdsSpacingValues.s5, 112),
+            padding: const EdgeInsets.fromLTRB(
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s5,
+              112,
+            ),
             children: [
-              Text(l10n.tabGroups, style: kdsTypeRolesOf(context).display.copyWith(fontSize: 42, height: 1, letterSpacing: -1.2)),
+              Text(
+                l10n.tabGroups,
+                style: kdsTypeRolesOf(context).display.copyWith(
+                  fontSize: KdsTypographyValues.fontSizeDisplayMd,
+                  height: 1.05,
+                  letterSpacing: -0.9,
+                ),
+              ),
               const SizedBox(height: 6),
-              Text('Seus ministérios e comunidades', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Kds.of(context).textSecondary)),
+              Text(
+                l10n.groupsSubtitle,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: Kds.of(context).textSecondary),
+              ),
               const SizedBox(height: KdsSpacingValues.s6),
               for (var index = 0; index < items.length; index++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 14),
-                  child: StaggeredEntrance(index: index, child: _GroupEditorialCard(group: items[index], index: index)),
+                  child: StaggeredEntrance(
+                    index: index,
+                    child: _GroupEditorialCard(
+                      group: items[index],
+                      index: index,
+                    ),
+                  ),
                 ),
-              const KdsSectionHeader(title: 'Nos próximos dias', subtitle: 'Atividades ligadas aos seus grupos'),
+              KdsSectionHeader(
+                title: l10n.groupsUpcomingTitle,
+                subtitle: l10n.groupsUpcomingSubtitle,
+              ),
               agenda.when(
                 loading: () => const KdsSkeleton(height: 72),
                 error: (_, _) => const SizedBox.shrink(),
                 data: (events) => Column(
-                  children: [for (final event in events.take(3)) AgendaItemCard(item: event)],
+                  children: [
+                    for (final event in events.take(3))
+                      AgendaItemCard(item: event),
+                  ],
                 ),
               ),
             ],
@@ -73,15 +105,17 @@ class _GroupEditorialCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final kds = Kds.of(context);
     final colors = Theme.of(context).colorScheme;
     final lead = group.name.characters.first.toUpperCase();
     final inverse = index == 0;
     return KdsPressable(
       semanticLabel: group.name,
-      onPressed: () {},
+      focusBorderRadius: BorderRadius.circular(28),
+      onPressed: () => context.push('/grupo/${group.id}'),
       child: Container(
-        height: index == 0 ? 158 : 132,
+        height: index == 0 ? 178 : 166,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: inverse ? colors.primary : kds.surfaceMuted,
@@ -98,28 +132,53 @@ class _GroupEditorialCard extends StatelessWidget {
                     Text(
                       group.role!.toUpperCase(),
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: inverse ? kds.brandAccent : colors.primary,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        color: inverse ? kds.brandAccent : colors.primary,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   const SizedBox(height: 5),
                   Text(
                     group.name,
                     style: kdsTypeRolesOf(context).display.copyWith(
-                          fontSize: inverse ? 31 : 25,
-                          height: 1.02,
-                          letterSpacing: -0.7,
-                          color: inverse ? colors.onPrimary : colors.onSurface,
-                        ),
+                      fontSize: inverse ? 31 : 25,
+                      height: 1.02,
+                      letterSpacing: -0.7,
+                      color: inverse ? colors.onPrimary : colors.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    '${group.memberCount} pessoas',
+                    l10n.groupPeopleCount(group.memberCount),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: inverse ? colors.onPrimary.withValues(alpha: 0.72) : kds.textSecondary,
-                        ),
+                      color: inverse
+                          ? colors.onPrimary.withValues(alpha: 0.72)
+                          : kds.textSecondary,
+                    ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${group.department} · ${group.unitName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: inverse
+                          ? colors.onPrimary.withValues(alpha: 0.72)
+                          : kds.textSecondary,
+                    ),
+                  ),
+                  if (group.leaderName != null) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      group.leaderName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: inverse ? kds.brandAccent : colors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -132,7 +191,9 @@ class _GroupEditorialCard extends StatelessWidget {
                   fontSize: inverse ? 84 : 68,
                   fontWeight: FontWeight.bold,
                   height: .8,
-                  color: inverse ? colors.onPrimary.withValues(alpha: 0.14) : colors.primary.withValues(alpha: 0.10),
+                  color: inverse
+                      ? colors.onPrimary.withValues(alpha: 0.14)
+                      : colors.primary.withValues(alpha: 0.10),
                 ),
               ),
             ),

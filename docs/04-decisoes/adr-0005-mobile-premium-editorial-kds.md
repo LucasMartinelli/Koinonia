@@ -34,3 +34,13 @@ Adotar o **KDS próprio como camada visual principal** do member app, usando Mat
 ## Reversibilidade
 
 Moderada. A fronteira de pacotes permanece concentrada no KDS; telas consomem componentes semânticos e tokens. Se Forui, Remix ou outra fundação for adotada futuramente, a migração deve ocorrer dentro do KDS, não espalhada pelas features.
+
+## Adendo de implementação (2026-02) — reconciliação com a especificação
+
+Auditoria de conformidade detectou e a implementação seguinte resolveu os desvios críticos. Decisões registradas:
+
+- **Hero compartilhado namespaced.** Como o `StatefulShellRoute` mantém todas as branches montadas em `IndexedStack`, tags Hero globais por evento colidiam entre branches e abortavam a navegação. A tag passa a ser composta por origem (`home-event-{id}`), o card de agenda abre o detalhe **sem** Hero (a transição compartilhada é um privilégio do hero editorial da home, não de cada item de lista), e deep links sem namespace renderizam sem Hero. Regressão coberta por `test/hero_navigation_test.dart`.
+- **`KdsPressable` sobre `FocusableActionDetector`.** A primitiva interativa do KDS é focável, ativável por Enter/Espaço e exibe focus ring visível, mantendo o press-scale. Material/Ink continuam como infraestrutura, conforme a decisão original.
+- **Tema escuro antecipado.** A configuração de tenant exigia tema escuro para o seletor de aparência; os tokens dark foram gerados pelo pipeline contrato-first (`tokens.dark.json`, 17 aliases validados por contraste) antes das telas, como a especificação manda. `:root[data-theme="dark"]` é opt-in no CSS e não afeta o admin light-only.
+- **Tenant config como fronteira white-label.** Nome institucional, saudação e temas concentram-se em `tenant_config.dart`; artefatos de plataforma (Android label, Info.plist, manifest web, título) não expõem mais o nome interno.
+- **Hierarquia tipográfica corrigida.** Títulos operacionais de página desceram para `fontSizeDisplayMd` (32px); a escala display completa fica reservada ao hero e momentos editoriais.

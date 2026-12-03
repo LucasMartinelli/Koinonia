@@ -54,6 +54,7 @@ public class TransferenciaApplicationService {
                               String categoria, LocalDate inicioVigencia) {
         autorizacao.exigirPapel(unidadeOrigemId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         autorizacao.exigirPapel(unidadeDestinoId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        autorizacao.exigirSegundoFator();
         if (unidadeOrigemId.equals(unidadeDestinoId)) {
             throw ErroDominio.validacao("Unidade de origem e destino são iguais");
         }
@@ -98,6 +99,7 @@ public class TransferenciaApplicationService {
         Vinculo vinculo = vinculoRepository.findById(vinculoId)
                 .orElseThrow(() -> ErroDominio.naoEncontrado("Vínculo não encontrado"));
         autorizacao.exigirPapel(vinculo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        autorizacao.exigirSegundoFator();
         if (fimVigencia == null) {
             throw ErroDominio.validacao("Fim de vigência é obrigatório");
         }

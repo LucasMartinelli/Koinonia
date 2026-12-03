@@ -2,7 +2,7 @@
 
 > **Camada:** implantação  
 > **Tipo:** guia e índice  
-> **Status:** estrutura inicial — plano detalhado ainda não criado
+> **Status:** roteiro do piloto e expansão em validação
 
 Esta pasta deve concentrar os documentos necessários para transformar specs em uso real. Para este projeto, implantação é parte do produto: importar dados, treinar pessoas, conviver com sistemas existentes e sustentar a adoção são tão importantes quanto escrever software.
 
@@ -12,7 +12,7 @@ Esta pasta deve concentrar os documentos necessários para transformar specs em 
 |---|---|---|
 | [Plano de descoberta operacional](plano-de-discovery-operacional.md) | Antes do piloto | Roteiro disponível para entrevistas, demonstrações, validação das entregas entre unidades e identificação dos sistemas em produção |
 | `diagnostico-sistemas-existentes.md` | Antes de decidir construir/integrar | ADBELEMSP, sistemas de secretaria/tesouraria, exportações, contratos e fonte oficial por domínio |
-| `plano-piloto.md` | Após aprovação do recorte | Unidades, participantes, cronograma, critérios de entrada/saída, riscos e rollback |
+| [Roadmap de implantação e piloto](./plano-piloto.md) | Para acordar com o setor e o patrocinador | Cinco igrejas em 90 dias, treinamento, continuidade, critérios de avanço, capacidade e expansão em ondas |
 | `plano-importacao.md` | Antes de importar dados | Origem, mapeamento, validação, deduplicação, amostra e responsáveis |
 | `plano-treinamento.md` | Antes da primeira onda | Trilhas por papel, materiais, atendimento assistido e suporte |
 | `pacote-adaptacao-ministerio.md` | Antes de replicar para outra instância | Tema, vocabulário, hierarquia, modelos, integrações, recursos habilitados e diferenças que exigem extensão |

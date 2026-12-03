@@ -26,6 +26,27 @@ abstract final class KdsColorValues {
   static const statusDanger = 0xFFA31721; // --color-status-danger
 }
 
+/// Aliases semânticos de cor do tema escuro, resolvidos em ARGB.
+abstract final class KdsDarkColorValues {
+  static const brandPrimary = 0xFF005AAA; // --color-brand-primary
+  static const brandPrimaryStrong = 0xFF0F2E5A; // --color-brand-primary-strong
+  static const brandAccent = 0xFFF8C200; // --color-brand-accent
+  static const brandActionWarm = 0xFFEB8747; // --color-brand-action-warm
+  static const surfaceCanvas = 0xFF101725; // --color-surface-canvas
+  static const surfaceMuted = 0xFF1B2436; // --color-surface-muted
+  static const surfaceInverse = 0xFF1D3F73; // --color-surface-inverse
+  static const textPrimary = 0xFFF5F7FA; // --color-text-primary
+  static const textSecondary = 0xFFD3D4D6; // --color-text-secondary
+  static const textInverse = 0xFFFFFFFF; // --color-text-inverse
+  static const textOnAccent = 0xFF343132; // --color-text-on-accent
+  static const borderSubtle = 0xFF2E3A52; // --color-border-subtle
+  static const focusRing = 0xFF64A9DF; // --color-focus-ring
+  static const statusInfo = 0xFF64A9DF; // --color-status-info
+  static const statusSuccess = 0xFF00933C; // --color-status-success
+  static const statusWarning = 0xFFF8C200; // --color-status-warning
+  static const statusDanger = 0xFFE55353; // --color-status-danger
+}
+
 /// Tipografia. Tamanhos em logical pixels (rem × 16), pesos na escala CSS.
 abstract final class KdsTypographyValues {
   static const fontFamilyDisplay = "Montserrat"; // --font-family-display
@@ -34,6 +55,8 @@ abstract final class KdsTypographyValues {
   static const fontSizeTitleMd = 19.0; // --font-size-title-md
   static const fontSizeBodyMd = 15.0; // --font-size-body-md
   static const fontSizeLabelMd = 15.0; // --font-size-label-md
+  static const fontSizeDisplayMd = 32.0; // --font-size-display-md
+  static const fontSizeDisplaySm = 26.0; // --font-size-display-sm
   static const fontWeightDisplay = 600; // --font-weight-display
   static const fontWeightTitle = 600; // --font-weight-title
   static const fontWeightBody = 500; // --font-weight-body
@@ -76,6 +99,8 @@ abstract final class KdsMotionValues {
   static const durationFast = 120; // --motion-duration-fast
   static const durationBase = 180; // --motion-duration-base
   static const durationSlow = 280; // --motion-duration-slow
+  static const durationEmphasized = 400; // --motion-duration-emphasized
+  static const durationExpressive = 500; // --motion-duration-expressive
   static const easeStandard = [0.2, 0.0, 0.2, 1.0]; // --motion-ease-standard
 }
 

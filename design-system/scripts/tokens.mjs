@@ -14,14 +14,19 @@ async function readJson(relativePath) {
   return JSON.parse(source);
 }
 
-function renderCss(shared, light) {
+function renderCss(shared, light, dark) {
   const declarations = (values) => Object.entries(values)
     .map(([key, value]) => `  ${key}: ${value};`).join("\n");
-  return `/* ${header} */\n:root {\n  color-scheme: light;\n${declarations(shared)}\n\n${declarations(light)}\n}\n`;
+  let out = `/* ${header} */\n:root {\n  color-scheme: light;\n${declarations(shared)}\n\n${declarations(light)}\n}\n`;
+  if (dark) {
+    // Tema escuro opt-in: nenhum app muda até declarar data-theme="dark" na raiz.
+    out += `\n:root[data-theme="dark"] {\n  color-scheme: dark;\n${declarations(dark)}\n}\n`;
+  }
+  return out;
 }
 
-function renderTypeScript(shared, lightValues) {
-  const literal = JSON.stringify({ shared, light: lightValues }, null, 2);
+function renderTypeScript(shared, lightValues, darkValues) {
+  const literal = JSON.stringify(darkValues ? { shared, light: lightValues, dark: darkValues } : { shared, light: lightValues }, null, 2);
   return [
     `// ${header}`,
     `export const tokens = ${literal} as const;`,
@@ -104,7 +109,7 @@ function dartPascal(name) {
   return camelName[0].toUpperCase() + camelName.slice(1);
 }
 
-function renderDart(shared, lightValues) {
+function renderDart(shared, lightValues, darkValues) {
   const lines = [
     `// ${header} Não editar.`,
     "//",
@@ -130,6 +135,15 @@ function renderDart(shared, lightValues) {
       dartCamel(name.slice("--color-".length)), dartHexColor(hex), name,
     ]),
   );
+  if (darkValues) {
+    section(
+      "Aliases semânticos de cor do tema escuro, resolvidos em ARGB.",
+      "KdsDarkColorValues",
+      Object.entries(darkValues).map(([name, hex]) => [
+        dartCamel(name.slice("--color-".length)), dartHexColor(hex), name,
+      ]),
+    );
+  }
   section(
     "Tipografia. Tamanhos em logical pixels (rem × 16), pesos na escala CSS.",
     "KdsTypographyValues",
@@ -294,19 +308,23 @@ async function run(mode) {
   const [contract, shared, light] = await Promise.all([
     readJson("tokens.contract.json"), readJson("themes/tokens.shared.json"), readJson("themes/tokens.light.json"),
   ]);
-  validateTokens(contract, shared, light);
-  console.log(`Contrato válido. ${Object.keys(shared).length} tokens compartilhados e ${Object.keys(light).length} papéis no tema claro.`);
+  const darkSource = await readIfPresent(new URL("themes/tokens.dark.json", packageRoot));
+  const dark = darkSource === null ? null : JSON.parse(darkSource);
+  validateTokens(contract, shared, light, dark);
+  console.log(`Contrato válido. ${Object.keys(shared).length} tokens compartilhados e ${Object.keys(light).length} papéis no tema claro${dark ? `, ${Object.keys(dark).length} no escuro` : ""}.`);
   if (mode === "validate") return;
 
   // References are validated as exact var(--primitive) aliases by validateTokens.
-  const lightValues = Object.fromEntries(Object.entries(light).map(([name, alias]) => [
+  const resolveAliases = (theme) => Object.fromEntries(Object.entries(theme).map(([name, alias]) => [
     name, shared[alias.slice(4, -1)],
   ]));
+  const lightValues = resolveAliases(light);
+  const darkValues = dark === null ? null : resolveAliases(dark);
   const guide = await readFile(guidePath, "utf8");
-  const dart = renderDart(shared, lightValues);
+  const dart = renderDart(shared, lightValues, darkValues);
   const outputs = [
-    [new URL("exports/tokens.core.css", packageRoot), renderCss(shared, light)],
-    [new URL("exports/tokens.ts", packageRoot), renderTypeScript(shared, lightValues)],
+    [new URL("exports/tokens.core.css", packageRoot), renderCss(shared, light, dark)],
+    [new URL("exports/tokens.ts", packageRoot), renderTypeScript(shared, lightValues, darkValues)],
     [new URL("exports/tokens.dart", packageRoot), dart],
     // Cópia de consumo do pacote kds: Dart não importa fora do boundary de pacote,
     // então o app Flutter recebe a mesma geração dentro do próprio pacote.

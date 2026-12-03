@@ -11,6 +11,11 @@ export const tokens = {
     "--adb-neutral-300": "#D3D4D6",
     "--adb-neutral-50": "#F5F7FA",
     "--adb-white": "#FFFFFF",
+    "--adb-night-900": "#101725",
+    "--adb-night-800": "#1B2436",
+    "--adb-night-600": "#2E3A52",
+    "--adb-navy-700": "#1D3F73",
+    "--adb-red-400": "#E55353",
     "--adb-crest-light": "#E6E7E8",
     "--adb-crest-charcoal": "#353535",
     "--adb-crest-orange": "#F98026",
@@ -69,7 +74,11 @@ export const tokens = {
     "--z-header": "200",
     "--z-overlay": "400",
     "--z-modal": "500",
-    "--z-toast": "600"
+    "--z-toast": "600",
+    "--font-size-display-md": "2rem",
+    "--font-size-display-sm": "1.625rem",
+    "--motion-duration-emphasized": "400ms",
+    "--motion-duration-expressive": "500ms"
   },
   "light": {
     "--color-brand-primary": "#005AAA",
@@ -89,6 +98,25 @@ export const tokens = {
     "--color-status-success": "#00933C",
     "--color-status-warning": "#F8C200",
     "--color-status-danger": "#A31721"
+  },
+  "dark": {
+    "--color-brand-primary": "#005AAA",
+    "--color-brand-primary-strong": "#0F2E5A",
+    "--color-brand-accent": "#F8C200",
+    "--color-brand-action-warm": "#EB8747",
+    "--color-surface-canvas": "#101725",
+    "--color-surface-muted": "#1B2436",
+    "--color-surface-inverse": "#1D3F73",
+    "--color-text-primary": "#F5F7FA",
+    "--color-text-secondary": "#D3D4D6",
+    "--color-text-inverse": "#FFFFFF",
+    "--color-text-on-accent": "#343132",
+    "--color-border-subtle": "#2E3A52",
+    "--color-focus-ring": "#64A9DF",
+    "--color-status-info": "#64A9DF",
+    "--color-status-success": "#00933C",
+    "--color-status-warning": "#F8C200",
+    "--color-status-danger": "#E55353"
   }
 } as const;
 

@@ -5,7 +5,7 @@ import { Dialog } from 'primeng/dialog';
 import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
-import { NoticeItem, UNITS } from '../../core/models';
+import { DEPARTMENTS, NoticeItem, UNITS } from '../../core/models';
 
 function subtreeIds(rootId: string): Set<string> {
   const visible = new Set([rootId]);
@@ -39,7 +39,7 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
         <tbody>
           @for (notice of data.notices(); track notice.id) {
             <tr>
-              <td class="mono">{{ notice.id }}</td><td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}</td><td>{{ data.unitName(notice.unidadeId) }}</td><td class="mono">{{ notice.data | date:'dd/MM/yyyy' }}</td>
+              <td class="mono">{{ notice.id }}</td><td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}<br><small class="muted">{{ data.departmentName(notice.departamentoId) }}</small></td><td>{{ data.unitName(notice.unidadeId) }}</td><td class="mono">{{ notice.data | date:'dd/MM/yyyy' }}</td>
               <td class="num">{{ destinatarios(notice) }}</td>
               <td class="num"><span class="ciencia" [class.ciencia--baixa]="notice.ciencia < 50">{{ notice.ciencia / 100 | percent:'1.0-0' }}</span></td>
               <td class="row-actions">
@@ -76,7 +76,8 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
           @if (form.controls.titulo.touched && form.controls.titulo.invalid) { <small class="field-error">Informe ao menos 5 caracteres.</small> }
         </div>
         <div class="field"><label for="av-aud">Audiência</label><select id="av-aud" formControlName="audiencia">@for (aud of audiencias; track aud) { <option [value]="aud">{{ aud }}</option> }</select></div>
-        <div class="field"><label for="av-unit">Unidade de alcance</label><select id="av-unit" formControlName="unidadeId">@for (unit of context.units; track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
+        <div class="field"><label for="av-unit">Unidade de alcance</label><select id="av-unit" formControlName="unidadeId">@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
+        <div class="field"><label for="av-dep">Departamento</label><select id="av-dep" formControlName="departamentoId"><option value="">Geral / institucional</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select></div>
         <div class="field"><label for="av-date">Data de publicação</label><input id="av-date" type="date" formControlName="data" /></div>
         <p class="muted form-wide">O aviso alcança a unidade escolhida e toda a sua subárvore; começa com 0% de ciência fictícia.</p>
         <div class="form-wide"><ko-button label="Publicar aviso simulado" type="submit" [disabled]="form.invalid" /></div>
@@ -100,10 +101,12 @@ export class AvisosPage {
   readonly selected = signal<NoticeItem | null>(null);
   readonly newOpen = signal(false);
   readonly audiencias = AUDIENCIAS;
+  readonly departments = DEPARTMENTS;
   readonly form = new FormGroup({
     titulo: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5)] }),
     audiencia: new FormControl(AUDIENCIAS[0], { nonNullable: true, validators: [Validators.required] }),
     unidadeId: new FormControl(this.context.unitId(), { nonNullable: true, validators: [Validators.required] }),
+    departamentoId: new FormControl('', { nonNullable: true }),
     data: new FormControl('2026-12-03', { nonNullable: true, validators: [Validators.required] })
   });
 
@@ -118,7 +121,7 @@ export class AvisosPage {
       .map(unit => {
         const pessoas = this.data.people().filter(p => p.situacao === 'ativo' && p.unidadeId === unit.id).length;
         // projeção determinística: unidades mais próximas da origem têm ciência maior
-        const fator = unit.id === notice.unidadeId ? 1 : unit.tipo === 'setor' ? 0.8 : 0.65;
+        const fator = unit.id === notice.unidadeId ? 1 : unit.tipo === 'setor' || unit.tipo === 'campo' ? 0.8 : 0.65;
         return { unidadeId: unit.id, pessoas, ciencia: Math.round(notice.ciencia * fator) };
       })
       .filter(row => row.pessoas > 0);
@@ -131,6 +134,6 @@ export class AvisosPage {
     }
     this.data.createNotice(this.form.getRawValue());
     this.newOpen.set(false);
-    this.form.reset({ titulo: '', audiencia: AUDIENCIAS[0], unidadeId: this.context.unitId(), data: '2026-12-03' });
+    this.form.reset({ titulo: '', audiencia: AUDIENCIAS[0], unidadeId: this.context.unitId(), departamentoId: '', data: '2026-12-03' });
   }
 }

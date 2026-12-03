@@ -89,6 +89,37 @@ KdsThemeConfig kdsBelemTheme() => const KdsThemeConfig(
       radiusPill: KdsRadiusValues.pill,
     );
 
+/// Tema escuro da instância Belém, resolvido dos tokens gerados.
+///
+/// Os papéis mudam de personalidade, não de nome: superfícies noturnas, texto
+/// claro e os papéis de leitura-sobre-fundo (info, foco, perigo) em variantes
+/// luminosas — o azul institucional dos botões sólidos permanece, porque o
+/// contraste do texto branco sobre ele já é válido nos dois temas.
+KdsThemeConfig kdsBelemDarkTheme() => const KdsThemeConfig(
+      brandPrimary: Color(KdsDarkColorValues.brandPrimary),
+      brandPrimaryStrong: Color(KdsDarkColorValues.brandPrimaryStrong),
+      brandAccent: Color(KdsDarkColorValues.brandAccent),
+      brandActionWarm: Color(KdsDarkColorValues.brandActionWarm),
+      surfaceCanvas: Color(KdsDarkColorValues.surfaceCanvas),
+      surfaceMuted: Color(KdsDarkColorValues.surfaceMuted),
+      surfaceInverse: Color(KdsDarkColorValues.surfaceInverse),
+      textPrimary: Color(KdsDarkColorValues.textPrimary),
+      textSecondary: Color(KdsDarkColorValues.textSecondary),
+      textInverse: Color(KdsDarkColorValues.textInverse),
+      textOnAccent: Color(KdsDarkColorValues.textOnAccent),
+      borderSubtle: Color(KdsDarkColorValues.borderSubtle),
+      focusRing: Color(KdsDarkColorValues.focusRing),
+      statusInfo: Color(KdsDarkColorValues.statusInfo),
+      statusSuccess: Color(KdsDarkColorValues.statusSuccess),
+      statusWarning: Color(KdsDarkColorValues.statusWarning),
+      statusDanger: Color(KdsDarkColorValues.statusDanger),
+      fontFamilyDisplay: KdsTypographyValues.fontFamilyDisplay,
+      fontFamilyBody: KdsTypographyValues.fontFamilyBody,
+      radiusButton: KdsRadiusValues.button,
+      radiusCard: KdsRadiusValues.card,
+      radiusPill: KdsRadiusValues.pill,
+    );
+
 /// Ministério fictício "Comunidade Videira" — prova do teste de adaptabilidade.
 ///
 /// Os mesmos papéis semânticos resolvidos com primitivos inventados:

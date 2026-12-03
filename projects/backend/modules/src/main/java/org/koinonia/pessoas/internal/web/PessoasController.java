@@ -6,7 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
-import org.koinonia.identidade.api.Autorizacao;
 import org.koinonia.pessoas.api.PessoasOperacoes;
 import org.koinonia.pessoas.internal.app.PessoasApplicationService;
 import org.koinonia.pessoas.api.PessoasOperacoes.PessoaInfo;
@@ -25,13 +24,10 @@ public class PessoasController {
 
     private final PessoasOperacoes pessoas;
     private final PessoasApplicationService pessoasService;
-    private final Autorizacao autorizacao;
 
-    public PessoasController(PessoasOperacoes pessoas, PessoasApplicationService pessoasService,
-                             Autorizacao autorizacao) {
+    public PessoasController(PessoasOperacoes pessoas, PessoasApplicationService pessoasService) {
         this.pessoas = pessoas;
         this.pessoasService = pessoasService;
-        this.autorizacao = autorizacao;
     }
 
     @PostMapping("/pessoas")
@@ -44,8 +40,7 @@ public class PessoasController {
 
     @GetMapping("/pessoas/{id}")
     public PessoaResposta consultar(@PathVariable UUID id) {
-        autorizacao.contaAtual();
-        return PessoaResposta.de(pessoas.consultar(id));
+        return PessoaResposta.de(pessoasService.consultarAutorizado(id));
     }
 
     @GetMapping("/unidades/{unidadeId}/pessoas")

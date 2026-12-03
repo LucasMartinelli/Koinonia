@@ -131,6 +131,7 @@ public class ImportacaoApplicationService {
     public ImportacaoLote aprovar(UUID loteId) {
         ImportacaoLote lote = buscar(loteId);
         autorizacao.exigirPapel(lote.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        autorizacao.exigirSegundoFator();
         lote.aprovar();
         var unidade = estrutura.consultarUnidade(lote.getUnidadeId());
         auditoria.registrar(autorizacao.contaAtual().contaId(),
@@ -147,6 +148,7 @@ public class ImportacaoApplicationService {
     public ImportacaoLote executar(UUID loteId) {
         ImportacaoLote lote = buscar(loteId);
         autorizacao.exigirPapel(lote.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        autorizacao.exigirSegundoFator();
         if (!"APROVADO".equals(lote.getStatus())) {
             throw ErroDominio.conflito("Somente lotes aprovados podem ser executados");
         }
@@ -195,6 +197,7 @@ public class ImportacaoApplicationService {
     public ResultadoReversao reverter(UUID loteId) {
         ImportacaoLote lote = buscar(loteId);
         autorizacao.exigirPapel(lote.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        autorizacao.exigirSegundoFator();
         if (!"EXECUTADO".equals(lote.getStatus())) {
             throw ErroDominio.conflito("Somente lotes executados podem ser revertidos");
         }

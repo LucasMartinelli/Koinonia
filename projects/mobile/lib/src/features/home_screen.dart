@@ -36,42 +36,70 @@ class HomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 112),
         children: [
           agenda.when(
-            loading: () => Container(height: 360, color: Kds.of(context).surfaceInverse),
-            error: (_, _) => const SizedBox.shrink(),
+            loading: () => const KdsHeroSkeleton(),
+            error: (_, _) => Padding(
+              padding: const EdgeInsets.all(KdsSpacingValues.s5),
+              child: KdsNotice(
+                flavor: KdsNoticeFlavor.danger,
+                message: l10n.homeAgendaError,
+              ),
+            ),
             data: (items) {
-              final next = items.where((i) => i.kind == 'culto').firstOrNull ?? items.firstOrNull;
+              final next =
+                  items.where((i) => i.kind == 'culto').firstOrNull ??
+                  items.firstOrNull;
               if (next == null) return const SizedBox.shrink();
               final weekday = DateFormat.EEEE('pt').format(next.start);
               return KdsHero(
-                greeting: l10n.homeGreeting(session.displayName.split(' ').first),
+                greeting: l10n.homeGreeting(
+                  session.displayName.split(' ').first,
+                ),
                 eyebrow: l10n.homeNextService.toUpperCase(),
                 title: next.title,
-                supportLine: [formatTime(next.start), if (next.location != null) next.location!].join(' · '),
+                supportLine: [
+                  formatTime(next.start),
+                  next.unitLabel,
+                  if (next.location != null) next.location!,
+                ].join(' · '),
                 monumentalNumber: formatDayNumber(next.start),
                 monumentalLabel: '${formatMonthAbbrev(next.start)} · $weekday',
-                actionLabel: 'Ver detalhes',
-                onAction: () => context.push('/evento/${next.id}'),
-                heroTag: 'event-${next.id}',
+                actionLabel: l10n.homeViewDetails,
+                onAction: () => context.push('/evento/${next.id}?hero=home'),
+                heroTag: 'home-event-${next.id}',
               );
             },
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: KdsSpacingValues.s5),
+            padding: const EdgeInsets.symmetric(
+              horizontal: KdsSpacingValues.s5,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const StaggeredEntrance(index: 1, child: KdsSectionHeader(title: 'Requer sua atenção', subtitle: 'Confirmações e alterações mais próximas')),
+                StaggeredEntrance(
+                  index: 1,
+                  child: KdsSectionHeader(
+                    title: l10n.homeAttentionTitle,
+                    subtitle: l10n.homeAttentionSubtitle,
+                  ),
+                ),
                 StaggeredEntrance(
                   index: 2,
                   child: scales.when(
                     loading: () => const KdsAgendaCardSkeleton(),
-                    error: (_, _) => KdsNotice(flavor: KdsNoticeFlavor.danger, message: l10n.servingConnectionError),
+                    error: (_, _) => KdsNotice(
+                      flavor: KdsNoticeFlavor.danger,
+                      message: l10n.servingConnectionError,
+                    ),
                     data: (items) {
-                      final pending = items.where((scale) => !scale.confirmed).toList();
-                      final highlight = pending.firstOrNull ?? items.firstOrNull;
+                      final pending = items
+                          .where((scale) => !scale.confirmed)
+                          .toList();
+                      final highlight =
+                          pending.firstOrNull ?? items.firstOrNull;
                       if (highlight == null) {
                         return KdsEmptyState(
-                          title: 'Nenhuma escala por aqui',
+                          title: l10n.homeNoScalesTitle,
                           message: l10n.homeNoScales,
                           icon: AppIcons.handHeart,
                         );
@@ -83,8 +111,8 @@ class HomeScreen extends ConsumerWidget {
                 StaggeredEntrance(
                   index: 3,
                   child: KdsSectionHeader(
-                    title: 'Vida comunitária',
-                    subtitle: 'Próximos encontros e programações',
+                    title: l10n.homeCommunityTitle,
+                    subtitle: l10n.homeCommunitySubtitle,
                     actionLabel: l10n.homeSeeAll,
                     onAction: () => context.go('/agenda'),
                   ),
@@ -99,21 +127,36 @@ class HomeScreen extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(horizontal: KdsSpacingValues.s5),
                 child: KdsAgendaCardSkeleton(),
               ),
-              error: (_, _) => const SizedBox.shrink(),
+              error: (_, _) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: KdsSpacingValues.s5,
+                ),
+                child: KdsNotice(
+                  flavor: KdsNoticeFlavor.danger,
+                  message: l10n.homeAgendaError,
+                ),
+              ),
               data: (items) => SizedBox(
                 height: 204,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: KdsSpacingValues.s5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: KdsSpacingValues.s5,
+                  ),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, index) => _EventEditorialCard(item: items[index], accentIndex: index),
+                  itemBuilder: (context, index) => _EventEditorialCard(
+                    item: items[index],
+                    accentIndex: index,
+                  ),
                 ),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: KdsSpacingValues.s5),
+            padding: const EdgeInsets.symmetric(
+              horizontal: KdsSpacingValues.s5,
+            ),
             child: StaggeredEntrance(
               index: 5,
               child: Column(
@@ -126,10 +169,14 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   notices.when(
                     loading: () => const KdsSkeleton(height: 72),
-                    error: (_, _) => const SizedBox.shrink(),
+                    error: (_, _) => KdsNotice(
+                      flavor: KdsNoticeFlavor.danger,
+                      message: l10n.homeNoticesError,
+                    ),
                     data: (items) => Column(
                       children: [
-                        for (final notice in items.take(2)) _NoticeRow(notice: notice),
+                        for (final notice in items.take(2))
+                          _NoticeRow(notice: notice),
                       ],
                     ),
                   ),
@@ -184,9 +231,11 @@ class _EventEditorialCard extends StatelessWidget {
                 child: Text(
                   '${formatMonthAbbrev(item.start)}\n${formatTime(item.start)}',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: dark ? colors.onPrimary.withValues(alpha: 0.78) : kds.textSecondary,
-                        height: 1.25,
-                      ),
+                    color: dark
+                        ? colors.onPrimary.withValues(alpha: 0.78)
+                        : kds.textSecondary,
+                    height: 1.25,
+                  ),
                 ),
               ),
             ],
@@ -197,11 +246,11 @@ class _EventEditorialCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontSize: 20,
-                  height: 1.12,
-                  letterSpacing: -0.3,
-                  color: dark ? colors.onPrimary : colors.onSurface,
-                ),
+              fontSize: 20,
+              height: 1.12,
+              letterSpacing: -0.3,
+              color: dark ? colors.onPrimary : colors.onSurface,
+            ),
           ),
           const SizedBox(height: 7),
           Text(
@@ -209,8 +258,10 @@ class _EventEditorialCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: dark ? colors.onPrimary.withValues(alpha: 0.72) : kds.textSecondary,
-                ),
+              color: dark
+                  ? colors.onPrimary.withValues(alpha: 0.72)
+                  : kds.textSecondary,
+            ),
           ),
         ],
       ),
@@ -234,7 +285,11 @@ class _NoticeRow extends StatelessWidget {
     final kds = Kds.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 15),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: kds.borderSubtle.withValues(alpha: 0.65)))),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: kds.borderSubtle.withValues(alpha: 0.65)),
+        ),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -242,19 +297,28 @@ class _NoticeRow extends StatelessWidget {
             width: 7,
             height: 7,
             margin: const EdgeInsets.only(top: 7, right: 12),
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(notice.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  notice.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
                 const SizedBox(height: 3),
                 Text(
                   notice.body,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: kds.textSecondary, height: 1.35),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: kds.textSecondary, height: 1.35),
                 ),
               ],
             ),

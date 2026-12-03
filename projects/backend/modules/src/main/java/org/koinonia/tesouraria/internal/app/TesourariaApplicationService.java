@@ -120,6 +120,7 @@ public class TesourariaApplicationService {
             throw ErroDominio.naoAutorizado(
                     "A aprovação exige concessão em unidade superior — a unidade não aprova a própria prestação");
         }
+        autorizacao.exigirSegundoFator();
         fechamento.aprovar(conta.contaId());
         fechamentos.save(fechamento);
         var unidade = estrutura.consultarUnidade(unidadeId);

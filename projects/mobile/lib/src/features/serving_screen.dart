@@ -23,23 +23,32 @@ class ServingScreen extends ConsumerWidget {
       child: scales.when(
         loading: () => ListView(
           padding: const EdgeInsets.all(KdsSpacingValues.s5),
-          children: const [KdsAgendaCardSkeleton(), SizedBox(height: 16), KdsAgendaCardSkeleton()],
+          children: const [
+            KdsAgendaCardSkeleton(),
+            SizedBox(height: 16),
+            KdsAgendaCardSkeleton(),
+          ],
         ),
         error: (_, _) => KdsEmptyState(
-          title: 'Escalas indisponíveis',
+          title: l10n.servingUnavailableTitle,
           message: l10n.servingConnectionError,
           icon: AppIcons.handHeart,
         ),
         data: (items) {
           if (items.isEmpty) {
             return KdsEmptyState(
-              title: 'Nenhuma escala neste período',
+              title: l10n.servingEmptyTitle,
               message: l10n.servingEmpty,
               icon: AppIcons.handHeart,
             );
           }
           return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(KdsSpacingValues.s5, KdsSpacingValues.s5, KdsSpacingValues.s5, 112),
+            padding: const EdgeInsets.fromLTRB(
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s5,
+              KdsSpacingValues.s5,
+              112,
+            ),
             itemCount: items.length + 1,
             itemBuilder: (context, index) {
               if (index == 0) {
@@ -48,9 +57,20 @@ class ServingScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.tabServing, style: kdsTypeRolesOf(context).display.copyWith(fontSize: 42, height: 1, letterSpacing: -1.2)),
+                      Text(
+                        l10n.tabServing,
+                        style: kdsTypeRolesOf(context).display.copyWith(
+                          fontSize: KdsTypographyValues.fontSizeDisplayMd,
+                          height: 1.05,
+                          letterSpacing: -0.9,
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text('Suas próximas responsabilidades', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Kds.of(context).textSecondary)),
+                      Text(
+                        l10n.servingSubtitle,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: Kds.of(context).textSecondary),
+                      ),
                     ],
                   ),
                 );
@@ -58,7 +78,10 @@ class ServingScreen extends ConsumerWidget {
               final scale = items[index - 1];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: StaggeredEntrance(index: index, child: ScaleCarouselCard(scale: scale, compact: true)),
+                child: StaggeredEntrance(
+                  index: index,
+                  child: ScaleCarouselCard(scale: scale, compact: true),
+                ),
               );
             },
           );

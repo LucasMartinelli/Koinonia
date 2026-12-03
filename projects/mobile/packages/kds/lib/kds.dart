@@ -9,6 +9,7 @@ export 'src/gen/kds_tokens.g.dart';
 export 'src/theme/kds_theme.dart';
 export 'src/theme/kds_theme_config.dart';
 export 'src/widgets/kds_agenda_card.dart';
+export 'src/widgets/kds_back_button.dart';
 export 'src/widgets/kds_button.dart';
 export 'src/widgets/kds_arch_pattern.dart';
 export 'src/widgets/kds_carousel.dart';

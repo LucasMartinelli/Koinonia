@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
  * a propriedade koinonia.identidade.provedor deve ser explicitamente "dev".
  */
 @Component
-@ConditionalOnProperty(name = "koinonia.identidade.provedor", havingValue = "dev", matchIfMissing = true)
+@ConditionalOnProperty(name = "koinonia.identidade.provedor", havingValue = "dev")
 public class DevIdentityProviderAdapter implements IdentityProviderPort {
 
     static final String PROJETO_DEV = "koinonia-dev";

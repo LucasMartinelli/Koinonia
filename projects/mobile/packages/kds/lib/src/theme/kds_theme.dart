@@ -210,7 +210,7 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
   );
 
   final colorScheme = ColorScheme(
-    brightness: Brightness.light,
+    brightness: ThemeData.estimateBrightnessForColor(config.surfaceCanvas),
     primary: config.brandPrimary,
     onPrimary: config.textInverse,
     primaryContainer: config.brandPrimaryStrong,

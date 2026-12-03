@@ -15,6 +15,7 @@ import { Button } from 'primeng/button';
       [size]="size()"
       [disabled]="disabled()"
       [fluid]="fluid()"
+      [ariaLabel]="ariaLabel()"
       (onClick)="clicked.emit($event)"
     />
   `,
@@ -29,5 +30,6 @@ export class KoButtonComponent {
   readonly size = input<'small' | 'large' | undefined>(undefined);
   readonly disabled = input(false);
   readonly fluid = input(false);
+  readonly ariaLabel = input<string>();
   readonly clicked = output<MouseEvent>();
 }

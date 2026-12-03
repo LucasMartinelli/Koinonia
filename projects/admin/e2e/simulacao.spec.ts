@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { loginAs } from './helpers';
 
 test.describe('paleta de comando e simulação de estados', () => {
   test('paleta abre com botão, filtra pessoas e navega para páginas', async ({ page }) => {
@@ -7,9 +8,13 @@ test.describe('paleta de comando e simulação de estados', () => {
     await expect(page.getByRole('dialog', { name: 'Buscar ou comandar' })).toBeVisible();
 
     await page.getByLabel('Buscar página, pessoa ou ação').fill('maria');
-    await expect(page.getByRole('button', { name: /Maria Exemplo da Silva/ })).toBeVisible();
-    await page.getByRole('button', { name: /Maria Exemplo da Silva/ }).click();
+    await expect(page.getByRole('button', { name: /Maria Exemplo da Silva/ }).first()).toBeVisible();
+    await page.getByRole('button', { name: /Maria Exemplo da Silva/ }).first().click();
     await expect(page).toHaveURL(/\/gestao\/pessoas/);
+    await expect(page.getByRole('dialog', { name: 'Ficha fictícia' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Ficha fictícia' }).getByText('P-0001')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Ficha fictícia' })).toHaveCount(0);
 
     await page.getByRole('button', { name: /Buscar ou comandar/ }).click();
     await page.getByLabel('Buscar página, pessoa ou ação').fill('tesouraria');
@@ -20,7 +25,7 @@ test.describe('paleta de comando e simulação de estados', () => {
 
   test('modo erro mostra banner com retry e esvazia coleções; modo vazio mostra estado vazio', async ({ page }) => {
     await page.goto('/gestao/pessoas');
-    await expect(page.locator('tbody tr')).toHaveCount(10);
+    await expect(page.locator('tbody tr')).toHaveCount(11);
 
     await page.locator('#simulacao-select').selectOption('erro');
     await expect(page.getByRole('alert')).toContainText('Falha simulada de carregamento');
@@ -28,7 +33,7 @@ test.describe('paleta de comando e simulação de estados', () => {
     await expect(page.locator('tbody tr')).toContainText(/Nenhuma pessoa|estado vazio|nenhum resultado/i);
 
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
-    await expect(page.locator('tbody tr')).toHaveCount(10);
+    await expect(page.locator('tbody tr')).toHaveCount(11);
 
     await page.locator('#simulacao-select').selectOption('vazio');
     await expect(page.locator('tbody tr')).toHaveCount(1);
@@ -45,6 +50,7 @@ test.describe('paleta de comando e simulação de estados', () => {
   });
 
   test('edição de lançamento altera descrição e valor em memória', async ({ page }) => {
+    await loginAs(page, 'tesouraria-local');
     await page.goto('/gestao/tesouraria/lancamentos');
     const row = page.locator('tbody tr', { hasText: 'Contribuição fictícia — culto domingo' });
     await row.getByRole('button', { name: 'Editar' }).click();

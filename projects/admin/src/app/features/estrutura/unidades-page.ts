@@ -14,9 +14,11 @@ interface UnitRow {
 }
 
 const TIPO_LABEL: Record<Unit['tipo'], string> = {
-  sede: 'Sede',
-  setor: 'Sede regional',
-  congregacao: 'Congregação'
+  ministerio: 'Administração principal',
+  setor: 'Setor administrativo',
+  campo: 'Campo',
+  congregacao: 'Congregação / igreja local',
+  'ponto-pregacao': 'Ponto de pregação'
 };
 
 function subtreeOf(rootId: string): Set<string> {
@@ -38,20 +40,24 @@ function subtreeOf(rootId: string): Set<string> {
   selector: 'app-unidades-page',
   imports: [KoTagComponent],
   template: `
-    <div class="page-header"><div><h1>Unidades</h1><p>Hierarquia fictícia sede → sedes regionais → congregações, com contagens derivadas das fixtures.</p></div></div>
+    <div class="page-header"><div><h1>Unidades</h1><p>Hierarquia fictícia que separa administração, setores e igrejas locais — inclusive sedes setoriais operacionais.</p></div></div>
     <section class="panel table-scroll">
       <table class="dense-table">
-        <thead><tr><th>Unidade</th><th>Tipo</th><th>Responsável fictício</th><th class="num">Pessoas</th><th class="num">Na subárvore</th><th class="num">Eventos</th><th class="num">Lançamentos</th><th>Recorte atual</th></tr></thead>
+        <thead><tr><th>Unidade</th><th>Tipo / funções</th><th>Responsável por nomeação</th><th class="num">Pessoas</th><th class="num">Na subárvore</th><th class="num">Eventos</th><th class="num">Lançamentos</th><th>Recorte atual</th></tr></thead>
         <tbody>
           @for (row of rows(); track row.unit.id) {
             <tr>
               <td><span class="unit-name" [style.padding-left.px]="row.depth * 22">@if (row.depth > 0) { <span class="unit-branch">└</span> }<strong>{{ row.unit.nome }}</strong></span></td>
-              <td><ko-tag [value]="tipoLabel(row.unit)" [severity]="row.unit.tipo === 'sede' ? 'info' : row.unit.tipo === 'setor' ? 'warn' : 'secondary'" /></td>
-              <td>{{ row.unit.responsavel }}</td>
-              <td class="num">{{ row.pessoas }}</td>
-              <td class="num">{{ row.pessoasSubarvore }}</td>
-              <td class="num">{{ row.eventos }}</td>
-              <td class="num">{{ row.lancamentos }}</td>
+              <td><ko-tag [value]="tipoLabel(row.unit)" [severity]="row.unit.tipo === 'ministerio' ? 'info' : row.unit.tipo === 'setor' || row.unit.tipo === 'campo' ? 'warn' : 'secondary'" /><br><small class="muted">{{ funcoesLabel(row.unit) }}</small></td>
+              <td>{{ leadershipLabel(row.unit.id) }}<br><small class="muted mono">{{ row.unit.codigoInstitucional ?? 'sem código' }}</small></td>
+              @if (inScope(row.unit.id)) {
+                <td class="num">{{ row.pessoas }}</td>
+                <td class="num">{{ row.pessoasSubarvore }}</td>
+                <td class="num">{{ row.eventos }}</td>
+                <td class="num">{{ row.lancamentos }}</td>
+              } @else {
+                <td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td>
+              }
               <td>
                 @if (row.unit.id === context.unitId()) { <ko-tag value="selecionada" severity="info" /> }
                 @else if (inScope(row.unit.id)) { <ko-tag value="visível" severity="success" /> }
@@ -61,7 +67,7 @@ function subtreeOf(rootId: string): Set<string> {
           }
         </tbody>
       </table>
-      <p class="units-hint muted">A sede consolida a rede inteira; cada sede regional agrega apenas as congregações vinculadas; a congregação vê o próprio recorte. É esse parentesco que o seletor de unidade do shell usa para filtrar os dados.</p>
+      <p class="units-hint muted">A administração consolida a rede; setores agrupam unidades sem confundir o agrupamento com a sede setorial operacional. É esse parentesco que o seletor de unidade do shell usa para filtrar os dados.</p>
     </section>
   `,
   styles: [`
@@ -93,6 +99,22 @@ export class UnidadesPage {
     walk(undefined, 0);
     return result;
   });
+
+  leadershipLabel(unitId: string): string {
+    const ativa = this.data.nomeacoes().find(item => item.unidadeId === unitId && !item.fim);
+    if (ativa) return `${ativa.pessoa} — ${ativa.funcao}${ativa.interina ? ' (interina)' : ''}`;
+    const nominal = UNITS.find(unit => unit.id === unitId)?.responsavel;
+    return nominal ? `${nominal} — referência nominal, sem nomeação ativa` : 'sem nomeação ativa fictícia';
+  }
+
+  funcoesLabel(unit: Unit): string {
+    const labels: Record<string, string> = {
+      'administracao-principal': 'administração principal',
+      'templo-principal': 'templo principal',
+      'sede-setorial': 'sede setorial operacional'
+    };
+    return unit.funcoes.map(funcao => labels[funcao] ?? funcao).join(' · ') || (unit.operacional ? 'unidade operacional' : 'agrupamento administrativo');
+  }
 
   tipoLabel(unit: Unit): string {
     return TIPO_LABEL[unit.tipo];

@@ -29,7 +29,8 @@ const PRESETS: ThemePreset[] = [
 
 const VOCABULARIO = [
   { conceito: 'Unidade local', belem: 'Congregação', outro: 'Igreja local' },
-  { conceito: 'Agrupamento regional', belem: 'Setor / sede regional', outro: 'Campo' },
+  { conceito: 'Agrupamento administrativo', belem: 'Setor', outro: 'Campo' },
+  { conceito: 'Igreja que abriga coordenação', belem: 'Sede setorial', outro: 'Igreja-sede do campo' },
   { conceito: 'Ensino dominical', belem: 'EBD', outro: 'Escola dominical' },
   { conceito: 'Prestação de contas', belem: 'Prestação de contas', outro: 'Relatório financeiro' }
 ];

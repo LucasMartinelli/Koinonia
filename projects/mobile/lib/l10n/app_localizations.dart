@@ -196,6 +196,54 @@ abstract class AppLocalizations {
   /// **'Próximo culto'**
   String get homeNextService;
 
+  /// No description provided for @homeViewDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver detalhes'**
+  String get homeViewDetails;
+
+  /// No description provided for @homeAttentionTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Requer sua atenção'**
+  String get homeAttentionTitle;
+
+  /// No description provided for @homeAttentionSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmações e alterações mais próximas'**
+  String get homeAttentionSubtitle;
+
+  /// No description provided for @homeNoScalesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma escala por aqui'**
+  String get homeNoScalesTitle;
+
+  /// No description provided for @homeCommunityTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vida comunitária'**
+  String get homeCommunityTitle;
+
+  /// No description provided for @homeCommunitySubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos encontros e programações'**
+  String get homeCommunitySubtitle;
+
+  /// No description provided for @homeAgendaError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a programação agora.'**
+  String get homeAgendaError;
+
+  /// No description provided for @homeNoticesError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os avisos agora.'**
+  String get homeNoticesError;
+
   /// No description provided for @homeYourScales.
   ///
   /// In pt, this message translates to:
@@ -244,6 +292,12 @@ abstract class AppLocalizations {
   /// **'Agenda'**
   String get agendaTitle;
 
+  /// No description provided for @agendaSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A programação da sua comunidade'**
+  String get agendaSubtitle;
+
   /// No description provided for @agendaFilterAll.
   ///
   /// In pt, this message translates to:
@@ -274,17 +328,101 @@ abstract class AppLocalizations {
   /// **'Nada programado neste período.'**
   String get agendaEmpty;
 
+  /// No description provided for @agendaEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada por aqui'**
+  String get agendaEmptyTitle;
+
   /// No description provided for @agendaClearFilters.
   ///
   /// In pt, this message translates to:
   /// **'Limpar filtros'**
   String get agendaClearFilters;
 
+  /// No description provided for @agendaUnavailableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda indisponível'**
+  String get agendaUnavailableTitle;
+
+  /// No description provided for @agendaUnavailableMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar a programação agora. Verifique sua conexão e tente novamente.'**
+  String get agendaUnavailableMessage;
+
+  /// No description provided for @locationToConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local a confirmar'**
+  String get locationToConfirm;
+
+  /// No description provided for @kindService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Culto'**
+  String get kindService;
+
+  /// No description provided for @kindRehearsal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ensaio'**
+  String get kindRehearsal;
+
+  /// No description provided for @kindEvent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento'**
+  String get kindEvent;
+
   /// No description provided for @groupsTitle.
   ///
   /// In pt, this message translates to:
   /// **'Meus grupos'**
   String get groupsTitle;
+
+  /// No description provided for @groupsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus ministérios e comunidades'**
+  String get groupsSubtitle;
+
+  /// No description provided for @groupsUnavailableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupos indisponíveis'**
+  String get groupsUnavailableTitle;
+
+  /// No description provided for @groupsUnavailableMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar seus grupos agora.'**
+  String get groupsUnavailableMessage;
+
+  /// No description provided for @groupsEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não participa de grupos'**
+  String get groupsEmptyTitle;
+
+  /// No description provided for @groupsEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando você entrar em um ministério ou departamento, ele aparecerá aqui.'**
+  String get groupsEmptyMessage;
+
+  /// No description provided for @groupsUpcomingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nos próximos dias'**
+  String get groupsUpcomingTitle;
+
+  /// No description provided for @groupsUpcomingSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividades ligadas aos seus grupos'**
+  String get groupsUpcomingSubtitle;
 
   /// No description provided for @groupsEmptyVisitor.
   ///
@@ -298,11 +436,29 @@ abstract class AppLocalizations {
   /// **'{count} participantes'**
   String groupMembersCount(Object count);
 
+  /// No description provided for @groupPeopleCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pessoas'**
+  String groupPeopleCount(Object count);
+
+  /// No description provided for @groupOpenSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'A página do grupo ainda não está disponível neste protótipo.'**
+  String get groupOpenSoon;
+
   /// No description provided for @servingTitle.
   ///
   /// In pt, this message translates to:
   /// **'Serviços'**
   String get servingTitle;
+
+  /// No description provided for @servingSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas próximas responsabilidades'**
+  String get servingSubtitle;
 
   /// No description provided for @servingNextScale.
   ///
@@ -352,6 +508,18 @@ abstract class AppLocalizations {
   /// **'Não foi possível confirmar sua presença. Tente novamente.'**
   String get servingConnectionError;
 
+  /// No description provided for @servingUnavailableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escalas indisponíveis'**
+  String get servingUnavailableTitle;
+
+  /// No description provided for @servingEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma escala neste período'**
+  String get servingEmptyTitle;
+
   /// No description provided for @servingRetry.
   ///
   /// In pt, this message translates to:
@@ -394,17 +562,41 @@ abstract class AppLocalizations {
   /// **'Início'**
   String get servingStartTime;
 
+  /// No description provided for @servingArrivalTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'chegada {time}'**
+  String servingArrivalTime(Object time);
+
   /// No description provided for @noticesTitle.
   ///
   /// In pt, this message translates to:
   /// **'Avisos'**
   String get noticesTitle;
 
+  /// No description provided for @noticesSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comunicados recentes da igreja'**
+  String get noticesSubtitle;
+
   /// No description provided for @noticesEmpty.
   ///
   /// In pt, this message translates to:
   /// **'Nenhum aviso por aqui ainda.'**
   String get noticesEmpty;
+
+  /// No description provided for @noticesUnavailableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos indisponíveis'**
+  String get noticesUnavailableTitle;
+
+  /// No description provided for @noticesUnavailableMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar os comunicados agora.'**
+  String get noticesUnavailableMessage;
 
   /// No description provided for @profileTitle.
   ///
@@ -424,6 +616,18 @@ abstract class AppLocalizations {
   /// **'Trocar de perfil'**
   String get profileSwitchPersona;
 
+  /// No description provided for @profileSimulateFailureTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Simular falha de conexão'**
+  String get profileSimulateFailureTitle;
+
+  /// No description provided for @profileSimulateFailureSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima confirmação de escala falhará'**
+  String get profileSimulateFailureSubtitle;
+
   /// No description provided for @profileAbout.
   ///
   /// In pt, this message translates to:
@@ -441,6 +645,30 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Notificações'**
   String get profileNotifications;
+
+  /// No description provided for @profileThemeSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparência'**
+  String get profileThemeSection;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguir o sistema'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get profileThemeDark;
 
   /// No description provided for @profilePushNotices.
   ///
@@ -466,6 +694,36 @@ abstract class AppLocalizations {
   /// **'Acompanhe cultos e eventos, conheça nossos grupos e visite-nos.'**
   String get publicWelcomeBody;
 
+  /// No description provided for @publicEyebrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é bem-vindo'**
+  String get publicEyebrow;
+
+  /// No description provided for @publicHeroTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Venha como você está'**
+  String get publicHeroTitle;
+
+  /// No description provided for @publicHeroLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'cultos abertos'**
+  String get publicHeroLabel;
+
+  /// No description provided for @publicServicesSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários abertos para visita'**
+  String get publicServicesSubtitle;
+
+  /// No description provided for @publicLocationLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Templo central · endereço e orientações disponíveis na secretaria'**
+  String get publicLocationLine;
+
   /// No description provided for @publicVisitUs.
   ///
   /// In pt, this message translates to:
@@ -483,6 +741,264 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entrar'**
   String get publicEnter;
+
+  /// No description provided for @eventDetailGreeting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Programação da igreja'**
+  String get eventDetailGreeting;
+
+  /// No description provided for @eventLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir este evento.'**
+  String get eventLoadError;
+
+  /// No description provided for @eventNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento não encontrado'**
+  String get eventNotFoundTitle;
+
+  /// No description provided for @eventNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A programação pode ter sido atualizada. Volte para a agenda para ver os horários atuais.'**
+  String get eventNotFoundMessage;
+
+  /// No description provided for @eventBackToAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar para agenda'**
+  String get eventBackToAgenda;
+
+  /// No description provided for @eventAddToCalendar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar à agenda'**
+  String get eventAddToCalendar;
+
+  /// No description provided for @eventAddedToCalendar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na sua agenda'**
+  String get eventAddedToCalendar;
+
+  /// No description provided for @eventAddingToCalendar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionando…'**
+  String get eventAddingToCalendar;
+
+  /// No description provided for @eventShare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Compartilhar evento'**
+  String get eventShare;
+
+  /// No description provided for @eventShareCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link do evento copiado'**
+  String get eventShareCopied;
+
+  /// No description provided for @eventAbout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sobre esta programação'**
+  String get eventAbout;
+
+  /// No description provided for @eventProgram.
+  ///
+  /// In pt, this message translates to:
+  /// **'Programação'**
+  String get eventProgram;
+
+  /// No description provided for @eventLocationHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço e orientações de chegada serão publicados pela secretaria.'**
+  String get eventLocationHint;
+
+  /// No description provided for @servingUpdateScale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar escala'**
+  String get servingUpdateScale;
+
+  /// No description provided for @servingScaleOutdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'A escala mudou. Confira os detalhes antes de responder.'**
+  String get servingScaleOutdated;
+
+  /// No description provided for @servingAfterSendError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível verificar sua resposta.'**
+  String get servingAfterSendError;
+
+  /// No description provided for @servingAccessDenied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta escala não está disponível no seu contexto atual.'**
+  String get servingAccessDenied;
+
+  /// No description provided for @servingDeclined.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ausência informada'**
+  String get servingDeclined;
+
+  /// No description provided for @servingRespondNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder agora'**
+  String get servingRespondNow;
+
+  /// No description provided for @servingCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta escala foi cancelada. Nenhuma ação é necessária.'**
+  String get servingCancelled;
+
+  /// No description provided for @groupDetailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo'**
+  String get groupDetailTitle;
+
+  /// No description provided for @groupLeader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liderança'**
+  String get groupLeader;
+
+  /// No description provided for @groupDepartment.
+  ///
+  /// In pt, this message translates to:
+  /// **'Departamento'**
+  String get groupDepartment;
+
+  /// No description provided for @groupUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade'**
+  String get groupUnit;
+
+  /// No description provided for @groupNextActivity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima atividade'**
+  String get groupNextActivity;
+
+  /// No description provided for @groupRelatedAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agenda do grupo'**
+  String get groupRelatedAgenda;
+
+  /// No description provided for @groupNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grupo não encontrado'**
+  String get groupNotFoundTitle;
+
+  /// No description provided for @groupNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este grupo pode ter sido atualizado ou não está disponível no seu contexto.'**
+  String get groupNotFoundMessage;
+
+  /// No description provided for @personaMultirole.
+  ///
+  /// In pt, this message translates to:
+  /// **'Múltiplos papéis'**
+  String get personaMultirole;
+
+  /// No description provided for @profileMembershipUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade principal'**
+  String get profileMembershipUnit;
+
+  /// No description provided for @profileConcessions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Papéis e escopos'**
+  String get profileConcessions;
+
+  /// No description provided for @profileSecretarialRequests.
+  ///
+  /// In pt, this message translates to:
+  /// **'Solicitações de secretaria'**
+  String get profileSecretarialRequests;
+
+  /// No description provided for @profileWallet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteira digital'**
+  String get profileWallet;
+
+  /// No description provided for @profileWalletSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carteira e documentos digitais ainda não estão disponíveis neste protótipo.'**
+  String get profileWalletSoon;
+
+  /// No description provided for @noticeAcknowledge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar ciência'**
+  String get noticeAcknowledge;
+
+  /// No description provided for @noticeAcknowledged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ciência confirmada'**
+  String get noticeAcknowledged;
+
+  /// No description provided for @noticeValidUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Válido até {date}'**
+  String noticeValidUntil(Object date);
+
+  /// No description provided for @eventOrganizerUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade organizadora'**
+  String get eventOrganizerUnit;
+
+  /// No description provided for @eventAudience.
+  ///
+  /// In pt, this message translates to:
+  /// **'Audiência'**
+  String get eventAudience;
+
+  /// No description provided for @eventScheduleUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'até {time}'**
+  String eventScheduleUntil(Object time);
+
+  /// No description provided for @eventCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelado'**
+  String get eventCancelled;
+
+  /// No description provided for @publicUnitsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde nos encontrar'**
+  String get publicUnitsTitle;
+
+  /// No description provided for @publicUnitsSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidades fictícias do protótipo'**
+  String get publicUnitsSubtitle;
 
   /// No description provided for @commonCancel.
   ///

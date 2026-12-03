@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
+import { loginAs } from './helpers';
 
 test.describe('jornadas do backoffice mockado', () => {
   test('7.1 — secretaria: da ficha da pessoa à solicitação aprovada com documento emitido', async ({ page }) => {
+    await loginAs(page, 'secretaria-setorial');
     await page.goto('/gestao/pessoas');
-    await page.locator('tbody tr', { hasText: 'Maria Exemplo da Silva' }).getByRole('button', { name: 'Ficha' }).click();
+    await page.locator('tbody tr', { hasText: 'P-0001' }).getByRole('button', { name: 'Ficha' }).click();
     await expect(page.getByText('Solicitações desta pessoa no recorte')).toBeVisible();
 
     await page.getByRole('button', { name: 'Iniciar solicitação/documento' }).click();
@@ -18,13 +20,14 @@ test.describe('jornadas do backoffice mockado', () => {
     await expect(row.getByText('pendente')).toBeVisible();
 
     await row.getByRole('button', { name: 'Aprovar' }).click();
-    await expect(page.getByText(/documento D-\d+ emitido/).first()).toBeVisible();
+    await expect(page.getByText(/aprovada em memória/).first()).toBeVisible();
 
     await page.getByRole('link', { name: 'Documentos', exact: true }).click();
     await expect(page.locator('tbody tr', { hasText: 'Declaração de vínculo' }).getByText('emitido').first()).toBeVisible();
   });
 
   test('7.1 — devolução exige motivo e registra na solicitação', async ({ page }) => {
+    await loginAs(page, 'secretaria-setorial');
     await page.goto('/gestao/solicitacoes');
     const row = page.locator('tbody tr', { hasText: 'S-1042' });
     await row.getByRole('button', { name: 'Devolver' }).click();
@@ -41,7 +44,7 @@ test.describe('jornadas do backoffice mockado', () => {
     await row.getByRole('button', { name: 'Detalhe' }).click();
     await expect(page.getByText('Outras atribuições do mesmo evento no recorte')).toBeVisible();
 
-    await page.locator('#substitute-select').selectOption({ label: 'Maria Exemplo da Silva — Membro · mesma unidade' });
+    await page.locator('#substitute-select').selectOption('P-0001');
     await page.getByRole('button', { name: 'Simular substituição' }).click();
     await expect(page.getByText(/substituído por Maria Exemplo da Silva/).first()).toBeVisible();
 
@@ -54,14 +57,15 @@ test.describe('jornadas do backoffice mockado', () => {
   });
 
   test('7.4 — tesouraria cria, confirma, filtra e estorna lançamento', async ({ page }) => {
+    await loginAs(page, 'tesouraria-setorial');
     await page.goto('/gestao/tesouraria/lancamentos');
-    await expect(page.locator('tbody tr')).toHaveCount(8);
+    await expect(page.locator('tbody tr')).toHaveCount(6);
 
     await page.getByRole('button', { name: 'Novo lançamento' }).click();
     await page.locator('#tx-description').fill('Oferta fictícia E2E');
     await page.locator('#tx-value').fill('250');
     await page.getByRole('button', { name: 'Simular lançamento' }).click();
-    await expect(page.locator('tbody tr')).toHaveCount(9);
+    await expect(page.locator('tbody tr')).toHaveCount(7);
 
     const created = page.locator('tbody tr', { hasText: 'Oferta fictícia E2E' });
     await created.getByRole('button', { name: 'Confirmar' }).click();
@@ -73,14 +77,14 @@ test.describe('jornadas do backoffice mockado', () => {
 
     const filters = page.locator('.filters', { hasText: 'Período' });
     await filters.locator('select').first().selectOption('2026-11');
-    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await expect(page.locator('tbody tr')).toHaveCount(6);
   });
 
   test('7.5 — administração concede com prévia de menu e registra trilha', async ({ page }) => {
     await page.goto('/gestao/estrutura/acessos');
     await page.getByRole('button', { name: 'Conceder acesso' }).click();
 
-    await page.locator('#grant-person').selectOption({ label: 'Maria Exemplo da Silva — cargo: Membro' });
+    await page.locator('#grant-person').selectOption('P-0001');
     await page.locator('#grant-role').selectOption('Tesouraria local');
 
     const preview = page.locator('.preview');

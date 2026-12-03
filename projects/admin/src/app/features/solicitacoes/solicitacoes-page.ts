@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
 import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { AppContextService } from '../../core/context/app-context.service';
 import { RequestItem } from '../../core/models';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
@@ -13,7 +14,7 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
   selector: 'app-solicitacoes-page',
   imports: [DatePipe, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
   template: `
-    <div class="page-header"><div><h1>Solicitações</h1><p>Fila fictícia de trâmites: aprovar emite documento documental; devolver exige motivo.</p></div></div>
+    <div class="page-header"><div><h1>Solicitações</h1><p>Fila fictícia com etapas: transferências aprovam na origem e só movem o vínculo após aceite do destino.</p></div></div>
     @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
 
     <div class="filters" aria-label="Filtro por status">
@@ -26,23 +27,25 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
 
     <section class="panel table-scroll">
       <table class="dense-table">
-        <thead><tr><th>ID</th><th>Tipo</th><th>Pessoa</th><th>Unidade</th><th>Status</th><th>Abertura</th><th>Detalhe</th><th class="num">Ações</th></tr></thead>
+        <thead><tr><th>ID</th><th>Tipo</th><th>Pessoa</th><th>Unidade</th><th>Status / etapa</th><th>Abertura</th><th>Detalhe</th><th class="num">Ações</th></tr></thead>
         <tbody>
           @for (item of filtered(); track item.id) {
             <tr>
               <td class="mono">{{ item.id }}</td>
               <td><strong>{{ item.tipo }}</strong></td>
-              <td>{{ item.pessoa }}</td>
-              <td>{{ data.unitName(item.unidadeId) }}</td>
-              <td><ko-tag [value]="item.status" [severity]="item.status === 'aprovada' ? 'success' : item.status === 'devolvida' ? 'danger' : 'warn'" /></td>
+              <td>{{ item.pessoa }}<br><small class="muted mono">{{ item.pessoaId }}</small></td>
+              <td>{{ data.unitName(item.unidadeId) }}@if (item.destinoId) { <br><small class="muted">destino: {{ data.unitName(item.destinoId) }}</small> }</td>
+              <td><ko-tag [value]="item.etapa === 'aceite-destino' ? item.status + ' · aceite destino' : item.status" [severity]="item.status === 'aprovada' ? 'success' : item.status === 'devolvida' ? 'danger' : 'warn'" /></td>
               <td class="mono">{{ item.abertura | date:'dd/MM/yyyy' }}</td>
               <td class="muted">
                 {{ item.detalhe }}
+                @if (item.origemAprovadaPor) { <br><small class="muted">Origem: {{ item.origemAprovadaPor }} · {{ data.unitName(item.origemAprovadaUnidadeId ?? item.unidadeId) }}</small> }
+                @if (item.aceitePor) { <br><small class="muted">Aceite: {{ item.aceitePor }} · {{ data.unitName(item.aceiteUnidadeId ?? item.destinoId ?? item.unidadeId) }}</small> }
                 @if (item.devolucao) { <br><small class="devolucao">Devolução: {{ item.devolucao }}</small> }
               </td>
               <td class="row-actions">
-                <ko-button label="Aprovar" size="small" appearance="text" [disabled]="item.status !== 'pendente'" (clicked)="data.approveRequest(item.id)" />
-                <ko-button label="Devolver" size="small" appearance="text" severity="danger" [disabled]="item.status !== 'pendente'" (clicked)="openReturn(item)" />
+                <ko-button [label]="approveLabel(item)" size="small" appearance="text" [disabled]="item.status !== 'pendente' || !canDecide(item)" (clicked)="data.approveRequest(item.id)" />
+                <ko-button label="Devolver" size="small" appearance="text" severity="danger" [disabled]="item.status !== 'pendente' || !canDecide(item)" (clicked)="openReturn(item)" />
               </td>
             </tr>
           } @empty {
@@ -77,6 +80,7 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
 })
 export class SolicitacoesPage {
   readonly data = inject(GestaoDataRepository);
+  readonly context = inject(AppContextService);
   readonly statusFilter = signal<StatusFilter>('todas');
   readonly returning = signal<RequestItem | null>(null);
   readonly reasonControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(8)] });
@@ -98,6 +102,19 @@ export class SolicitacoesPage {
 
   countBy(filter: StatusFilter): number {
     return this.data.requests().filter(item => filter === 'todas' || item.status === filter).length;
+  }
+
+  approveLabel(item: RequestItem): string {
+    const transfer = (item.tipo === 'Carta de transferência' || item.tipo === 'Carta de mudança') && item.destinoId;
+    if (!transfer) return 'Aprovar';
+    return item.etapa === 'triagem-origem' ? 'Aprovar origem' : 'Aceitar destino';
+  }
+
+  canDecide(item: RequestItem): boolean {
+    if (!this.context.can('solicitacoes:aprovar')) return false;
+    const transfer = (item.tipo === 'Carta de transferência' || item.tipo === 'Carta de mudança') && item.destinoId;
+    const custodiaId = transfer && item.etapa === 'aceite-destino' ? item.destinoId! : item.unidadeId;
+    return this.context.isUnitInCurrentScope(custodiaId);
   }
 
   openReturn(item: RequestItem): void {

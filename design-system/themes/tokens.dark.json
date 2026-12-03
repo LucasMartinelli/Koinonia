@@ -1,0 +1,19 @@
+{
+  "--color-brand-primary": "var(--adb-blue-600)",
+  "--color-brand-primary-strong": "var(--adb-navy-900)",
+  "--color-brand-accent": "var(--adb-yellow-500)",
+  "--color-brand-action-warm": "var(--adb-orange-500)",
+  "--color-surface-canvas": "var(--adb-night-900)",
+  "--color-surface-muted": "var(--adb-night-800)",
+  "--color-surface-inverse": "var(--adb-navy-700)",
+  "--color-text-primary": "var(--adb-neutral-50)",
+  "--color-text-secondary": "var(--adb-neutral-300)",
+  "--color-text-inverse": "var(--adb-white)",
+  "--color-text-on-accent": "var(--adb-neutral-900)",
+  "--color-border-subtle": "var(--adb-night-600)",
+  "--color-focus-ring": "var(--adb-modern-blue)",
+  "--color-status-info": "var(--adb-modern-blue)",
+  "--color-status-success": "var(--adb-green-600)",
+  "--color-status-warning": "var(--adb-yellow-500)",
+  "--color-status-danger": "var(--adb-red-400)"
+}

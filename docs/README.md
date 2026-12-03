@@ -25,6 +25,8 @@ Para entender o projeto pela primeira vez:
 
 Para avaliar o financiamento do piloto e a mensalidade por congregação, consulte a proposta de preço, os comparáveis brasileiros e a simulação do ponto de equilíbrio. [Modelo de negócio do Koinonia](./02-produto/modelo-de-negocio.md)
 
+Para selecionar as cinco primeiras igrejas, organizar os 90 dias de piloto e decidir quando abrir outro setor, consulte o [roadmap de implantação e expansão](./05-implantacao/plano-piloto.md).
+
 Para entender a operação que o Koinonia pretende assumir, comece pelo dossiê da AD Belém/SP. Ele reúne glossário, diretoria, cargos, sistemas existentes, fluxos de secretaria e tesouraria, planos anunciados e lacunas por módulo. [Dossiê operacional e índices da coleta](./01-ideacao-e-pesquisa/operacao-ad-belem/README.md) · [Roteiro para validação com a igreja](./05-implantacao/plano-de-discovery-operacional.md)
 
 Para dimensionar a rede, consulte os números das Assembleias de Deus por região e UF e os dados específicos das congregações e sedes do Belém paulista. Para conhecer a rotina de uma igreja, o levantamento de cultos compara a sede central, uma sede setorial e congregações de um campo. [Assembleias de Deus no Brasil](./01-ideacao-e-pesquisa/operacao-ad-belem/assembleias-no-brasil.md) · [Porte e território do Belém, §§ 2 e 4](./01-ideacao-e-pesquisa/perfil-institucional-ad-belem.md) · [Cultos e práticas](./01-ideacao-e-pesquisa/operacao-ad-belem/cultos-e-praticas.md)
@@ -82,7 +84,7 @@ docs/
 | Spec funcional | “Como esta funcionalidade se comporta em todos os casos relevantes?” | Antes de implementar uma fatia | Futura spec de transferência de membros |
 | Spec técnica | “Como vamos implementar com segurança, integrações e operação viável?” | Quando houver decisão técnica relevante | Futura spec de identidade e permissões |
 | ADR | “Por que escolhemos esta alternativa e quais consequências aceitamos?” | Quando uma decisão difícil for tomada | Futura decisão sobre app existente |
-| Implantação | “Como colocamos isso em uso real sem quebrar a rotina?” | Antes de pilotar ou migrar dados | Futuro plano do piloto |
+| Implantação | “Como colocamos isso em uso real sem quebrar a rotina?” | Antes de pilotar ou migrar dados | [Plano do piloto](./05-implantacao/plano-piloto.md) |
 | Comunicação | “Como explicamos a proposta com clareza e sem prometer demais?” | Em apresentações e validações | Estratégia de slides/vídeo/landing |
 
 ## Regras de manutenção
@@ -107,7 +109,7 @@ Estas são as próximas peças mais importantes, em ordem sugerida:
 - [ ] Primeira spec funcional do núcleo do piloto: estrutura institucional, papéis e cadastro mínimo.
 - [ ] Spec funcional da rotina administrativa escolhida para validação ponta a ponta.
 - [ ] Spec técnica inicial de identidade, permissões, modelo de dados e auditoria.
-- [ ] Plano de implantação do piloto com critérios de entrada, treinamento e rollback.
+- [x] [Proposta de implantação do piloto](./05-implantacao/plano-piloto.md) com critérios de entrada, treinamento e retomada da operação.
 - [ ] Matriz de mensagens para apresentação institucional.
 
 ## Convenção de status

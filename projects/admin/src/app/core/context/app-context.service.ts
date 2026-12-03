@@ -30,44 +30,9 @@ const MENU: MenuItem[] = [
 export class AppContextService {
   readonly profiles = PROFILE_PRESETS;
   readonly units: Unit[] = UNITS;
-  readonly profileId = signal(PROFILE_PRESETS[0].id);
-  readonly unitId = signal('sede');
-  /**
-   * Sessão simulada persistida em sessionStorage: sobrevive a reloads da aba (como uma sessão real)
-   * e recomeça autenticada em cada nova aba/janela da demonstração.
-   */
+  readonly profileId = signal(this.readProfile());
+  readonly unitId = signal(this.initialHomeUnit());
   readonly session = signal<'autenticado' | 'expirada' | 'anon'>(this.readSession());
-
-  entrar(profileId: string): void {
-    this.profileId.set(profileId);
-    this.writeSession('autenticado');
-  }
-
-  sair(): void {
-    this.writeSession('anon');
-  }
-
-  expirarSessao(): void {
-    this.writeSession('expirada');
-  }
-
-  private readSession(): 'autenticado' | 'expirada' | 'anon' {
-    try {
-      const stored = sessionStorage.getItem('ko-session');
-      return stored === 'anon' || stored === 'expirada' ? stored : 'autenticado';
-    } catch {
-      return 'autenticado';
-    }
-  }
-
-  private writeSession(value: 'autenticado' | 'expirada' | 'anon'): void {
-    try {
-      sessionStorage.setItem('ko-session', value);
-    } catch {
-      // sessionStorage indisponível: mantém apenas em memória
-    }
-    this.session.set(value);
-  }
 
   readonly profile = computed<ProfilePreset>(() =>
     this.profiles.find(p => p.id === this.profileId()) ?? this.profiles[0]
@@ -89,10 +54,113 @@ export class AppContextService {
     return [...groups.entries()].map(([label, items]) => ({ label, items }));
   });
 
+  readonly allowedUnits = computed<Unit[]>(() => {
+    const ids = new Set<string>();
+    for (const rootId of this.profile().allowedUnitRootIds) {
+      for (const id of this.subtreeIds(rootId)) ids.add(id);
+    }
+    return this.units.filter(unit => ids.has(unit.id));
+  });
+
   readonly profileOptions = this.profiles.map(p => ({ label: p.label, value: p.id }));
-  readonly unitOptions = this.units.map(u => ({ label: u.nome, value: u.id }));
+  readonly unitOptions = computed(() => this.allowedUnits().map(u => ({ label: u.nome, value: u.id })));
+
+  entrar(profileId: string): void {
+    this.setProfile(profileId);
+    this.writeSession('autenticado');
+  }
+
+  setProfile(profileId: string): void {
+    this.profileId.set(profileId);
+    this.writeProfile(profileId);
+    const profile = this.profile();
+    if (!this.isUnitAllowed(this.unitId())) {
+      this.unitId.set(profile.homeUnitId);
+    }
+  }
+
+  selectUnit(unitId: string): boolean {
+    if (!this.isUnitAllowed(unitId)) return false;
+    this.unitId.set(unitId);
+    return true;
+  }
+
+  isUnitAllowed(unitId: string): boolean {
+    return this.allowedUnits().some(unit => unit.id === unitId);
+  }
+
+  isUnitInCurrentScope(unitId: string): boolean {
+    return this.subtreeIds(this.unitId()).has(unitId);
+  }
 
   hasCapability(capability: Capability): boolean {
     return this.profile().capabilities.includes(capability);
+  }
+
+  can(capability: Capability): boolean {
+    return this.hasCapability(capability);
+  }
+
+  sair(): void {
+    this.writeSession('anon');
+  }
+
+  expirarSessao(): void {
+    this.writeSession('expirada');
+  }
+
+  private subtreeIds(rootId: string): Set<string> {
+    const visible = new Set([rootId]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const unit of this.units) {
+        if (unit.parentId && visible.has(unit.parentId) && !visible.has(unit.id)) {
+          visible.add(unit.id);
+          changed = true;
+        }
+      }
+    }
+    return visible;
+  }
+
+  private initialHomeUnit(): string {
+    const profile = this.profiles.find(item => item.id === this.readProfile()) ?? PROFILE_PRESETS[0];
+    return profile.homeUnitId;
+  }
+
+  private readProfile(): string {
+    try {
+      const stored = sessionStorage.getItem('ko-profile');
+      return this.profiles.some(profile => profile.id === stored) ? stored! : PROFILE_PRESETS[0].id;
+    } catch {
+      return PROFILE_PRESETS[0].id;
+    }
+  }
+
+  private writeProfile(profileId: string): void {
+    try {
+      sessionStorage.setItem('ko-profile', profileId);
+    } catch {
+      // sessionStorage indisponível: mantém apenas em memória
+    }
+  }
+
+  private readSession(): 'autenticado' | 'expirada' | 'anon' {
+    try {
+      const stored = sessionStorage.getItem('ko-session');
+      return stored === 'anon' || stored === 'expirada' ? stored : 'autenticado';
+    } catch {
+      return 'autenticado';
+    }
+  }
+
+  private writeSession(value: 'autenticado' | 'expirada' | 'anon'): void {
+    try {
+      sessionStorage.setItem('ko-session', value);
+    } catch {
+      // sessionStorage indisponível: mantém apenas em memória
+    }
+    this.session.set(value);
   }
 }

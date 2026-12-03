@@ -135,7 +135,19 @@ public class FamiliaApplicationService {
     /** Responsáveis legais vigentes do dependente — leitura autorizada no serviço. */
     @Transactional(readOnly = true)
     public List<ResponsavelLegal> responsaveisDoDependente(UUID dependenteId) {
-        autorizacao.contaAtual();
+        var conta = autorizacao.contaAtual();
+        boolean propriaPessoa = dependenteId.equals(conta.pessoaId());
+        boolean responsavelVigente = conta.pessoaId() != null
+                && responsavelRepository.findByDependenteId(dependenteId).stream()
+                        .anyMatch(r -> r.getResponsavelId().equals(conta.pessoaId())
+                                && r.vigenteEm(LocalDate.now()));
+        boolean operador = vinculoRepository.findByPessoaId(dependenteId).stream()
+                .anyMatch(v -> conta.temQualquerConcessaoEm(v.getUnidadeId(),
+                        Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE));
+        if (!propriaPessoa && !responsavelVigente && !operador) {
+            throw ErroDominio.naoAutorizado(
+                    "A consulta de responsáveis exige ser o dependente, seu responsável vigente ou operador da unidade");
+        }
         return responsavelRepository.findByDependenteId(dependenteId);
     }
 }

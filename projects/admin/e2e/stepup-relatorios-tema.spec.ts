@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { loginAs } from './helpers';
 
 test.describe('step-up, relatórios computados e white-label', () => {
   test('homologar prestação exige verificação adicional antes de aplicar', async ({ page }) => {
+    await loginAs(page, 'tesouraria-setorial');
     await page.goto('/gestao/tesouraria/prestacao-contas');
     const horebe = page.locator('tbody tr', { hasText: 'Monte Horebe' });
     await horebe.getByRole('button', { name: 'Fechar' }).click();
@@ -9,7 +11,7 @@ test.describe('step-up, relatórios computados e white-label', () => {
 
     await horebe.getByRole('button', { name: 'Homologar' }).click();
     await expect(page.getByText('Verificação adicional — simulação de step-up')).toBeVisible();
-    await expect(page.getByText(/Homologar a prestação de contas fictícia de Monte Horebe/)).toBeVisible();
+    await expect(page.getByText(/Homologar a prestação de contas fictícia de Cong\. Monte Horebe/)).toBeVisible();
 
     // sem declarar, o botão de confirmação fica desabilitado e nada é aplicado
     await expect(page.getByRole('button', { name: 'Confirmar e executar' })).toBeDisabled();
