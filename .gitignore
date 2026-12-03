@@ -1,0 +1,22 @@
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Dependências e caches de Node/Angular
+node_modules/
+dist/
+out-tsc/
+coverage/
+.angular/cache/
+.sass-cache/
+
+# Artefatos de build Java/Maven
+target/
+
+# Artefatos temporários de validação visual e testes
+output/
+test-results/
+playwright-report/
+
+# Configuração local
+.env.local
