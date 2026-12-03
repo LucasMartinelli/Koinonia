@@ -31,6 +31,12 @@ public class Pessoa {
     @Column(name = "identificador_externo")
     private String identificadorExterno;
 
+    private String endereco;
+    private String bairro;
+    private String cidade;
+    private String uf;
+    private String cep;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
@@ -71,5 +77,54 @@ public class Pessoa {
 
     public String getTelefone() {
         return telefone;
+    }
+
+    public String getEndereco() {
+        return endereco;
+    }
+
+    public String getBairro() {
+        return bairro;
+    }
+
+    public String getCidade() {
+        return cidade;
+    }
+
+    public String getUf() {
+        return uf;
+    }
+
+    public String getCep() {
+        return cep;
+    }
+
+    public String getIdentificadorExterno() {
+        return identificadorExterno;
+    }
+
+    public Instant getAtualizadoEm() {
+        return atualizadoEm;
+    }
+
+    /** Atualização cadastral completa usada pela secretaria e pela importação. */
+    public void atualizar(String nome, LocalDate dataNascimento, String email, String telefone,
+                          String endereco, String bairro, String cidade, String uf, String cep) {
+        if (nome != null && !nome.isBlank()) {
+            this.nome = nome.trim();
+        }
+        this.dataNascimento = dataNascimento;
+        this.email = email;
+        this.telefone = telefone;
+        this.endereco = endereco;
+        this.bairro = bairro;
+        this.cidade = cidade;
+        this.uf = uf;
+        this.cep = cep;
+        this.atualizadoEm = Instant.now();
+    }
+
+    public void definirIdentificadorExterno(String identificador) {
+        this.identificadorExterno = identificador;
     }
 }

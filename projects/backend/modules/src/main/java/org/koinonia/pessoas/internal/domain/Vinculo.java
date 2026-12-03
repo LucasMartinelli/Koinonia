@@ -53,6 +53,11 @@ public class Vinculo {
         this.criadoEm = Instant.now();
     }
 
+    public void encerrar(LocalDate fim) {
+        this.situacao = "ENCERRADO";
+        this.fimVigencia = fim;
+    }
+
     public boolean vigenteEm(LocalDate data) {
         return "ATIVO".equals(situacao) && !inicioVigencia.isAfter(data)
                 && (fimVigencia == null || !fimVigencia.isBefore(data));

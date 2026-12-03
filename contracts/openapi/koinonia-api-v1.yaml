@@ -251,6 +251,174 @@ paths:
               schema: { $ref: '#/components/schemas/Escala' }
         '403': { $ref: '#/components/responses/NaoAutorizado' }
         '404': { description: Escala não encontrada }
+  /familias:
+    post:
+      tags: [gestao]
+      summary: Cria família com membros — agrupamento pastoral, nunca implica acesso
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unidadeId, nome, membros]
+              properties:
+                unidadeId: { type: string, format: uuid }
+                nome: { type: string }
+                membros:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [pessoaId, papel]
+                    properties:
+                      pessoaId: { type: string, format: uuid }
+                      papel: { type: string, description: código ministerial — RESPONSAVEL, CONJUGE, DEPENDENTE... }
+      responses:
+        '201': { description: Família criada }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /familias/{familiaId}/membros:
+    post:
+      tags: [gestao]
+      summary: Adiciona membro à família
+      parameters:
+        - { name: familiaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Membro adicionado }
+        '409': { description: Pessoa já é membro desta família }
+  /pessoas/{dependenteId}/responsaveis:
+    get:
+      tags: [gestao]
+      summary: Responsáveis legais do dependente
+      parameters:
+        - { name: dependenteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Lista de guardas com vigência }
+    post:
+      tags: [gestao]
+      summary: Registra responsável legal — não confere acesso ao sistema
+      parameters:
+        - { name: dependenteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201': { description: Responsável registrado }
+        '409': { description: Responsável já vigente para este dependente }
+  /pessoas/{pessoaId}/transferencias:
+    post:
+      tags: [gestao]
+      summary: Transfere vínculo entre unidades — operação atômica
+      description: |
+        Encerra o vínculo de origem, cria o de destino, registra auditoria e agenda
+        as notificações das secretarias na MESMA transação. Exige concessão de
+        secretaria/administração nas duas unidades.
+      parameters:
+        - { name: pessoaId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unidadeOrigemId, unidadeDestinoId, categoria, inicioVigencia]
+              properties:
+                unidadeOrigemId: { type: string, format: uuid }
+                unidadeDestinoId: { type: string, format: uuid }
+                categoria: { type: string }
+                inicioVigencia: { type: string, format: date }
+      responses:
+        '201': { description: Transferência concluída — novo vínculo }
+        '403': { description: Exige concessão nas duas unidades }
+        '409': { description: Sem vínculo vigente na origem }
+  /vinculos/{vinculoId}/encerramento:
+    post:
+      tags: [gestao]
+      summary: Encerra vínculo sem transferência — desligamento
+      parameters:
+        - { name: vinculoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Vínculo encerrado }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /unidades/{unidadeId}/importacoes/pessoas:
+    post:
+      tags: [gestao]
+      summary: Envia CSV de pessoas e executa a análise — prévia antes de qualquer escrita
+      description: |
+        multipart/form-data com campo arquivo (CSV) e categoriaVinculo. Colunas:
+        id_origem (opcional, estável para reprocessamento), nome (obrigatório),
+        data_nascimento (dd/mm/aaaa ou aaaa-mm-dd), email, telefone, endereco,
+        bairro, cidade, uf, cep. Homônimos são sinalizados, nunca fundidos.
+      parameters:
+        - { name: unidadeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: Lote analisado com contadores da prévia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportacaoLote' }
+        '422': { $ref: '#/components/responses/Validacao' }
+  /unidades/{unidadeId}/importacoes:
+    get:
+      tags: [gestao]
+      summary: Lotes de importação da unidade
+      parameters:
+        - { name: unidadeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Lotes ordenados por criação }
+  /importacoes/{loteId}:
+    get:
+      tags: [gestao]
+      summary: Consulta lote de importação
+      parameters:
+        - { name: loteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Lote com contadores
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportacaoLote' }
+        '404': { description: Lote não encontrado }
+  /importacoes/{loteId}/linhas:
+    get:
+      tags: [gestao]
+      summary: Linhas do lote com status e erros por campo — a prévia da importação
+      parameters:
+        - { name: loteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Linhas ordenadas pelo número original }
+  /importacoes/{loteId}/aprovar:
+    post:
+      tags: [gestao]
+      summary: Aprova lote analisado — decisão humana antes da escrita
+      parameters:
+        - { name: loteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Lote aprovado }
+        '409': { description: Lote não está analisado }
+  /importacoes/{loteId}/executar:
+    post:
+      tags: [gestao]
+      summary: Executa a importação — idempotente por chave de origem
+      description: |
+        Cria pessoa+vínculo por linha válida cuja chave de origem ainda não exista.
+        Linhas candidatas a duplicado não são importadas: exigem decisão humana.
+        Transação única — ou tudo, ou nada.
+      parameters:
+        - { name: loteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Execução concluída com contagem de importadas }
+        '409': { description: Lote não está aprovado }
+  /importacoes/{loteId}/reverter:
+    post:
+      tags: [gestao]
+      summary: Reverte o lote preservando alterações legítimas posteriores
+      description: |
+        Remove pessoas e vínculos criados pelo lote somente se não foram alterados
+        depois e não ganharam vida própria. Registros modificados são preservados
+        e reportados na contagem.
+      parameters:
+        - { name: loteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Revertidas e preservadas }
+        '409': { description: Lote não está executado }
 components:
   securitySchemes:
     bearerAuth:
@@ -382,6 +550,20 @@ components:
         funcao: { type: string }
         resposta: { type: string }
         versao: { type: integer, format: int64 }
+    ImportacaoLote:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        unidadeId: { type: string, format: uuid }
+        nomeArquivo: { type: string }
+        status:
+          type: string
+          enum: [ENVIADO, ANALISADO, APROVADO, EXECUTADO, REVERTIDO, FALHOU]
+        totalLinhas: { type: integer }
+        linhasValidas: { type: integer }
+        linhasInvalidas: { type: integer }
+        linhasDuplicadas: { type: integer }
+        linhasImportadas: { type: integer }
     Pendencias:
       type: object
       properties:
