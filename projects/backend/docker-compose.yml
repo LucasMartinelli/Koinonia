@@ -1,0 +1,53 @@
+# Ambiente local da Fase 1: banco, api e worker compartilhando o mesmo jar de módulos.
+# Fixtures fictícias entram via FLYWAY_LOCATIONS com db/devseed.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: koinonia
+      POSTGRES_PASSWORD: koinonia
+      POSTGRES_DB: koinonia
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U koinonia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/koinonia
+      DATABASE_USER: koinonia
+      DATABASE_PASSWORD: koinonia
+      FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/devseed
+      IDENTIDADE_PROVEDOR: dev
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/koinonia
+      DATABASE_USER: koinonia
+      DATABASE_PASSWORD: koinonia
+      FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/devseed
+      IDENTIDADE_PROVEDOR: dev
+      EMAIL_FALHAR: "false"
+
+volumes:
+  pgdata:

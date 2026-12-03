@@ -1,0 +1,316 @@
+# Contrato inicial da API Koinonia /api/v1 — fatia da Fase 1 (walking skeleton).
+# Fonte de verdade evolui com expand/contract; CI valida compatibilidade com a versão anterior.
+openapi: 3.0.3
+info:
+  title: Koinonia API
+  version: 0.1.0
+  description: |
+    Backend único das superfícies app e backoffice. Três contextos de acesso:
+    /publico (anônimo, campos whitelistados), /me (membro autenticado) e gestão
+    (concessões vigentes por unidade/papel). Autenticação por ID token do provedor
+    externo em Authorization: Bearer.
+servers:
+  - url: http://localhost:8080/api/v1
+tags:
+  - name: me
+  - name: gestao
+paths:
+  /me/capabilities:
+    get:
+      tags: [me]
+      summary: Capabilities efetivas da conta autenticada
+      responses:
+        '200':
+          description: Conta, vínculo com pessoa e concessões vigentes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Capabilities' }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+  /me/escalas:
+    get:
+      tags: [me]
+      summary: Projeção das minhas atribuições em escalas publicadas
+      responses:
+        '200':
+          description: Lista exatamente o que o app renderiza em "minhas escalas"
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MinhaAtribuicao' }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+  /pessoas:
+    post:
+      tags: [gestao]
+      summary: Cadastro mínimo de pessoa com vínculo inicial (secretaria/administração)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CadastrarPessoa' }
+      responses:
+        '201':
+          description: Pessoa cadastrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pessoa' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '422': { $ref: '#/components/responses/Validacao' }
+  /grupos:
+    post:
+      tags: [gestao]
+      summary: Cria grupo em uma unidade (secretaria/administração)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unidadeId, tipo, nome]
+              properties:
+                unidadeId: { type: string, format: uuid }
+                tipo: { type: string, description: código ministerial — DEPARTAMENTO, EQUIPE, CLASSE, CONJUNTO... }
+                nome: { type: string }
+      responses:
+        '201': { description: Grupo criado }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /grupos/{grupoId}/participacoes:
+    post:
+      tags: [gestao]
+      summary: Adiciona participação vigente em grupo (gestor do grupo)
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pessoaId, funcao, inicioVigencia]
+              properties:
+                pessoaId: { type: string, format: uuid }
+                funcao: { type: string, enum: [PARTICIPANTE, LIDER] }
+                inicioVigencia: { type: string, format: date }
+      responses:
+        '201': { description: Participação adicionada }
+        '409': { description: Participação vigente já existente }
+  /escalas:
+    post:
+      tags: [gestao]
+      summary: Cria escala em rascunho com atribuições (gestor do grupo)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CriarEscala' }
+      responses:
+        '201':
+          description: Escala criada em RASCUNHO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Escala' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /escalas/{id}/publicar:
+    post:
+      tags: [gestao]
+      summary: Publica escala em rascunho — versão otimista protege concorrência
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Escala publicada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Escala' }
+        '409': { description: Não está em rascunho ou sem atribuições }
+  /escalas/{escalaId}/atribuicoes/{atribuicaoId}/resposta:
+    put:
+      tags: [me]
+      summary: Resposta do próprio membro — idempotente sob repetição
+      description: |
+        Repetir a mesma resposta devolve 200 com o estado atual e nenhum efeito
+        colateral (registrada=false). Resposta diferente da registrada é 409 —
+        uma resposta por atribuição. Notificação ao líder é agendada na mesma
+        transação (outbox) e não se perde com falha de e-mail.
+      parameters:
+        - { name: escalaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: atribuicaoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resposta]
+              properties:
+                resposta: { type: string, enum: [CONFIRMADA, RECUSADA] }
+      responses:
+        '200':
+          description: Estado da resposta (registrada indica se houve mudança nesta chamada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaEscala' }
+        '403': { description: Somente o próprio membro responde }
+        '409': { description: Atribuição já possui resposta diferente }
+  /unidades/{unidadeId}/indicadores/pendencias-escala:
+    get:
+      tags: [gestao]
+      summary: Indicador mínimo de pendências de escala da unidade
+      parameters:
+        - { name: unidadeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Contagens por resposta e por grupo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pendencias' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    NaoAutenticado:
+      description: Token ausente, inválido ou expirado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    NaoAutorizado:
+      description: Conta sem concessão vigente para a ação no escopo
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    Validacao:
+      description: Erro de validação com detalhe por campo
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+  schemas:
+    Erro:
+      type: object
+      properties:
+        erro:
+          type: object
+          properties:
+            codigo: { type: string, description: código estável para o cliente }
+            mensagem: { type: string }
+            campos:
+              type: object
+              additionalProperties: { type: string }
+    Capabilities:
+      type: object
+      properties:
+        contaId: { type: string, format: uuid }
+        pessoaId: { type: string, format: uuid, nullable: true }
+        email: { type: string, nullable: true }
+        segundoFator: { type: boolean }
+        concessoes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              papel: { type: string, enum: [ADMINISTRACAO, SECRETARIA, DIRIGENTE, LIDER, MEMBRO, SUPORTE] }
+              unidadeId: { type: string, format: uuid }
+              departamento: { type: string, nullable: true }
+              inicioVigencia: { type: string, format: date }
+              fimVigencia: { type: string, format: date, nullable: true }
+    CadastrarPessoa:
+      type: object
+      required: [unidadeId, nome, categoria, inicioVigencia]
+      properties:
+        unidadeId: { type: string, format: uuid }
+        nome: { type: string }
+        categoria: { type: string, description: código ministerial — MEMBRO, CONGREGADO, VISITANTE... }
+        inicioVigencia: { type: string, format: date }
+        dataNascimento: { type: string, format: date, nullable: true }
+        email: { type: string, nullable: true }
+        telefone: { type: string, nullable: true }
+    Pessoa:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        nome: { type: string }
+        dataNascimento: { type: string, format: date, nullable: true }
+        email: { type: string, nullable: true }
+        telefone: { type: string, nullable: true }
+    CriarEscala:
+      type: object
+      required: [grupoId, titulo, inicioEm, atribuicoes]
+      properties:
+        grupoId: { type: string, format: uuid }
+        titulo: { type: string }
+        inicioEm: { type: string, format: date-time }
+        fimEm: { type: string, format: date-time, nullable: true }
+        atribuicoes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [participacaoId, funcao]
+            properties:
+              participacaoId: { type: string, format: uuid }
+              funcao: { type: string }
+    Escala:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        titulo: { type: string }
+        inicioEm: { type: string, format: date-time }
+        fimEm: { type: string, format: date-time, nullable: true }
+        status: { type: string, enum: [RASCUNHO, PUBLICADA, CANCELADA] }
+        versao: { type: integer, format: int64 }
+        atribuicoes:
+          type: array
+          items: { $ref: '#/components/schemas/Atribuicao' }
+    Atribuicao:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        participacaoId: { type: string, format: uuid }
+        funcao: { type: string }
+        resposta: { type: string, enum: [PENDENTE, CONFIRMADA, RECUSADA] }
+        respondidoEm: { type: string, format: date-time, nullable: true }
+        versao: { type: integer, format: int64 }
+    RespostaEscala:
+      type: object
+      properties:
+        atribuicaoId: { type: string, format: uuid }
+        resposta: { type: string }
+        respondidoEm: { type: string, format: date-time, nullable: true }
+        registrada:
+          type: boolean
+          description: true quando a chamada mudou o estado; false na repetição idempotente
+    MinhaAtribuicao:
+      type: object
+      properties:
+        atribuicaoId: { type: string, format: uuid }
+        escalaId: { type: string, format: uuid }
+        escalaTitulo: { type: string }
+        grupoNome: { type: string }
+        inicioEm: { type: string, format: date-time }
+        fimEm: { type: string, format: date-time, nullable: true }
+        escalaStatus: { type: string }
+        funcao: { type: string }
+        resposta: { type: string }
+        versao: { type: integer, format: int64 }
+    Pendencias:
+      type: object
+      properties:
+        unidadeId: { type: string, format: uuid }
+        escalasPublicadas: { type: integer, format: int64 }
+        atribuicoesPendentes: { type: integer, format: int64 }
+        atribuicoesConfirmadas: { type: integer, format: int64 }
+        atribuicoesRecusadas: { type: integer, format: int64 }
+        porGrupo:
+          type: array
+          items:
+            type: object
+            properties:
+              grupoId: { type: string, format: uuid }
+              grupoNome: { type: string }
+              pendentes: { type: integer, format: int64 }
+security:
+  - bearerAuth: []

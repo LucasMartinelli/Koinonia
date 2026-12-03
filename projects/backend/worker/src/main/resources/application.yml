@@ -26,6 +26,8 @@ management:
         include: health,info,metrics
 
 koinonia:
+  fila:
+    processador-habilitado: true
   worker:
     intervalo-ms: ${WORKER_INTERVALO_MS:2000}
     lote: ${WORKER_LOTE:10}

@@ -97,6 +97,10 @@ public class Job {
         return id;
     }
 
+    public String getChaveIdempotencia() {
+        return chaveIdempotencia;
+    }
+
     public String getTipo() {
         return tipo;
     }
