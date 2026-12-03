@@ -1,6 +1,6 @@
 package org.koinonia.grupos.internal.infra;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.koinonia.grupos.api.NotificacaoRespostaEscalaPayload;
 import org.koinonia.nucleocomum.api.NotificacaoPort;

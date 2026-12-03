@@ -1,0 +1,20 @@
+# Segundo pacote ministerial fictício — deliberadamente diferente do padrão.
+# Se o núcleo dependesse de tipos de Belém ou do pacote padrão, este teste quebraria.
+slug: convencao-das-colinas
+nomeExibido: Convenção das Colinas Fictícia
+tiposUnidade:
+  - TEMPLO_CENTRAL
+  - PONTO_MISSIONARIO
+  - ORATORIO_RURAL
+categoriasVinculo:
+  - FILIADO
+  - FREQUENTADOR
+  - OBREIRO_AUXILIAR
+tiposGrupo:
+  - CELULA
+  - MINISTERIO_DE_LOUVOR
+  - BRIGADA
+identidadeVisual:
+  corPrimaria: "#114422"
+  corSecundaria: "#DDAA00"
+  familiaTipografica: serifada

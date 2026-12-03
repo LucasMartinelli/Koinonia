@@ -12,7 +12,8 @@ spring:
       ddl-auto: validate
     open-in-view: false
   flyway:
-    enabled: false
+    enabled: true
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
 
 server:
   port: ${SERVER_PORT:8081}

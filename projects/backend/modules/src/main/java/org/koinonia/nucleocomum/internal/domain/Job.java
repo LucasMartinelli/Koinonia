@@ -116,4 +116,12 @@ public class Job {
     public int getTentativas() {
         return tentativas;
     }
+
+    public Instant getProximaTentativaEm() {
+        return proximaTentativaEm;
+    }
+
+    public String getUltimoErro() {
+        return ultimoErro;
+    }
 }

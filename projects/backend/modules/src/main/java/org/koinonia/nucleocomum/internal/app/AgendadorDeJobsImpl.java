@@ -1,6 +1,6 @@
 package org.koinonia.nucleocomum.internal.app;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.time.Instant;
 import org.koinonia.nucleocomum.api.AgendadorDeJobs;

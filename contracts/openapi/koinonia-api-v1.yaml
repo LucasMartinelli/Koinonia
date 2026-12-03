@@ -75,6 +75,14 @@ paths:
         '201': { description: Grupo criado }
         '403': { $ref: '#/components/responses/NaoAutorizado' }
   /grupos/{grupoId}/participacoes:
+    get:
+      tags: [gestao]
+      summary: Participações do grupo
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Lista de participações }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
     post:
       tags: [gestao]
       summary: Adiciona participação vigente em grupo (gestor do grupo)
@@ -165,6 +173,84 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Pendencias' }
         '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /unidades:
+    get:
+      tags: [gestao]
+      summary: Lista unidades da organização (autenticado)
+      parameters:
+        - { name: organizacaoId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Unidades da organização }
+        '401': { $ref: '#/components/responses/NaoAutenticado' }
+  /unidades/{id}:
+    get:
+      tags: [gestao]
+      summary: Consulta uma unidade
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Unidade encontrada }
+        '404': { description: Unidade não encontrada }
+  /unidades/{unidadeId}/pessoas:
+    get:
+      tags: [gestao]
+      summary: Pessoas com vínculo ativo na unidade
+      parameters:
+        - { name: unidadeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Lista de pessoas }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /unidades/{unidadeId}/grupos:
+    get:
+      tags: [gestao]
+      summary: Grupos da unidade
+      parameters:
+        - { name: unidadeId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Lista de grupos }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /pessoas/{id}:
+    get:
+      tags: [gestao]
+      summary: Consulta pessoa por id (autenticado)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pessoa encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pessoa' }
+        '404': { description: Pessoa não encontrada }
+  /grupos/{grupoId}/escalas:
+    get:
+      tags: [gestao]
+      summary: Escalas do grupo ordenadas por início
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Lista de escalas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Escala' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+  /escalas/{id}:
+    get:
+      tags: [gestao]
+      summary: Consulta escala com atribuições
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Escala encontrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Escala' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '404': { description: Escala não encontrada }
 components:
   securitySchemes:
     bearerAuth:
