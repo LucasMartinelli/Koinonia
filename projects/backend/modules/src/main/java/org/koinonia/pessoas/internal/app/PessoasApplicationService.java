@@ -76,6 +76,16 @@ public class PessoasApplicationService implements PessoasOperacoes {
                 .orElseThrow(() -> ErroDominio.naoEncontrado("Pessoa não encontrada"));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> unidadesVinculadas(UUID pessoaId) {
+        return vinculoRepository.findByPessoaId(pessoaId).stream()
+                .filter(v -> "ATIVO".equals(v.getSituacao()) && v.vigenteEm(LocalDate.now()))
+                .map(Vinculo::getUnidadeId)
+                .distinct()
+                .toList();
+    }
+
     /** Consulta nominal para uso interno de outros módulos (composição de leituras). */
     @Transactional(readOnly = true)
     public List<PessoaInfo> consultarPorIds(List<UUID> pessoaIds) {

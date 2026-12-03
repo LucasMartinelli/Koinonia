@@ -419,6 +419,131 @@ paths:
       responses:
         '200': { description: Revertidas e preservadas }
         '409': { description: Lote não está executado }
+  /unidades/{unidadeId}/eventos:
+    post:
+      summary: Cria evento na unidade com audiência de visibilidade
+      tags: [agenda]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo, inicioEm, audiencia]
+              properties:
+                grupoId: {type: string, format: uuid}
+                titulo: {type: string}
+                descricao: {type: string}
+                local: {type: string}
+                inicioEm: {type: string, format: date-time}
+                fimEm: {type: string, format: date-time}
+                recorrencia: {type: string, enum: [NENHUMA, SEMANAL, MENSAL]}
+                audiencia:
+                  type: string
+                  enum: [GRUPO, UNIDADE, SUBARVORE, ORGANIZACAO, PUBLICA]
+      responses:
+        '201': {description: Evento criado}
+        '403': {description: Sem concessão de gestão na unidade}
+  /eventos/{eventoId}/cancelamento:
+    post:
+      summary: Cancela evento — propaga a todas as agendas por construção
+      tags: [agenda]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: eventoId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Evento cancelado}
+        '403': {description: Sem concessão de gestão na unidade de origem}
+        '409': {description: Evento já cancelado}
+  /unidades/{unidadeId}/agenda:
+    get:
+      summary: Agenda da unidade — eventos cuja audiência a cobre, resolvido na hierarquia
+      tags: [agenda]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Lista de eventos visíveis}
+  /publico/agenda:
+    get:
+      summary: Agenda pública anônima — apenas audiência PUBLICA, whitelist de campos
+      description: Superfície anônima com whitelist — id, titulo, local, inicioEm, fimEm, unidadeOrigemId.
+      tags: [publico]
+      responses:
+        '200': {description: Lista de eventos públicos futuros}
+  /unidades/{unidadeId}/avisos:
+    post:
+      summary: Publica aviso segmentado com validade e ciência explícita opcional
+      tags: [avisos]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: unidadeId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo, corpo, audiencia, validadeInicio]
+              properties:
+                titulo: {type: string}
+                corpo: {type: string}
+                audiencia: {type: string, enum: [GRUPO, UNIDADE, SUBARVORE, ORGANIZACAO, PUBLICA]}
+                exigeCiencia: {type: boolean}
+                validadeInicio: {type: string, format: date}
+                validadeFim: {type: string, format: date}
+      responses:
+        '201': {description: Aviso publicado}
+        '403': {description: Sem concessão de gestão na unidade}
+  /avisos/{avisoId}/revogacao:
+    post:
+      summary: Revoga aviso — some da caixa sem apagar histórico
+      tags: [avisos]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: avisoId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Aviso revogado}
+        '403': {description: Sem concessão de gestão na unidade de origem}
+  /me/avisos:
+    get:
+      summary: Caixa de avisos do membro — vigentes e visíveis, com ciência pendente marcada
+      tags: [avisos]
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Lista de avisos da caixa}
+  /me/avisos/{avisoId}/ciencia:
+    post:
+      summary: Registra ciência explícita — idempotente, repetição é no-op
+      tags: [avisos]
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: avisoId
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Ciência registrada (ou já existente)}
+        '422': {description: Aviso fora de vigência ou conta sem pessoa associada}
+
 components:
   securitySchemes:
     bearerAuth:

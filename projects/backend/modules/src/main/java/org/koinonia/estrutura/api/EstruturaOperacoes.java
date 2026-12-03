@@ -17,6 +17,9 @@ public interface EstruturaOperacoes {
     /** Unidades subordinadas direta ou indiretamente, por relações vigentes de subordinação. */
     List<UUID> unidadesSubordinadas(UUID unidadeId);
 
+    /** Unidades superiores direta ou indiretamente — o caminho da unidade até a raiz da hierarquia. */
+    List<UUID> unidadesSuperiores(UUID unidadeId);
+
     record UnidadeInfo(UUID id, UUID organizacaoId, String tipo, String nome, String bairro,
                        String cidade, String uf, String situacao) {
     }

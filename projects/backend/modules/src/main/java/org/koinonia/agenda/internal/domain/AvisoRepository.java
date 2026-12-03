@@ -1,0 +1,12 @@
+package org.koinonia.agenda.internal.domain;
+
+import java.util.List;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AvisoRepository extends JpaRepository<Aviso, UUID> {
+
+    List<Aviso> findByUnidadeOrigemIdInOrderByCriadoEmDesc(List<UUID> unidadeIds);
+
+    List<Aviso> findByAudienciaAndStatusOrderByCriadoEmDesc(String audiencia, String status);
+}

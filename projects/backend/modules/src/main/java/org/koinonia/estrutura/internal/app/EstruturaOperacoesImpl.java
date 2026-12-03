@@ -65,6 +65,26 @@ public class EstruturaOperacoesImpl implements EstruturaOperacoes {
         return new ArrayList<>(encontradas);
     }
 
+    @Override
+    public List<UUID> unidadesSuperiores(UUID unidadeId) {
+        LocalDate hoje = LocalDate.now();
+        List<RelacaoUnidade> relacoes = relacaoRepository.findAllByTipo(TIPO_SUBORDINACAO).stream()
+                .filter(r -> r.vigenteEm(hoje))
+                .toList();
+
+        Set<UUID> encontradas = new LinkedHashSet<>();
+        Deque<UUID> fila = new ArrayDeque<>(List.of(unidadeId));
+        while (!fila.isEmpty()) {
+            UUID atual = fila.poll();
+            for (RelacaoUnidade relacao : relacoes) {
+                if (relacao.getUnidadeDestinoId().equals(atual) && encontradas.add(relacao.getUnidadeOrigemId())) {
+                    fila.add(relacao.getUnidadeOrigemId());
+                }
+            }
+        }
+        return new ArrayList<>(encontradas);
+    }
+
     private UnidadeInfo paraInfo(Unidade u) {
         return new UnidadeInfo(u.getId(), u.getOrganizacaoId(), u.getTipo(), u.getNome(), u.getBairro(),
                 u.getCidade(), u.getUf(), u.getSituacao());

@@ -35,7 +35,7 @@ create table importacao_linha (
     dados          jsonb        not null,
     status         text         not null,
     erros          jsonb,
-    pessoa_id      uuid         references pessoa (id),
+    pessoa_id      uuid         references pessoa (id) on delete set null,
     constraint uq_importacao_linha unique (lote_id, numero_linha),
     constraint uq_importacao_chave unique (lote_id, chave_origem),
     constraint ck_importacao_linha_status check (status in (

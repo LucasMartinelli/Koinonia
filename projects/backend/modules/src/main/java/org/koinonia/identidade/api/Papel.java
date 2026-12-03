@@ -15,6 +15,8 @@ public enum Papel {
     DIRIGENTE,
     /** Liderança de grupo/departamento: monta escalas e organiza participantes. */
     LIDER,
+    /** Tesouraria: lançamentos, fechamentos e prestação de contas da unidade. */
+    TESOUREIRO,
     /** Participante comum — ações de autoatendimento não exigem concessão. */
     MEMBRO,
     /** Suporte operacional: concessão individual, temporária e auditável (D-0007). */

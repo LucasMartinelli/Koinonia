@@ -4,6 +4,7 @@ slug: organizacao-exemplo
 nomeExibido: Organização Exemplo
 tiposUnidade:
   - SEDE
+  - SETORIAL
   - CONGREGACAO
   - PONTO_DE_PREGACAO
   - MINISTERIO
@@ -17,6 +18,15 @@ tiposGrupo:
   - EQUIPE
   - CLASSE
   - CONJUNTO
+categoriasFinanceiras:
+  - DIZIMO
+  - OFERTA
+  - MISSOES
+  - CONSTRUCAO
+  - ASSISTENCIA_SOCIAL
+  - MANUTENCAO
+  - PESSOAL
+  - OUTROS
 identidadeVisual:
   corPrimaria: "#2F5D8C"
   corSecundaria: "#8C5A2F"
