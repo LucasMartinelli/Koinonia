@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
 import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { StepUpService } from '../../core/stepup/step-up.service';
 import { AppContextService } from '../../core/context/app-context.service';
 import { CAPABILITY_LABELS, ROLE_CAPABILITIES, SOFTWARE_ROLES } from '../../core/models';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
@@ -120,6 +121,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
 })
 export class AcessosPage {
   readonly data = inject(GestaoDataRepository);
+  private readonly stepup = inject(StepUpService);
   readonly context = inject(AppContextService);
   readonly newOpen = signal(false);
   readonly roles = SOFTWARE_ROLES;
@@ -144,7 +146,11 @@ export class AcessosPage {
       this.form.markAllAsTouched();
       return;
     }
-    this.data.grantAccess(this.form.getRawValue());
+    const values = this.form.getRawValue();
+    this.stepup.require(
+      `Conceder o papel "${values.papel}" com sensibilidade ${values.sensibilidade}`,
+      () => this.data.grantAccess(values)
+    );
     this.newOpen.set(false);
     this.form.reset({ pessoa: '', papel: 'Secretaria local', unidadeId: this.context.unitId(), vigencia: '2026-12-03 — 2027-12-31', sensibilidade: 'normal' });
   }

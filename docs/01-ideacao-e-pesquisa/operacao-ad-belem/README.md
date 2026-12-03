@@ -6,13 +6,23 @@
 
 | Pergunta | Documento |
 |---|---|
+| Quando e onde nasceu a AD Belém/SP, por que recebeu esse nome, quem a presidiu e quando completa cem anos? | [História e continuidade institucional](../perfil-institucional-ad-belem.md#3-história-e-continuidade-institucional) |
+| Quantas pessoas se declaram assembleianas em cada região e UF do Brasil? Quantos estabelecimentos e templos aparecem em cada fonte? | [Assembleias de Deus no Brasil](assembleias-no-brasil.md) |
+| Quantas igrejas, sedes e pessoas a AD Belém/SP informa? Em quais municípios ficam as sedes setoriais publicadas? | [Porte e distribuição do Ministério do Belém, §§ 2 e 4](../perfil-institucional-ad-belem.md) · [Distribuição das sedes por município](coleta/sedes-por-municipio.csv) |
 | O que significam sede central, sede setorial, setor, campo, congregado, crivo, regional e credencial? | [Glossário e território](glossario-e-territorio.md) |
 | Quem integra a diretoria? O que o pastor-presidente decide? Qual o papel de pastor, evangelista, presbítero, diácono, cooperador, membro, líder ou regente? | [Governo, diretoria e papéis](governo-e-papeis.md) |
 | Que sistemas já existem? Como se cadastra um membro, solicita carta, comprova batismo ou encaminha um dossiê? | [Secretaria, documentos e sistemas](secretaria-e-sistemas.md) |
 | Por onde passam oferta, comprovante, repasse e prestação de contas? Quem intervém numa reforma? | [Tesouraria e patrimônio](tesouraria-e-patrimonio.md) |
 | Como funcionam ensino, cultos, aconselhamento, inclusão e missões? O que foi anunciado para os próximos anos? | [Vida da igreja e planos anunciados](vida-da-igreja-e-planos.md) |
+| Como são o culto da família, o ensino, a oração, a vigília, o Círculo de Oração, o evangelismo e o culto ao ar livre? Onde aparece o culto de oportunidades? | [Cultos e práticas por unidade](cultos-e-praticas.md) |
 | Como reproduzir a coleta e localizar publicações, setores e jornais? | [Método, abrangência e índices](coleta/README.md) |
 | O que precisa acontecer antes de substituir um sistema? Quem pode confirmar cada etapa? | [Plano de descoberta operacional](../../05-implantacao/plano-de-discovery-operacional.md) |
+
+## Três achados que afetam a substituição
+
+- **Uma solicitação pode atravessar aplicativo, planilha e papel.** O ADBELEMSP anuncia pedido de carta. O Setor 14 distribui um modelo Excel de recomendação com campos para pastor e secretário locais e uma ficha Word de rol que prevê ingresso por batismo, mudança ou aclamação. Identificar quem une essas etapas é mais importante para a migração do que reproduzir a tela de pedido. [Modelos e sistemas encontrados](secretaria-e-sistemas.md)
+- **O cargo por si só não identifica a autoridade exercida.** Na transição de Osasco, o dirigente que assumiu o setor também exercia a segunda secretaria da igreja e a terceira vice-presidência convencional. Cada ato precisa ser atribuído à função, unidade e período correspondentes. [Transição publicada pela sede](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/)
+- **Há mais de um circuito financeiro.** Uma contribuição recebida pela congregação, um repasse do setor, uma oferta com destinação missionária e uma anuidade do ministro têm titulares e comprovantes diferentes. Na campanha de 2024 há registro de dinheiro convertido em compras, além dos bens doados diretamente. Somar entrada financeira e valor dos bens comprados como duas doações inflaria o resultado. [Tesouraria, campanhas e convenção](tesouraria-e-patrimonio.md)
 
 ## O que o workspace já continha
 
@@ -44,6 +54,8 @@
 | M13 · Recursos de ensino, acervo e formação | **Parcial.** Revistas e formação docente e musical identificadas. A biblioteca compartilhada é proposta do produto. [Ensino](vida-da-igreja-e-planos.md) | Curadoria, autorização de uso, aquisição, autoria e circuito real de compartilhamento entre unidades. |
 | M14 · Legado, privacidade, continuidade e suporte | **Parcial.** Tutorial histórico, política de dados, aplicativo e ferramentas locais. [Inventário e guarda](secretaria-e-sistemas.md) | Contratos, operadores, identidade entre bases, formatos de saída, funcionamento sem rede, recuperação e custo de manter os sistemas em paralelo. |
 | M15 · Contratação e operação comercial | **Proposta.** O PRD prevê piloto. A autoridade e o orçamento para contratar o Koinonia permanecem em aberto. [PRD](../../02-produto/prd-plataforma-integrada.md) | Quem decide, assina e paga por sede, setor ou campo? Qual contrato e qual integração condicionam uma substituição? |
+| Transversal · Porte e distribuição | **Parcial.** Distribuição da autodeclaração religiosa por região e UF, estabelecimentos por fonte, contagens institucionais datadas e municípios das sedes setoriais publicadas. [Brasil](assembleias-no-brasil.md) · [Ministério do Belém, §§ 2 e 4](../perfil-institucional-ad-belem.md) | Obter total nacional do ministério por UF e data, unidades ativas por vínculo e totais de membros e congregados com critérios de inclusão. |
+| Transversal · Doutrina, liturgia e vida comunitária | **Publicado para as unidades e ocasiões indicadas.** Credo, culto da família, doutrina, oração, vigília, Círculo de Oração e evangelismo ao ar livre. [Práticas e variações de agenda](cultos-e-praticas.md) · [Credo publicado pela sede](https://ad.org.br/nosso-credo/) | Confirmar no piloto o nome e o formato do culto de oportunidades e quem orienta as celebrações em cada unidade. |
 | Transversal · Pessoas, trabalho voluntário e substituições | **Parcial.** Formação de líderes, acúmulo de funções e responsabilidades em eventos e departamentos. [Governo](governo-e-papeis.md) · [Tesouraria](tesouraria-e-patrimonio.md) | Separar ministro, empregado, prestador e voluntário. Identificar contratação, formação, escala, reembolso e término da designação com administração e pessoal. |
 | Transversal · Planos institucionais | **Parcial.** Centenário de 2027 anunciado, iniciativas de departamentos e obras com estágios diferentes. [Planos e responsáveis](vida-da-igreja-e-planos.md) | Obter plano aprovado, orçamento, comissão responsável e última revisão. |
 

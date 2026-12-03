@@ -23,7 +23,11 @@ Para entender o projeto pela primeira vez:
 5. [Concepção funcional consolidada](./02-produto/concepcao-funcional-consolidada.md) — catálogo detalhado de módulos, funcionalidades, fluxos e riscos.
 6. [Apresentação institucional](./06-comunicacao/apresentacao/README.md) — como comunicar e validar a proposta com os públicos da igreja.
 
+Para avaliar o financiamento do piloto e a mensalidade por congregação, consulte a proposta de preço, os comparáveis brasileiros e a simulação do ponto de equilíbrio. [Modelo de negócio do Koinonia](./02-produto/modelo-de-negocio.md)
+
 Para entender a operação que o Koinonia pretende assumir, comece pelo dossiê da AD Belém/SP. Ele reúne glossário, diretoria, cargos, sistemas existentes, fluxos de secretaria e tesouraria, planos anunciados e lacunas por módulo. [Dossiê operacional e índices da coleta](./01-ideacao-e-pesquisa/operacao-ad-belem/README.md) · [Roteiro para validação com a igreja](./05-implantacao/plano-de-discovery-operacional.md)
+
+Para dimensionar a rede, consulte os números das Assembleias de Deus por região e UF e os dados específicos das congregações e sedes do Belém paulista. Para conhecer a rotina de uma igreja, o levantamento de cultos compara a sede central, uma sede setorial e congregações de um campo. [Assembleias de Deus no Brasil](./01-ideacao-e-pesquisa/operacao-ad-belem/assembleias-no-brasil.md) · [Porte e território do Belém, §§ 2 e 4](./01-ideacao-e-pesquisa/perfil-institucional-ad-belem.md) · [Cultos e práticas](./01-ideacao-e-pesquisa/operacao-ad-belem/cultos-e-praticas.md)
 
 Para desenhar uma tela, consulte os componentes e critérios no guia de design. Para implementá-la, use os tokens distribuídos pelo pacote. A pesquisa visual registra a origem das cores, tipografia e assinaturas. [Guia de design](../DESIGN.md) · [Pacote de tokens](../design-system/README.md) · [Pesquisa visual](../design/official-tokens.md)
 

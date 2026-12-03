@@ -83,6 +83,12 @@ As jornadas prioritárias da spec estão implementadas de ponta a ponta em memó
 - **Rota inválida:** estado de “não encontrada” dentro do shell, distinto de acesso negado.
 - **Avisos:** criação validada com alcance por subárvore, detalhe com ciência projetada por unidade e destinatários estimados.
 
+## Step-up, relatórios e white-label
+
+- **Step-up simulado:** homologar prestação e conceder acesso abrem verificação adicional centralizada (`StepUpService`); cancelar não aplica nada.
+- **Relatórios computados:** agregações reais das fixtures por unidade/status/categoria, reagindo ao recorte.
+- **White-label ao vivo:** em Configuração → Ministério, presets redefinem os aliases de tema no documento e propagam pelo shell — demonstração do mecanismo multi-ministério sem hex novo.
+
 Mutações vivem apenas na memória da aba: navegação interna preserva o estado, mas recarregar a página volta às fixtures iniciais. O botão **Redefinir** na barra superior restaura o estado explicitamente.
 
 ## Testes E2E
@@ -101,5 +107,7 @@ Os testes em `e2e/hierarquia.spec.ts` cobrem os fluxos hierárquicos: transferê
 Os testes em `e2e/simulacao.spec.ts` cobrem a paleta de comando, os modos de simulação (erro/vazio/lento), a edição de lançamento e o cockpit da home.
 
 Os testes em `e2e/auth-erros.spec.ts` cobrem login/logout/sessão expirada, guarda de rotas, página não encontrada, toasts e bloqueio de escrita em modo erro, e o fluxo de avisos.
+
+Os testes em `e2e/stepup-relatorios-tema.spec.ts` cobrem o step-up em homologação e concessão (incluindo cancelamento), os relatórios computados e a aplicação/restauração do tema white-label.
 
 O `playwright.config.ts` usa o Chrome instalado no sistema e sobe `ng serve` automaticamente quando não há servidor em `127.0.0.1:4200`.

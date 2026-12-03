@@ -1,18 +1,123 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+
+interface BarRow {
+  label: string;
+  value: number;
+  pct: number;
+  hint?: string;
+}
 
 @Component({
   selector: 'app-relatorios-page',
   template: `
-    <div class="page-header"><div><h1>Relatórios</h1><p>Indicadores agregados fictícios para validar densidade e vocabulário.</p></div></div>
-    <section class="metric-grid">
-      <article class="metric-card"><strong>{{ data.people().length }}</strong><span>Pessoas</span><small>cadastro mockado</small></article>
-      <article class="metric-card"><strong>{{ data.pendingCount() }}</strong><span>Trâmites pendentes</span><small>secretaria</small></article>
-      <article class="metric-card"><strong>{{ data.groups().length }}</strong><span>Grupos</span><small>operação local</small></article>
-      <article class="metric-card"><strong>{{ data.transactions().length }}</strong><span>Lançamentos</span><small>financeiro fictício</small></article>
+    <div class="page-header"><div><h1>Relatórios</h1><p>Indicadores computados das fixtures no recorte atual — reagem à troca de unidade e às mutações em memória.</p></div></div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <header class="panel__header"><h2>Pessoas por unidade</h2><span class="mono">ativos × afastados</span></header>
+        <div class="panel__body bar-list">
+          @for (row of pessoasPorUnidade(); track row.label) {
+            <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.value }}</span></div>
+          } @empty { <p class="muted">Sem pessoas no recorte.</p> }
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel__header"><h2>Solicitações por status</h2><span class="mono">fila da secretaria</span></header>
+        <div class="panel__body bar-list">
+          @for (row of solicitacoesPorStatus(); track row.label) {
+            <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill bar-fill--warn" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.value }}</span></div>
+          } @empty { <p class="muted">Sem solicitações no recorte.</p> }
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel__header"><h2>Tesouraria por categoria</h2><span class="mono">valores elegíveis</span></header>
+        <div class="panel__body bar-list">
+          @for (row of tesourariaPorCategoria(); track row.label) {
+            <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill bar-fill--money" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.hint }}</span></div>
+          } @empty { <p class="muted">Sem lançamentos no recorte.</p> }
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel__header"><h2>Escalas e comunicação</h2><span class="mono">operação</span></header>
+        <div class="panel__body bar-list">
+          @for (row of operacao(); track row.label) {
+            <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill bar-fill--info" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.hint ?? row.value }}</span></div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel__body"><p class="muted" style="margin:0">Recorte sensível ao contexto: estes números mudam ao trocar a unidade em uso ou aplicar mutações — é a mesma agregação que a API deverá computar por subárvore. Exportação CSV/PDF fica fora do mock.</p></div>
     </section>
-    <section class="panel"><header class="panel__header"><h2>Leituras possíveis</h2></header><div class="panel__body"><p>• Pendências por unidade</p><p>• Escalas sem confirmação</p><p>• Documentos emitidos por tipo</p><p>• Avisos com baixa ciência</p></div></section>
   `,
+  styles: [`
+    .bar-list{display:flex;flex-direction:column;gap:8px}
+    .bar-row{display:grid;grid-template-columns:9.5rem 1fr 4.5rem;align-items:center;gap:8px;font-size:12px}
+    .bar-label{color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bar-track{height:9px;border-radius:5px;background:var(--color-surface-muted);overflow:hidden}
+    .bar-fill{display:block;height:100%;background:var(--color-brand-primary);border-radius:5px}
+    .bar-fill--warn{background:var(--color-status-warning,var(--color-brand-primary))}
+    .bar-fill--money{background:var(--color-status-success)}
+    .bar-fill--info{background:var(--color-brand-primary-strong)}
+    .bar-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class RelatoriosPage { readonly data = inject(GestaoDataRepository); }
+export class RelatoriosPage {
+  readonly data = inject(GestaoDataRepository);
+
+  private toBars(entries: [string, number][], hints?: Map<string, string>): BarRow[] {
+    const max = Math.max(1, ...entries.map(([, v]) => v));
+    return entries
+      .sort((a, b) => b[1] - a[1])
+      .map(([label, value]) => ({ label, value, pct: Math.round((value / max) * 100), hint: hints?.get(label) }));
+  }
+
+  readonly pessoasPorUnidade = computed(() => {
+    const counts = new Map<string, number>();
+    for (const person of this.data.people()) {
+      counts.set(this.data.unitName(person.unidadeId), (counts.get(this.data.unitName(person.unidadeId)) ?? 0) + 1);
+    }
+    return this.toBars([...counts.entries()]);
+  });
+
+  readonly solicitacoesPorStatus = computed(() => {
+    const counts = new Map<string, number>();
+    for (const request of this.data.requests()) {
+      counts.set(request.status, (counts.get(request.status) ?? 0) + 1);
+    }
+    return this.toBars([...counts.entries()]);
+  });
+
+  readonly tesourariaPorCategoria = computed(() => {
+    const sums = new Map<string, number>();
+    for (const tx of this.data.transactions().filter(item => item.status !== 'estornado')) {
+      const signed = tx.tipo === 'saida' ? -tx.valor : tx.valor;
+      sums.set(tx.categoria, (sums.get(tx.categoria) ?? 0) + signed);
+    }
+    const entries = [...sums.entries()].map(([label, value]) => [label, Math.abs(value)] as [string, number]);
+    const fmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const hints = new Map([...sums.entries()].map(([label, value]) => [label, fmt.format(value)]));
+    return this.toBars(entries, hints);
+  });
+
+  readonly operacao = computed(() => {
+    const scales = this.data.scales();
+    const confirmadas = scales.filter(s => s.status === 'confirmada').length;
+    const total = Math.max(1, scales.length);
+    const notices = this.data.notices();
+    const cienciaMedia = notices.length === 0 ? 0 : Math.round(notices.reduce((s, n) => s + n.ciencia, 0) / notices.length);
+    const rows: BarRow[] = [
+      { label: 'Escalas confirmadas', value: confirmadas, pct: Math.round((confirmadas / total) * 100), hint: `${confirmadas}/${scales.length}` },
+      { label: 'Ciência média de avisos', value: cienciaMedia, pct: cienciaMedia, hint: `${cienciaMedia}%` },
+      { label: 'Eventos no recorte', value: this.data.events().length, pct: Math.min(100, this.data.events().length * 10) },
+      { label: 'Grupos ativos', value: this.data.groups().length, pct: Math.min(100, this.data.groups().length * 15) }
+    ];
+    return rows;
+  });
+}

@@ -75,6 +75,8 @@ test.describe('fluxos hierárquicos — sede, regional e congregação', () => {
     await horebe.getByRole('button', { name: 'Fechar' }).click();
     await expect(horebe.getByText('enviada')).toBeVisible();
     await horebe.getByRole('button', { name: 'Homologar' }).click();
+    await page.getByText('Confirmo ser a pessoa autenticada').click();
+    await page.getByRole('button', { name: 'Confirmar e executar' }).click();
     await expect(horebe.getByText('homologada')).toBeVisible();
   });
 });

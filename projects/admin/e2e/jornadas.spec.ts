@@ -88,6 +88,9 @@ test.describe('jornadas do backoffice mockado', () => {
     await expect(preview.getByText(/Cargo eclesiástico declarado:/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Simular concessão' }).click();
+    await expect(page.getByText('Verificação adicional — simulação de step-up')).toBeVisible();
+    await page.getByText('Confirmo ser a pessoa autenticada').click();
+    await page.getByRole('button', { name: 'Confirmar e executar' }).click();
     await expect(page.getByText(/concedida em memória/).first()).toBeVisible();
     await expect(page.locator('.audit-event', { hasText: 'Concessão de acesso' })).toBeVisible();
 

@@ -38,9 +38,15 @@ Numa quarta rodada, o mock ganhou as soluções transversais de autenticação, 
 4. **Falha simulada de escrita:** no modo erro de carregamento, **todas as 20 mutações são bloqueadas** antes de aplicar e emitem toast de falha — o caminho infeliz cobre escrita, não só leitura.
 5. **Rota inválida:** página “não encontrada” dentro do shell, distinta do estado de acesso não autorizado.
 
-Também há 24 testes unitários e 24 testes E2E Playwright cobrindo permissão, contexto, recorte por unidade, as jornadas transacionais, os fluxos hierárquicos, as capacidades transversais e os fluxos de auth/erros/avisos.
+Numa quinta rodada, três capacidades de produto/fechamento:
 
-Lacunas conscientes antes da validação externa: a simulação de latência é global (skeleton do shell) e não por operação individual; o login não simula MFA/step-up para ações sensíveis nem credenciais inválidas; a ciência de avisos é projeção agregada, não individual; recorrência de eventos não é simulada; a importação não faz parsing de arquivo real (apenas texto colado); relatórios e configuração ministerial permanecem majoritariamente N1; a paleta não possui navegação por setas nem ações contextuais de registro; o hardening completo de teclado, leitores de tela e estados não felizes da Fase 8 ainda precisa de revisão dedicada.
+1. **Step-up simulado para ações sensíveis:** `StepUpService` central com diálogo no shell — homologar prestação de contas e conceder acesso exigem declaração de identidade antes de aplicar; cancelar não aplica nada. No produto real, esse é o ponto de MFA/reautenticação.
+2. **Relatórios computados:** a página saiu do nível N1 — pessoas por unidade, solicitações por status, tesouraria por categoria (com sinal entrada/saída) e painel de operação (escalas confirmadas, ciência média, eventos, grupos), tudo derivado das fixtures com barras proporcionais e reagindo ao recorte e às mutações.
+3. **White-label ao vivo:** a configuração ministerial ganhou presets de tema que redefinem os aliases semânticos na raiz do documento — o shell inteiro muda de cor sem tocar em componentes, recombinando apenas primitivos existentes do design system (zero hex novo); persiste em sessionStorage, com restauração do padrão AD Belém. Vocabulário por ministério tem prévia estática.
+
+Também há 25 testes unitários e 28 testes E2E Playwright cobrindo toda a superfície do mock.
+
+Lacunas conscientes antes da validação externa: a simulação de latência é global (skeleton do shell) e não por operação individual; o login não simula credenciais inválidas e o step-up é declaratório (sem código/segundo fator de verdade); relatórios não exportam CSV/PDF; a ciência de avisos é projeção agregada, não individual; recorrência de eventos não é simulada; a importação não faz parsing de arquivo real (apenas texto colado); relatórios e configuração ministerial permanecem majoritariamente N1; a paleta não possui navegação por setas nem ações contextuais de registro; o hardening completo de teclado, leitores de tela e estados não felizes da Fase 8 ainda precisa de revisão dedicada.
 
 ## 1. Contexto e requisitos
 

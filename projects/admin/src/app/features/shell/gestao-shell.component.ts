@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Select } from 'primeng/select';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { AppContextService } from '../../core/context/app-context.service';
 import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { SimulacaoMode } from '../../core/models';
 import { FeedbackService } from '../../core/feedback/feedback.service';
+import { StepUpService } from '../../core/stepup/step-up.service';
+import { Dialog } from 'primeng/dialog';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
 interface PaletteEntry {
   kind: 'pagina' | 'pessoa' | 'acao';
@@ -18,7 +20,7 @@ interface PaletteEntry {
 
 @Component({
   selector: 'app-gestao-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Select, ReactiveFormsModule, KoButtonComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Select, ReactiveFormsModule, KoButtonComponent, Dialog],
   host: { '(document:keydown)': 'onKeydown($event)' },
   template: `
     <div class="shell" [class.shell--nav-open]="navOpen()">
@@ -106,6 +108,18 @@ interface PaletteEntry {
       </div>
     </div>
 
+    <p-dialog header="Verificação adicional — simulação de step-up" [visible]="stepup.pending() !== null" (visibleChange)="stepup.cancel()" [modal]="true" [style]="{width: '30rem'}">
+      @if (stepup.pending(); as req) {
+        <p><strong>{{ req.label }}</strong></p>
+        <p class="muted">No produto real, ações sensíveis como esta exigiriam segundo fator (MFA) ou reautenticação antes de aplicar. Nesta simulação, declare a intenção para prosseguir.</p>
+        <label class="stepup-check"><input type="checkbox" [formControl]="stepupConfirm" /> Confirmo ser a pessoa autenticada nesta sessão fictícia</label>
+        <div class="stepup-actions">
+          <ko-button label="Confirmar e executar" [disabled]="stepupConfirm.value !== true" (clicked)="stepup.confirm(); stepupConfirm.reset()" />
+          <ko-button label="Cancelar" appearance="text" (clicked)="stepup.cancel(); stepupConfirm.reset()" />
+        </div>
+      }
+    </p-dialog>
+
     <div class="toast-stack" role="status" aria-live="polite">
       @for (toast of feedback.toasts(); track toast.id) {
         <div class="toast" [class.toast--error]="toast.kind === 'error'" [class.toast--info]="toast.kind === 'info'">
@@ -167,6 +181,9 @@ interface PaletteEntry {
     .toast--info{border-color:color-mix(in srgb, var(--color-brand-primary) 40%, white);border-left-color:var(--color-brand-primary)}
     .toast__close{border:0;background:transparent;cursor:pointer;font-size:15px;line-height:1;color:var(--color-text-secondary);padding:2px}
     .toast span{flex:1}
+    .stepup-check{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;margin:14px 0}
+    .stepup-check input{width:17px;height:17px}
+    .stepup-actions{display:flex;gap:10px;align-items:center}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -175,6 +192,8 @@ export class GestaoShellComponent {
   readonly data = inject(GestaoDataRepository);
   private readonly router = inject(Router);
   readonly feedback = inject(FeedbackService);
+  readonly stepup = inject(StepUpService);
+  readonly stepupConfirm = new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] });
   readonly navOpen = signal(false);
   readonly paletteOpen = signal(false);
   readonly query = signal('');

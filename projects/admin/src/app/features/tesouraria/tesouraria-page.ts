@@ -5,6 +5,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Dialog } from 'primeng/dialog';
 import { TransactionItem } from '../../core/models';
 import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { StepUpService } from '../../core/stepup/step-up.service';
+import { PrestacaoContas } from '../../core/models';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
@@ -112,7 +114,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
                 <td class="row-actions">
                   @if (row.prestacao; as pc) {
                     <ko-button label="Fechar" size="small" appearance="text" [disabled]="pc.status !== 'aberta' || row.pendentes > 0" (clicked)="data.closePrestacao(pc.id)" />
-                    <ko-button label="Homologar" size="small" appearance="text" [disabled]="pc.status !== 'enviada'" (clicked)="data.homologatePrestacao(pc.id)" />
+                    <ko-button label="Homologar" size="small" appearance="text" [disabled]="pc.status !== 'enviada'" (clicked)="homologarComStepUp(pc)" />
                   }
                 </td>
               </tr>
@@ -178,6 +180,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
 export class TesourariaPage {
   readonly view = input('painel');
   readonly data = inject(GestaoDataRepository);
+  private readonly stepup = inject(StepUpService);
   readonly context = inject(AppContextService);
   readonly newOpen = signal(false);
   readonly editingId = signal<string | null>(null);
@@ -290,6 +293,13 @@ export class TesourariaPage {
     }
     this.data.createRepasse({ origemId: this.repasseOrigem.value, destinoId: this.repasseDestino.value, valor: this.repasseValor.value });
     this.repasseOpen.set(false);
+  }
+
+  homologarComStepUp(pc: PrestacaoContas): void {
+    this.stepup.require(
+      `Homologar a prestação de contas fictícia de ${this.data.unitName(pc.unidadeId)} (${pc.id})`,
+      () => this.data.homologatePrestacao(pc.id)
+    );
   }
 
   openCreate(): void {
