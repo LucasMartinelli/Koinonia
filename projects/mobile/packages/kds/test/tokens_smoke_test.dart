@@ -4,6 +4,9 @@ import 'package:kds/kds.dart';
 void main() {
   test('tokens gerados expõem aliases semânticos e estruturais', () {
     expect(KdsColorValues.brandPrimary, 0xFF005AAA);
+    expect(KdsColorValues.brandAccent, 0xFFEB8747);
+    expect(KdsColorValues.brandAccent, KdsColorValues.brandActionWarm);
+    expect(KdsColorValues.statusWarning, 0xFFF8C200);
     expect(KdsTypographyValues.fontFamilyDisplay, 'Montserrat');
     expect(KdsTypographyValues.fontSizeDisplayLg, 47.0);
     expect(KdsSpacingValues.s4, 16.0);

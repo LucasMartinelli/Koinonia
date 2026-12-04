@@ -3,9 +3,9 @@
 slug: organizacao-exemplo
 nomeExibido: Organização Exemplo
 tiposUnidade:
-  - SEDE
-  - SETORIAL
-  - CONGREGACAO
+  - SEDE_DO_MINISTERIO
+  - SEDE_SETORIAL
+  - IGREJA
   - PONTO_DE_PREGACAO
   - MINISTERIO
 categoriasVinculo:

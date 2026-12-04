@@ -138,7 +138,7 @@ public class TesourariaApplicationService {
 
     /**
      * Consolidado hierárquico do mês: a unidade e toda a sua subárvore, quebrado por
-     * unidade e por categoria. É a visão que a setorial tem das congregações e a sede
+     * unidade e por categoria. É a visão que a Sede Setorial tem das igrejas e a Sede do Ministério
      * tem do ministério inteiro — leitura pura, sem denormalização.
      */
     @Transactional(readOnly = true)

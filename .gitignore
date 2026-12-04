@@ -18,5 +18,11 @@ output/
 test-results/
 playwright-report/
 
-# Configuração local
-.env.local
+# Configuração local e segredos — exemplos permanecem versionados
+.env
+.env.*
+!.env.example
+!*.env.example
+
+# Artefatos locais de teste/execução do backend
+projects/backend/**/var/

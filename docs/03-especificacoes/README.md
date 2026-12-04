@@ -35,7 +35,7 @@ Use o ID da funcionalidade quando houver:
 funcionais/spec-f01-estrutura-institucional.md
 funcionais/spec-f02-papeis-e-acessos.md
 funcionais/spec-f03-membros-e-familias.md
-funcionais/spec-f07-transferencia-entre-congregacoes.md
+funcionais/spec-f07-transferencia-entre-igrejas.md
 
 tecnicas/spec-tecnica-identidade-e-permissoes.md
 tecnicas/spec-tecnica-importacao-e-migracao.md

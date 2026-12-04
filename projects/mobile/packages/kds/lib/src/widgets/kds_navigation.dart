@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/kds_theme.dart';
@@ -5,15 +7,21 @@ import 'kds_motion.dart';
 import 'kds_pressable.dart';
 
 final class KdsNavItem {
-  const KdsNavItem({required this.icon, required this.selectedIcon, required this.label});
+  const KdsNavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
 
   final IconData icon;
   final IconData selectedIcon;
   final String label;
 }
 
-/// Navegação principal flutuante: seleção por pill tonal, rótulos sempre
-/// visíveis e áreas de toque amplas. Não é a barra Material padrão.
+/// Navegação principal flutuante: uma superfície clara, baixa e quase sem
+/// moldura. O destino ativo é comunicado por peso tipográfico e um pequeno
+/// marcador quente que desliza entre os itens — sem pílula preenchida nem
+/// sombra pesada disputando atenção com o conteúdo.
 class KdsFloatingNavigation extends StatelessWidget {
   const KdsFloatingNavigation({
     super.key,
@@ -30,22 +38,89 @@ class KdsFloatingNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final surface = dark
+        ? kds.surfaceMuted.withValues(alpha: 0.78)
+        : colors.surface.withValues(alpha: 0.84);
+
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-        child: Material(
-          color: colors.surface.withValues(alpha: 0.96),
-          elevation: 10,
-          shadowColor: kds.surfaceInverse.withValues(alpha: 0.24),
-          borderRadius: BorderRadius.circular(30),
-          child: SizedBox(
-            height: 68,
-            child: Row(
-              children: [
-                for (var index = 0; index < items.length; index++)
-                  Expanded(child: _NavItemWidget(item: items[index], selected: index == selectedIndex, onTap: () => onSelected(index))),
-              ],
+        padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+        child: Container(
+          height: 54,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(19),
+            boxShadow: [
+              BoxShadow(
+                color: kds.surfaceInverse.withValues(alpha: dark ? 0.18 : 0.07),
+                blurRadius: 14,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: kds.surfaceInverse.withValues(alpha: dark ? 0.10 : 0.04),
+                blurRadius: 2,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(19),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: surface,
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(
+                    color: kds.borderSubtle.withValues(
+                      alpha: dark ? 0.48 : 0.28,
+                    ),
+                  ),
+                ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final itemWidth = constraints.maxWidth / items.length;
+                    return Stack(
+                      children: [
+                        AnimatedPositioned(
+                          duration: KdsMotion.duration(
+                            context,
+                            KdsMotion.moderate,
+                          ),
+                          curve: KdsMotion.entrance,
+                          left:
+                              selectedIndex * itemWidth + (itemWidth - 18) / 2,
+                          top: 5,
+                          width: 18,
+                          height: 3,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: kds.brandAccent,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            for (var index = 0; index < items.length; index++)
+                              Expanded(
+                                child: _NavItemWidget(
+                                  item: items[index],
+                                  selected: index == selectedIndex,
+                                  onTap: () => onSelected(index),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
@@ -55,7 +130,11 @@ class KdsFloatingNavigation extends StatelessWidget {
 }
 
 class _NavItemWidget extends StatelessWidget {
-  const _NavItemWidget({required this.item, required this.selected, required this.onTap});
+  const _NavItemWidget({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
 
   final KdsNavItem item;
   final bool selected;
@@ -65,37 +144,56 @@ class _NavItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
     final colors = Theme.of(context).colorScheme;
-    final color = selected ? colors.primary : kds.textSecondary;
+    final secondary = kds.textSecondary.withValues(alpha: 0.78);
+    final color = selected ? colors.onSurface : secondary;
+
     return KdsPressable(
       semanticLabel: item.label,
-      scale: 0.96,
+      scale: 0.97,
+      focusBorderRadius: BorderRadius.circular(16),
       onPressed: onTap,
-      child: AnimatedContainer(
-        duration: KdsMotion.quick,
-        curve: KdsMotion.entrance,
-        margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? colors.primary.withValues(alpha: 0.105) : null,
-          borderRadius: BorderRadius.circular(22),
-        ),
+      child: SizedBox.expand(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? item.selectedIcon : item.icon, size: 23, color: color),
-            const SizedBox(height: 2),
+            AnimatedSlide(
+              duration: KdsMotion.duration(context, KdsMotion.quick),
+              curve: KdsMotion.entrance,
+              offset: selected ? const Offset(0, -0.025) : Offset.zero,
+              child: AnimatedSwitcher(
+                duration: KdsMotion.duration(context, KdsMotion.quick),
+                switchInCurve: KdsMotion.entrance,
+                switchOutCurve: KdsMotion.exit,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  key: ValueKey(selected),
+                  size: 21,
+                  color: color,
+                ),
+              ),
+            ),
+            const SizedBox(height: 3),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  item.label,
-                  maxLines: 1,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: color,
-                        fontSize: 10.5,
-                        fontWeight: selected ? FontWeight.bold : FontWeight.w600,
-                        height: 1.05,
-                      ),
+                child: AnimatedDefaultTextStyle(
+                  duration: KdsMotion.duration(context, KdsMotion.quick),
+                  curve: KdsMotion.standardCurve,
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    color: color,
+                    fontSize: 10.4,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    height: 1.05,
+                  ),
+                  child: Text(item.label, maxLines: 1),
                 ),
               ),
             ),
@@ -121,13 +219,22 @@ class KdsNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final kds = Kds.of(context);
+    final inverse = Theme.of(context).colorScheme.onInverseSurface;
     return NavigationRail(
       selectedIndex: selectedIndex,
       onDestinationSelected: onSelected,
       labelType: NavigationRailLabelType.all,
-      backgroundColor: colors.surface,
-      indicatorColor: colors.primary.withValues(alpha: 0.10),
+      backgroundColor: kds.surfaceInverse,
+      indicatorColor: inverse.withValues(alpha: 0.08),
+      selectedIconTheme: IconThemeData(color: inverse),
+      unselectedIconTheme: IconThemeData(
+        color: inverse.withValues(alpha: 0.66),
+      ),
+      selectedLabelTextStyle: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: inverse, fontWeight: FontWeight.bold),
+      unselectedLabelTextStyle: Theme.of(context).textTheme.labelSmall
+          ?.copyWith(color: inverse.withValues(alpha: 0.66)),
       destinations: [
         for (final item in items)
           NavigationRailDestination(

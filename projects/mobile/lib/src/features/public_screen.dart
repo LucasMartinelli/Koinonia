@@ -10,7 +10,7 @@ import '../tenant/tenant_config.dart';
 import 'agenda_item_card.dart';
 
 /// Área pública do visitante — acolhedora, aberta e sem exigir conta para
-/// descobrir horários.
+/// descobrir horários. A ação de entrada vive no hero, na primeira zona de decisão.
 class PublicScreen extends ConsumerWidget {
   const PublicScreen({super.key});
 
@@ -30,8 +30,10 @@ class PublicScreen extends ConsumerWidget {
             eyebrow: l10n.publicEyebrow.toUpperCase(),
             title: l10n.publicHeroTitle,
             supportLine: l10n.publicWelcomeBody,
-            monumentalNumber: '·',
-            monumentalLabel: l10n.publicHeroLabel,
+            actionLabel: l10n.publicEnter,
+            onAction: () => ref
+                .read(sessionProvider.notifier)
+                .switchPersona(Persona.member),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -68,33 +70,44 @@ class PublicScreen extends ConsumerWidget {
                 ),
                 for (final unit
                     in mockUnits
-                        .where((unit) => unit.type != 'sede ministerial')
+                        .where((unit) => unit.id != 'sede')
                         .take(4))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: kds.surfaceMuted,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       child: Row(
                         children: [
-                          Icon(
-                            AppIcons.mapPin,
-                            size: 21,
-                            color: Theme.of(context).colorScheme.primary,
+                          Container(
+                            width: 44,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: 0.085),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              AppIcons.mapPin,
+                              size: 20,
+                              color: Kds.interactiveColor(context),
+                            ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 13),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   unit.name,
-                                  style: Theme.of(context).textTheme.titleSmall,
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(letterSpacing: -0.2),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 3),
                                 Text(
                                   [
                                     unit.type,
@@ -103,7 +116,10 @@ class PublicScreen extends ConsumerWidget {
                                     '${unit.city}/${unit.state}',
                                   ].join(' · '),
                                   style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: kds.textSecondary),
+                                      ?.copyWith(
+                                        color: kds.textSecondary,
+                                        height: 1.3,
+                                      ),
                                 ),
                               ],
                             ),
@@ -112,35 +128,29 @@ class PublicScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                const SizedBox(height: KdsSpacingValues.s5),
+                const SizedBox(height: KdsSpacingValues.s4),
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(17),
                   decoration: BoxDecoration(
                     color: kds.surfaceMuted,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         AppIcons.mapPin,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: Kds.interactiveColor(context),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           l10n.publicLocationLine,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(height: 1.35),
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: KdsSpacingValues.s5),
-                KdsPrimaryButton(
-                  label: l10n.publicEnter,
-                  onPressed: () => ref
-                      .read(sessionProvider.notifier)
-                      .switchPersona(Persona.member),
                 ),
               ],
             ),

@@ -16,37 +16,37 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
   imports: [CurrencyPipe, DatePipe, PercentPipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
   template: `
     <div class="page-header">
-      <div><h1>{{ title() }}</h1><p>Tesouraria 100% fictícia: valida navegação, isolamento e vocabulário, não operação real.</p></div>
+      <div><h1>{{ title() }}</h1><p>Gestão financeira com lançamentos, conciliação e prestação de contas.</p></div>
       @if (view() === 'lancamentos') {
         <div class="header-actions">
-          <ko-button label="Simular repasse" appearance="text" (clicked)="openRepasse()" />
+          <ko-button label="Novo repasse" appearance="text" (clicked)="openRepasse()" />
           <ko-button label="Novo lançamento" appearance="outlined" (clicked)="openCreate()" />
         </div>
       }
     </div>
 
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
+    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
 
     <div class="filters" aria-label="Seções da tesouraria">
-      <a routerLink="/gestao/tesouraria/painel" class="filter-link">Painel</a>
-      <a routerLink="/gestao/tesouraria/lancamentos" class="filter-link">Lançamentos</a>
-      <a routerLink="/gestao/tesouraria/prestacao-contas" class="filter-link">Prestação de contas</a>
+      <a routerLink="/gestao/tesouraria/painel" class="filter-link" [class.filter-link--active]="view() === 'painel'">Painel</a>
+      <a routerLink="/gestao/tesouraria/lancamentos" class="filter-link" [class.filter-link--active]="view() === 'lancamentos'">Lançamentos</a>
+      <a routerLink="/gestao/tesouraria/prestacao-contas" class="filter-link" [class.filter-link--active]="view() === 'prestacao-contas'">Prestação de contas</a>
     </div>
 
     @if (view() === 'painel') {
       <section class="metric-grid">
-        <article class="metric-card"><strong>{{ money(entradas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Entradas externas fictícias</span><small>sem repasses internos/estornados</small></article>
-        <article class="metric-card"><strong>{{ money(saidas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saídas fictícias</span><small>não usar como referência financeira</small></article>
-        <article class="metric-card"><strong>{{ money(saldo()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saldo simulado</span><small>valores inventados</small></article>
-        <article class="metric-card"><strong>{{ completude() | percent:'1.0-0' }}</strong><span>Completude de conciliação</span><small>{{ pendentes() }} pendente(s) de {{ elegiveis().length }} lançamento(s)</small></article>
+        <article class="metric-card metric-card--hero"><strong>{{ money(saldo()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saldo consolidado</span><small>sem repasses internos ou estornados</small></article>
+        <article class="metric-card"><strong>{{ money(entradas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Entradas</span><small>sem repasses internos ou estornados</small></article>
+        <article class="metric-card"><strong>{{ money(saidas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saídas</span><small>despesas operacionais</small></article>
+        <article class="metric-card"><strong>{{ completude() | percent:'1.0-0' }}</strong><span>Conciliação</span><small>{{ pendentes() }} pendente(s) de {{ elegiveis().length }} lançamento(s)</small></article>
       </section>
       <section class="panel"><header class="panel__header"><h2>O que exige atenção</h2></header><div class="panel__body">
         @if (pendentes() > 0) {
-          <p>Há {{ pendentes() }} lançamento(s) fictício(s) pendentes de conciliação no recorte — a próxima ação é revisar em <a routerLink="/gestao/tesouraria/lancamentos">Lançamentos</a>.</p>
+          <p>Há {{ pendentes() }} lançamento(s) pendente(s) de conciliação — a próxima ação é revisar em <a routerLink="/gestao/tesouraria/lancamentos">Lançamentos</a>.</p>
         } @else {
-          <p>Nenhuma pendência fictícia de conciliação neste recorte.</p>
+          <p>Nenhuma pendência de conciliação no momento.</p>
         }
-        <p class="muted">Repasses internos são pareados e não entram como receita nova da consolidação. A fórmula/periodicidade real continua em discovery, não é presumida pelo mock.</p>
+        <p class="muted">Repasses internos são pareados e não entram como receita nova na consolidação.</p>
       </div></section>
     } @else if (view() === 'lancamentos') {
       <div class="filters" aria-label="Filtros de lançamentos">
@@ -63,7 +63,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
             @for (category of categories(); track category) { <option [value]="category">{{ category }}</option> }
           </select>
         </label>
-        <span class="muted">{{ filteredTransactions().length }} de {{ data.transactions().length }} lançamentos fictícios</span>
+        <span class="muted">{{ filteredTransactions().length }} de {{ data.transactions().length }} lançamentos</span>
       </div>
       <section class="panel table-scroll">
         <table class="dense-table">
@@ -81,22 +81,22 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="8" class="muted">Nenhum lançamento fictício com estes filtros. Este é o estado vazio de filtro sem resultado.</td></tr>
+              <tr><td colspan="8" class="muted">Nenhum lançamento encontrado com estes filtros.</td></tr>
             }
           </tbody>
         </table>
       </section>
     } @else {
       <section class="metric-grid">
-        <article class="metric-card"><strong>{{ money(entradas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Entradas externas no recorte</span><small>transferências internas separadas</small></article>
-        <article class="metric-card"><strong>{{ money(saidas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saídas no recorte</span><small>competência fictícia</small></article>
-        <article class="metric-card"><strong>{{ pendentes() }}</strong><span>Pendências de conciliação</span><small>bloqueiam fechamento simulado</small></article>
-        <article class="metric-card"><strong>{{ completude() | percent:'1.0-0' }}</strong><span>Completude do recorte</span><small>conciliados ÷ elegíveis</small></article>
+        <article class="metric-card"><strong>{{ money(entradas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Entradas</span><small>transferências internas separadas</small></article>
+        <article class="metric-card"><strong>{{ money(saidas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saídas</span><small>competência atual</small></article>
+        <article class="metric-card"><strong>{{ pendentes() }}</strong><span>Pendências de conciliação</span><small>bloqueiam o fechamento</small></article>
+        <article class="metric-card"><strong>{{ completude() | percent:'1.0-0' }}</strong><span>Conciliação</span><small>percentual de lançamentos conciliados</small></article>
       </section>
       <section class="panel table-scroll">
-        <header class="panel__header"><h2>Fechamento por unidade — competência fictícia {{ competenciaPrestacao() }}</h2><span class="mono">aberta/devolvida → reaberta → enviada → homologada</span></header>
+        <header class="panel__header"><h2>Fechamento por unidade — competência {{ competenciaPrestacao() }}</h2><span class="mono">acompanhamento do fechamento</span></header>
         <table class="dense-table">
-          <thead><tr><th>Unidade</th><th class="num">Lançamentos</th><th class="num">Pendentes</th><th class="num">Completude</th><th>Prestação</th><th class="num">Ações</th></tr></thead>
+          <thead><tr><th>Unidade</th><th class="num">Lançamentos</th><th class="num">Pendentes</th><th class="num">Conciliação</th><th>Prestação</th><th class="num">Ações</th></tr></thead>
           <tbody>
             @for (row of prestacaoPorUnidade(); track row.unidadeId) {
               <tr>
@@ -121,41 +121,41 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
                 </td>
               </tr>
             } @empty {
-              <tr><td colspan="6" class="muted">Nenhuma unidade com prestação fictícia neste recorte.</td></tr>
+              <tr><td colspan="6" class="muted">Nenhuma prestação encontrada.</td></tr>
             }
           </tbody>
         </table>
-        <p class="prestacao-hint muted">“Fechar” só fica disponível sem pendências de conciliação na unidade; devoluções podem ser reabertas para ajuste antes do reenvio — a tesouraria da instância superior então homologa. Na operação real, homologar é ação restrita e delegada, não decorre do cargo sozinho.</p>
+        <p class="prestacao-hint muted">O fechamento só é liberado quando não há pendências de conciliação. Devoluções podem ser reabertas para ajuste antes do reenvio; a homologação final é da tesouraria superior.</p>
       </section>
     }
 
-    <p-dialog header="Repasse interno entre unidades — simulação" [(visible)]="repasseOpen" [modal]="true" [style]="{width: '36rem'}">
+    <p-dialog header="Repasse interno entre unidades" [(visible)]="repasseOpen" [modal]="true" [style]="{width: '36rem'}">
       <form class="form-grid" (submit)="submitRepasse(); $event.preventDefault()">
-        <p class="form-wide muted">Fluxo financeiro interno fictício, sem presumir direção nem fórmula real. A simulação cria <strong>dois lançamentos vinculados</strong> — saída na origem e entrada no destino — marcados como movimento interno para não virar receita nova na consolidação.</p>
+        <p class="form-wide muted">O repasse cria <strong>dois lançamentos vinculados</strong> — saída na origem e entrada no destino — marcados como movimento interno para não virar receita nova na consolidação.</p>
         <div class="field">
-          <label for="repasse-origem">Origem fictícia</label>
+          <label for="repasse-origem">Origem</label>
           <select id="repasse-origem" [formControl]="repasseOrigem">
             @for (unit of repasseOrigens(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
           </select>
         </div>
         <div class="field">
-          <label for="repasse-destino">Destino fictício</label>
+          <label for="repasse-destino">Destino</label>
           <select id="repasse-destino" [formControl]="repasseDestino">
             @for (unit of repasseDestinos(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
           </select>
         </div>
         <div class="field">
-          <label for="repasse-valor">Valor fictício</label>
+          <label for="repasse-valor">Valor</label>
           <input id="repasse-valor" type="number" min="1" step="0.01" [formControl]="repasseValor" />
           @if (repasseValor.touched && repasseValor.invalid) { <small class="field-error">Informe um valor maior que zero.</small> }
         </div>
-        <div class="form-wide"><ko-button label="Simular repasse pareado" type="submit" [disabled]="repasseValor.invalid || repasseDestinos().length === 0" /></div>
+        <div class="form-wide"><ko-button label="Criar repasse" type="submit" [disabled]="repasseValor.invalid || repasseDestinos().length === 0" /></div>
       </form>
     </p-dialog>
 
-    <p-dialog [header]="editingId() ? 'Editar lançamento — simulação' : 'Novo lançamento — simulação'" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
+    <p-dialog [header]="editingId() ? 'Editar lançamento' : 'Novo lançamento'" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
       <form [formGroup]="form" (ngSubmit)="submitTransaction()" class="form-grid">
-        <div class="field form-wide"><label for="tx-description">Descrição fictícia</label><input id="tx-description" formControlName="descricao" autocomplete="off" />
+        <div class="field form-wide"><label for="tx-description">Descrição</label><input id="tx-description" formControlName="descricao" autocomplete="off" />
           @if (form.controls.descricao.touched && form.controls.descricao.invalid) { <small class="field-error">Descreva com ao menos 4 caracteres.</small> }
         </div>
         <div class="field"><label for="tx-category">Categoria</label><select id="tx-category" formControlName="categoria">@for (cat of categoriesForType(); track cat) { <option [value]="cat">{{ cat }}</option> }</select></div>
@@ -164,15 +164,17 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         </div>
         <div class="field"><label for="tx-type">Tipo</label><select id="tx-type" formControlName="tipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
         <div class="field"><label for="tx-unit">Unidade</label><select id="tx-unit" formControlName="unidadeId">@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
-        @if (editingId()) { <p class="muted form-wide">Edição fictícia de {{ editingId() }}: tipo, unidade e data permanecem — apenas descrição, categoria e valor mudam em memória.</p> }
-        @else { <p class="muted form-wide">O lançamento entra como pendente e existe apenas nesta sessão.</p> }
-        <div class="form-wide"><ko-button [label]="editingId() ? 'Salvar edição simulada' : 'Simular lançamento'" type="submit" [disabled]="form.invalid" /></div>
+        @if (editingId()) { <p class="muted form-wide">Edição de {{ editingId() }}: tipo, unidade e data permanecem inalterados.</p> }
+        @else { <p class="muted form-wide">O lançamento entra como pendente de conciliação.</p> }
+        <div class="form-wide"><ko-button [label]="editingId() ? 'Salvar alterações' : 'Criar lançamento'" type="submit" [disabled]="form.invalid" /></div>
       </form>
     </p-dialog>
   `,
   styles: [`
-    .filter-link{border:1px solid var(--color-border-subtle);border-radius:var(--radius-button);padding:7px 10px;text-decoration:none;color:var(--color-text-secondary);font-weight:700}
-    .filter-link:hover{color:var(--color-brand-primary-strong);border-color:var(--color-brand-primary)}
+    .filter-link{display:inline-flex;align-items:center;min-height:32px;border:1px solid color-mix(in srgb, var(--color-border-subtle) 86%, transparent);border-radius:8px;padding:6px 10px;text-decoration:none;color:var(--color-text-secondary);font-size:12px;font-weight:700;background:var(--color-surface-canvas);transition:background-color var(--motion-duration-fast) var(--motion-ease-standard),border-color var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard)}
+    .filter-link:hover,.filter-link:focus-visible{color:var(--color-brand-primary);border-color:color-mix(in srgb, var(--color-brand-primary) 26%, var(--color-border-subtle));background:color-mix(in srgb, var(--color-brand-primary) 4%, var(--color-surface-canvas))}
+    .filter-link--active{color:var(--color-brand-primary);border-color:color-mix(in srgb, var(--color-brand-primary) 30%, var(--color-border-subtle));background:color-mix(in srgb, var(--color-brand-primary) 8%, var(--color-surface-canvas))}
+    .filter-link--active:hover,.filter-link--active:focus-visible{color:var(--color-brand-primary);border-color:color-mix(in srgb, var(--color-brand-primary) 38%, var(--color-border-subtle))}
     .filter-field{display:inline-flex;align-items:center;gap:6px;color:var(--color-text-secondary);font-size:12px;font-weight:700}
     .filter-field select{border:1px solid var(--color-border-subtle);border-radius:var(--radius-button);padding:7px 10px;background:var(--color-surface-canvas);color:var(--color-text-primary)}
     .prestacao-hint{padding:0 var(--space-4) var(--space-3);margin:0;font-size:12px}
@@ -194,7 +196,7 @@ export class TesourariaPage {
   readonly repasseValor = new FormControl(500, { nonNullable: true, validators: [Validators.required, Validators.min(1)] });
   readonly categoriesByType: Record<'entrada' | 'saida', string[]> = {
     entrada: ['Dízimos e ofertas', 'Contribuições', 'Ofertas destinadas', 'Outras entradas'],
-    saida: ['Operação', 'Utilidades', 'Ensino', 'Ocupação', 'Ação social fictícia', 'Outras saídas']
+    saida: ['Operação', 'Utilidades', 'Ensino', 'Ocupação', 'Ação social', 'Outras saídas']
   };
   readonly form = new FormGroup({
     descricao: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(4)] }),
@@ -215,14 +217,14 @@ export class TesourariaPage {
     return total === 0 ? 0 : this.elegiveis().filter(t => t.status === 'conciliado').length / total;
   });
   readonly categories = computed(() => [...new Set(this.data.transactions().map(t => t.categoria))].sort());
-  readonly competenciaPrestacao = computed(() => [...new Set(this.data.prestacoes().map(item => item.competencia ?? item.periodo))].sort().join(', ') || 'sem fixtures');
+  readonly competenciaPrestacao = computed(() => [...new Set(this.data.prestacoes().map(item => item.competencia ?? item.periodo))].sort().join(', ') || 'sem competência');
 
   readonly formTipo = signal<'entrada' | 'saida'>('entrada');
   readonly repasseOrigemId = signal('setor-norte');
 
   readonly categoriesForType = computed(() => this.categoriesByType[this.formTipo()]);
 
-  readonly repasseOrigens = computed(() => this.context.allowedUnits().filter(unit => unit.tipo === 'setor' || unit.tipo === 'campo' || unit.tipo === 'congregacao'));
+  readonly repasseOrigens = computed(() => this.context.allowedUnits().filter(unit => unit.tipo === 'setor' || unit.tipo === 'campo' || unit.tipo === 'igreja'));
 
   readonly repasseDestinos = computed(() => this.repasseOrigens().filter(unit => unit.id !== this.repasseOrigemId()));
 
@@ -257,7 +259,7 @@ export class TesourariaPage {
   }
 
   devolverPrestacao(pc: PrestacaoContas): void {
-    this.data.returnPrestacao(pc.id, 'Ajuste fictício solicitado pela homologação — demonstração de devolução e reabertura.');
+    this.data.returnPrestacao(pc.id, 'Ajuste solicitado pela homologação.');
   }
 
   constructor() {
@@ -295,7 +297,7 @@ export class TesourariaPage {
 
   homologarComStepUp(pc: PrestacaoContas): void {
     this.stepup.require(
-      `Homologar a prestação de contas fictícia de ${this.data.unitName(pc.unidadeId)} (${pc.id})`,
+      `Homologar a prestação de contas de ${this.data.unitName(pc.unidadeId)} (${pc.id})`,
       () => this.data.homologatePrestacao(pc.id)
     );
   }

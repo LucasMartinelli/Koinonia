@@ -36,6 +36,17 @@ const feedback = (tone: 'info' | 'success' | 'warning' | 'danger') => ({
 export const koinoniaPrimeNgPreset = {
   semantic: {
     primary: {
+      50: mix(primary, surface, 92),
+      100: mix(primary, surface, 84),
+      200: mix(primary, surface, 70),
+      300: mix(primary, surface, 55),
+      400: mix(primary, surface, 30),
+      500: primary,
+      600: mix(primary, primaryStrong, 18),
+      700: mix(primary, primaryStrong, 32),
+      800: mix(primary, primaryStrong, 50),
+      900: mix(primary, primaryStrong, 70),
+      950: primaryStrong,
       color: primary,
       hoverColor: action.hoverColor,
       activeColor: action.activeColor,
@@ -148,6 +159,13 @@ export const koinoniaPrimeNgPreset = {
       }),
     },
     tag: {
+      root: {
+        fontSize: '11px',
+        fontWeight: '700',
+        padding: '2px 6px',
+        gap: '4px',
+        borderRadius: 'var(--radius-button)',
+      },
       colorScheme: sameForBothSchemes({
         info: feedback('info'),
         success: feedback('success'),

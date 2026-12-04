@@ -77,7 +77,7 @@ describe('MockDataService', () => {
 
     data.reset();
     expect(data.people().length).toBe(initialCount);
-    expect(data.lastMutation()).toContain('redefinido');
+    expect(data.lastMutation()).toContain('Dados restaurados para o estado inicial');
   });
 
 
@@ -212,7 +212,7 @@ describe('MockDataService — fluxos hierárquicos', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     data.createRequest({ tipo: 'Carta de transferência', pessoaId: 'P-0001', unidadeId: 'cong-esperanca', detalhe: 'Mudança fictícia de residência.', destinoId: 'cong-horebe' });
-    const request = data.requests().find(item => item.pessoa === 'Maria Exemplo da Silva' && item.destinoId === 'cong-horebe');
+    const request = data.requests().find(item => item.pessoa === 'Maria Fernanda Ribeiro' && item.destinoId === 'cong-horebe');
     expect(request).toBeTruthy();
 
     TestBed.inject(AppContextService).setProfile('secretaria-setorial');
@@ -224,7 +224,7 @@ describe('MockDataService — fluxos hierárquicos', () => {
     const maria = data.people().find(person => person.id === 'P-0001');
     expect(maria?.unidadeId).toBe('cong-horebe');
     expect(data.people().find(person => person.id === 'P-0011')?.unidadeId).toBe('cong-horebe');
-    expect(data.people().filter(person => person.nome === 'Maria Exemplo da Silva').length).toBe(2);
+    expect(data.people().filter(person => person.nome === 'Maria Fernanda Ribeiro').length).toBe(2);
     expect(data.auditTrail().some(event => event.acao === 'Transferência de membro')).toBe(true);
     expect(data.rolMovements().some(movement => movement.pessoaId === 'P-0001' && movement.tipo === 'transferencia')).toBe(true);
     data.reset();
@@ -272,12 +272,12 @@ describe('MockDataService — fluxos hierárquicos', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     const before = data.events().length;
-    data.createEvent({ titulo: 'Vigília fictícia de teste', unidadeId: 'sede', data: '2026-12-20', horario: '22:00', local: 'Templo fictício', publico: 'Geral' });
+    data.createEvent({ titulo: 'Vigília da família de teste', unidadeId: 'sede', data: '2026-12-20', horario: '22:00', local: 'Igreja fictícia', publico: 'Geral' });
     expect(data.events().length).toBe(before + 1);
     data.reset();
   });
 
-  it('repasse cria par saída/entrada entre sede setorial e congregação', () => {
+  it('repasse cria par saída/entrada entre Sede Setorial e igreja', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
@@ -361,7 +361,7 @@ describe('MockDataService — fluxos hierárquicos', () => {
   });
 
 
-  it('eventos e avisos setoriais alcançam congregações da subárvore sem expor pessoas ou tesouraria', () => {
+  it('eventos e avisos setoriais alcançam igrejas da subárvore sem expor pessoas ou tesouraria', () => {
     const data = TestBed.inject(MockDataService);
     const context = TestBed.inject(AppContextService);
     data.reset();
@@ -400,7 +400,7 @@ describe('MockDataService — simulação de estados e edição', () => {
     expect(tx?.descricao).toBe('Contribuição editada fictícia');
     expect(tx?.valorCentavos).toBe(200000);
     data.reset();
-    expect(data.transactions().find(item => item.id === 'L-501')?.descricao).toBe('Contribuição fictícia — culto domingo');
+    expect(data.transactions().find(item => item.id === 'L-501')?.descricao).toBe('Contribuição — culto de domingo');
   });
 
   it('modo vazio esvazia as coleções para demonstrar estados vazios', () => {
@@ -444,7 +444,7 @@ describe('MockDataService — avisos e falha simulada de escrita', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     const before = data.notices().length;
-    data.createNotice({ titulo: 'Aviso fictício de teste', audiencia: 'Toda a instância', unidadeId: 'sede', data: '2026-12-03' });
+    data.createNotice({ titulo: 'Aviso fictício de teste', audiencia: 'Toda a igreja', unidadeId: 'sede', data: '2026-12-03' });
     expect(data.notices().length).toBe(before + 1);
     const notice = data.notices().find(item => item.titulo === 'Aviso fictício de teste');
     expect(notice?.ciencia).toBe(0);

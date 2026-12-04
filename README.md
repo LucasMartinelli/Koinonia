@@ -4,21 +4,21 @@ Koinonia é o nome interno de uma plataforma em concepção para ministérios da
 
 Outros ministérios — como Santo Amaro, Madureira ou Vitória em Cristo — devem poder adotar instâncias próprias com tema, vocabulário, hierarquia, modelos e integrações específicos. Essa adaptabilidade é um requisito de arquitetura, não um compromisso de expansão comercial no piloto.
 
-O projeto parte de uma hipótese a validar com as congregações. Reunir cadastros, agendas e solicitações em um só lugar pode reduzir o tempo gasto procurando informações e repetindo registros em sistemas, planilhas e grupos de mensagens.
+O projeto parte de uma hipótese a validar com as igrejas. Reunir cadastros, agendas e solicitações em um só lugar pode reduzir o tempo gasto procurando informações e repetindo registros em sistemas, planilhas e grupos de mensagens.
 
 ## Como funcionaria
 
-- **Secretarias e pastores** usariam um painel web para manter cadastros, atender solicitações e acompanhar pendências. Cada congregação cuidaria de sua rotina, e o setor poderia acompanhar as demandas que envolvem várias igrejas.
+- **Secretarias e pastores** usariam um painel web para manter cadastros, atender solicitações e acompanhar pendências. Cada igreja cuidaria de sua rotina, e o setor poderia acompanhar as demandas que envolvem várias igrejas.
 - **Líderes e membros** teriam acesso pelo celular. Um líder poderia organizar a escala do coral, por exemplo, e cada participante consultaria a data do ensaio e confirmaria sua presença.
 - **Visitantes** poderiam consultar endereços, horários de cultos e eventos públicos sem criar conta.
 
-As permissões dependeriam da função, da unidade e do departamento de cada pessoa. O setor poderia consultar um resumo das pendências das congregações, com acesso a fichas individuais apenas quando autorizado.
+As permissões dependeriam da função, da unidade e do departamento de cada pessoa. O setor poderia consultar um resumo das pendências das igrejas, com acesso a fichas individuais apenas quando autorizado.
 
 ## Piloto proposto
 
-O primeiro passo é observar como as igrejas usam o aplicativo ADBELEMSP e os demais sistemas para decidir o que aproveitar, integrar ou desenvolver. A proposta é começar com um setor e três a cinco congregações, incluindo a sede setorial.
+O primeiro passo é observar como as igrejas usam o aplicativo ADBELEMSP e os demais sistemas para decidir o que aproveitar, integrar ou desenvolver. A proposta é começar com um setor e três a cinco igrejas, incluindo a Sede Setorial.
 
-O piloto reuniria cadastro básico, grupos, escalas, agenda e avisos. As secretarias escolheriam uma rotina para testar do início ao fim, como a transferência de um membro entre congregações. O uso pelas igrejas e o tempo gasto nessa tarefa orientariam a decisão de expandir para outros setores e incorporar recursos como ensino, tesouraria e compartilhamento de materiais.
+O piloto reuniria cadastro básico, grupos, escalas, agenda e avisos. As secretarias escolheriam uma rotina para testar do início ao fim, como a transferência de um membro entre igrejas. O uso pelas igrejas e o tempo gasto nessa tarefa orientariam a decisão de expandir para outros setores e incorporar recursos como ensino, tesouraria e compartilhamento de materiais.
 
 ## Arquitetura preliminar
 

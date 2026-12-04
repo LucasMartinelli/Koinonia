@@ -23,15 +23,17 @@ Para entender o projeto pela primeira vez:
 5. [Concepção funcional consolidada](./02-produto/concepcao-funcional-consolidada.md) — catálogo detalhado de módulos, funcionalidades, fluxos e riscos.
 6. [Apresentação institucional](./06-comunicacao/apresentacao/README.md) — como comunicar e validar a proposta com os públicos da igreja.
 
-Para avaliar o financiamento do piloto e a mensalidade por congregação, consulte a proposta de preço, os comparáveis brasileiros e a simulação do ponto de equilíbrio. [Modelo de negócio do Koinonia](./02-produto/modelo-de-negocio.md)
+Para avaliar o financiamento do piloto e a mensalidade por igreja, consulte a proposta de preço, os comparáveis brasileiros e a simulação do ponto de equilíbrio. [Modelo de negócio do Koinonia](./02-produto/modelo-de-negocio.md)
 
 Para selecionar as cinco primeiras igrejas, organizar os 90 dias de piloto e decidir quando abrir outro setor, consulte o [roadmap de implantação e expansão](./05-implantacao/plano-piloto.md).
 
 Para entender a operação que o Koinonia pretende assumir, comece pelo dossiê da AD Belém/SP. Ele reúne glossário, diretoria, cargos, sistemas existentes, fluxos de secretaria e tesouraria, planos anunciados e lacunas por módulo. [Dossiê operacional e índices da coleta](./01-ideacao-e-pesquisa/operacao-ad-belem/README.md) · [Roteiro para validação com a igreja](./05-implantacao/plano-de-discovery-operacional.md)
 
-Para dimensionar a rede, consulte os números das Assembleias de Deus por região e UF e os dados específicos das congregações e sedes do Belém paulista. Para conhecer a rotina de uma igreja, o levantamento de cultos compara a sede central, uma sede setorial e congregações de um campo. [Assembleias de Deus no Brasil](./01-ideacao-e-pesquisa/operacao-ad-belem/assembleias-no-brasil.md) · [Porte e território do Belém, §§ 2 e 4](./01-ideacao-e-pesquisa/perfil-institucional-ad-belem.md) · [Cultos e práticas](./01-ideacao-e-pesquisa/operacao-ad-belem/cultos-e-praticas.md)
+Para dimensionar a rede, consulte os números das Assembleias de Deus por região e UF e os dados específicos das igrejas e sedes do Belém paulista. Para conhecer a rotina de uma igreja, o levantamento de cultos compara a sede central, uma Sede Setorial e igrejas de um campo. [Assembleias de Deus no Brasil](./01-ideacao-e-pesquisa/operacao-ad-belem/assembleias-no-brasil.md) · [Porte e território do Belém, §§ 2 e 4](./01-ideacao-e-pesquisa/perfil-institucional-ad-belem.md) · [Cultos e práticas](./01-ideacao-e-pesquisa/operacao-ad-belem/cultos-e-praticas.md)
 
 Para desenhar uma tela, consulte os componentes e critérios no guia de design. Para implementá-la, use os tokens distribuídos pelo pacote. A pesquisa visual registra a origem das cores, tipografia e assinaturas. [Guia de design](../DESIGN.md) · [Pacote de tokens](../design-system/README.md) · [Pesquisa visual](../design/official-tokens.md)
+
+Para acompanhar a construção técnica, consulte o plano da plataforma e o plano de fechamento da Fase 1. Eles distinguem o núcleo crítico da trilha mínima controlada de capacidades adjacentes. [Plano de implementação da plataforma](./plans/2026-12-02-plano-implementacao-plataforma.md) · [Fechamento da Fase 1](./plans/2026-12-03-plano-fechamento-fase1.md)
 
 Para a construção inicial do backoffice, consulte a decisão sobre o shell único e o plano do protótipo navegável 100% mockado. [ADR-0001](./04-decisoes/adr-0001-backoffice-unico-modular.md) · [Spec técnica do backoffice mockado](./03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md)
 
@@ -69,6 +71,8 @@ docs/
     apresentacao/
       README.md                     # estratégia de slides, protótipo, vídeo e landing
 
+  plans/                            # planos datados de implementação e fechamento de fases
+
   99-templates/
     template-spec-funcional.md
     template-spec-tecnica.md
@@ -90,13 +94,14 @@ docs/
 ## Regras de manutenção
 
 1. **Uma fonte de verdade por assunto.** Não copiar capítulos inteiros entre documentos; referenciar o documento de origem.
-2. **O PRD manda no escopo proposto.** O catálogo consolidado detalha o universo possível, mas não significa que tudo entra no piloto.
+2. **O PRD manda no escopo proposto.** O catálogo consolidado detalha o universo possível, mas não significa que tudo entra no piloto como produto completo. Capacidades adjacentes relevantes precisam ter presença mínima controlada — preparação, discovery, integração ou experimento — e decisão explícita; não podem ser simplesmente omitidas.
 3. **Specs nascem do PRD e do catálogo.** Uma funcionalidade só está pronta para implementação quando sua fatia tiver fluxos, permissões, estados, erros e critérios de aceite.
 4. **Decisões importantes viram ADR.** Especialmente integrações, migração, arquitetura, privacidade, modelo de app e relação com o ADBELEMSP.
 5. **Separar fato, hipótese, proposta e decisão.** Este projeto lida com uma instituição real; inferências precisam ser explicitamente marcadas.
 6. **Manter IDs estáveis.** Funcionalidades usam `F01`–`F43`; módulos usam `M01`–`M15`; decisões usarão `D-0001` ou `ADR-0001`.
 7. **Não usar dados reais de membros em exemplos.** Documentos, protótipos, vídeos e testes devem usar dados fictícios.
 8. **Separar núcleo de adaptação ministerial.** Toda regra específica da AD Belém deve ser identificada como configuração da instância. Decisões sobre novos ministérios devem explicitar instância, configuração, extensão ou fork; não presumir multi-tenancy nem compartilhamento de dados.
+9. **Usar o vocabulário institucional adotado.** Em textos de produto, interface, fixtures e documentação nova, preferir **Igreja**, **Sede Setorial** e **Sede do Ministério**; evitar “templo”, “congregação” e “comunidade” como nomenclatura do produto. Ao citar fontes históricas ou externas, preservar o vocabulário original e esclarecer quando se trata de citação.
 
 ## Lacunas que ainda precisam ser preenchidas
 
@@ -111,6 +116,7 @@ Estas são as próximas peças mais importantes, em ordem sugerida:
 - [ ] Spec técnica inicial de identidade, permissões, modelo de dados e auditoria.
 - [x] [Proposta de implantação do piloto](./05-implantacao/plano-piloto.md) com critérios de entrada, treinamento e retomada da operação.
 - [ ] Matriz de mensagens para apresentação institucional.
+- [ ] Inventário curto de provedores e restrições das capacidades adjacentes — WhatsApp, pagamentos, contabilidade, vídeo/transmissão, fontes bíblicas/Harpa, conteúdo editorial, IA e offline — alimentando D-0024 a D-0029.
 
 ## Convenção de status
 

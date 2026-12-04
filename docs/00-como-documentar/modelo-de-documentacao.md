@@ -77,7 +77,7 @@ Cada camada responde uma pergunta diferente. Misturar tudo em um único document
 Use nomes estáveis, em minúsculas, sem datas no nome:
 
 - `spec-f03-membros-e-familias.md`
-- `spec-f07-transferencia-entre-congregacoes.md`
+- `spec-f07-transferencia-entre-igrejas.md`
 - `spec-tecnica-identidade-e-permissoes.md`
 - `adr-0001-relacao-com-adbelemsp.md`
 

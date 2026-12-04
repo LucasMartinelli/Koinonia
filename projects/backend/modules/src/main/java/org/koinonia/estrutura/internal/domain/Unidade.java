@@ -9,7 +9,7 @@ import java.util.UUID;
 
 /**
  * Unidade institucional. O tipo é código da configuração ministerial (sede,
- * congregação, ponto de pregação, ministério...) — nunca fixo no núcleo. Sem campos
+ * igreja, ponto de pregação, ministério...) — nunca fixo no núcleo. Sem campos
  * de identidade visual: tema vive no pacote ministerial, não no cadastro.
  */
 @Entity

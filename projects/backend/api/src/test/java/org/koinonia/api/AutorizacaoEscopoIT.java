@@ -110,7 +110,7 @@ class AutorizacaoEscopoIT {
     @Order(4)
     void cienciaExigeAvisoVisivelParaOMembro() throws Exception {
         var avisoNorte = executar("POST", "/api/v1/unidades/" + NORTE + "/avisos",
-                Map.of("titulo", "Aviso fictício da congregação norte", "corpo", "Conteúdo fictício",
+                Map.of("titulo", "Aviso fictício da igreja norte", "corpo", "Conteúdo fictício",
                         "audiencia", "UNIDADE", "exigeCiencia", true, "validadeInicio", "2020-01-01"),
                 "dev:secretaria");
         assertThat(avisoNorte.statusCode()).isEqualTo(201);

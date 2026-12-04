@@ -2,24 +2,38 @@
 # que colide com outros projetos do desenvolvedor igualmente hospedados em pastas backend/.
 name: koinonia
 
-# Ambiente local da Fase 1: banco, api e worker compartilhando o mesmo jar de módulos.
-# Fixtures fictícias entram via FLYWAY_LOCATIONS com db/devseed.
+# Ambiente local canônico do backend: banco, api e worker compartilhando os módulos.
+# Fixtures fictícias entram apenas pela API via FLYWAY_LOCATIONS com db/devseed.
 services:
   db:
-    image: postgres:18
+    image: postgres:18.7
     environment:
       POSTGRES_USER: koinonia
       POSTGRES_PASSWORD: koinonia
       POSTGRES_DB: koinonia
     ports:
-      - "5432:5432"
+      - "127.0.0.1:15432:5432"
     volumes:
+      # PostgreSQL 18+ usa PGDATA em /var/lib/postgresql/18/docker.
+      # O volume precisa ser montado no diretório pai /var/lib/postgresql.
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U koinonia"]
+      test: ["CMD-SHELL", "pg_isready -U koinonia -d koinonia"]
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   api:
     build:
@@ -35,8 +49,27 @@ services:
       FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/devseed
       IDENTIDADE_PROVEDOR: dev
       SERVER_PORT: 8080
+      EMAIL_FALHAR: "${EMAIL_FALHAR:-false}"
     ports:
-      - "18080:8080"
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 192M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   worker:
     build:
@@ -45,13 +78,35 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      api:
+        condition: service_healthy
     environment:
       DATABASE_URL: jdbc:postgresql://db:5432/koinonia
       DATABASE_USER: koinonia
       DATABASE_PASSWORD: koinonia
-      FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/devseed
+      # A API é a única migradora no ambiente local. O worker depende da saúde
+      # dela para não validar/alterar o esquema em paralelo.
+      SPRING_FLYWAY_ENABLED: "false"
       IDENTIDADE_PROVEDOR: dev
-      EMAIL_FALHAR: "false"
+      EMAIL_FALHAR: "${EMAIL_FALHAR:-false}"
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/koinonia-worker-heartbeat && test $$(( $$(date +%s) - $$(date -r /tmp/koinonia-worker-heartbeat +%s) )) -lt 15"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 192M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   pgdata:

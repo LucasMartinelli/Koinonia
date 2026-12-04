@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
+import '../tenant/tenant_config.dart';
 import 'date_format.dart';
 import '../shared/app_icons.dart';
 
@@ -59,18 +60,20 @@ class EventDetailScreen extends ConsumerWidget {
                 slivers: [
                   SliverToBoxAdapter(
                     child: KdsHero(
+                      immersive: true,
+                      image: ref.watch(tenantConfigProvider).heroImage,
                       topClearance: KdsSpacingValues.s8,
                       eyebrow: event.kind.toUpperCase(),
                       title: event.title,
                       supportLine: [
-                        formatTime(event.start),
-                        if (event.end != null)
-                          l10n.eventScheduleUntil(formatTime(event.end!)),
-                        event.unitLabel,
+                        [
+                          formatTime(event.start),
+                          if (event.end != null)
+                            l10n.eventScheduleUntil(formatTime(event.end!)),
+                          event.unitLabel,
+                        ].join(' · '),
                         if (event.location != null) event.location!,
-                      ].join(' · '),
-                      monumentalNumber: formatDayNumber(event.start),
-                      monumentalLabel: formatMonthAbbrev(event.start),
+                      ].join('\n'),
                       heroTag: heroNamespace == null
                           ? null
                           : '$heroNamespace-event-${event.id}',
@@ -115,7 +118,6 @@ class _EventDetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 110),
@@ -135,11 +137,11 @@ class _EventDetailBody extends StatelessWidget {
               Expanded(child: _AddToCalendarButton(event: event)),
               const SizedBox(width: 12),
               SizedBox(
-                width: 56,
+                width: 52,
                 height: 52,
                 child: KdsPressable(
                   semanticLabel: l10n.eventShare,
-                  focusBorderRadius: BorderRadius.circular(16),
+                  focusBorderRadius: BorderRadius.circular(26),
                   onPressed: () {
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
@@ -149,10 +151,14 @@ class _EventDetailBody extends StatelessWidget {
                   },
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(16),
+                      color: Kds.interactiveColor(context)
+                          .withValues(alpha: 0.10),
+                      shape: BoxShape.circle,
                     ),
-                    child: Icon(AppIcons.shareNetwork, color: colors.primary),
+                    child: Icon(
+                      AppIcons.shareNetwork,
+                      color: Kds.interactiveColor(context),
+                    ),
                   ),
                 ),
               ),
@@ -221,7 +227,7 @@ class _EventDetailBody extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(AppIcons.mapPin, color: colors.primary),
+                Icon(AppIcons.mapPin, color: Kds.interactiveColor(context)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -260,7 +266,6 @@ class _ProgramRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,7 +277,7 @@ class _ProgramRow extends StatelessWidget {
               child: Text(
                 entry.time,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colors.primary,
+                  color: Kds.interactiveColor(context),
                   fontWeight: FontWeight.bold,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
@@ -286,7 +291,7 @@ class _ProgramRow extends StatelessWidget {
                 height: 9,
                 margin: const EdgeInsets.only(top: 15),
                 decoration: BoxDecoration(
-                  color: colors.primary,
+                  color: Kds.interactiveColor(context),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -341,12 +346,12 @@ class _AddToCalendarButtonState extends State<_AddToCalendarButton> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return switch (_state) {
-      _ActionState.idle => KdsSecondaryButton(
+      _ActionState.idle => KdsPrimaryButton(
         label: l10n.eventAddToCalendar,
         icon: AppIcons.calendarPlus,
         onPressed: _add,
       ),
-      _ActionState.sending => KdsSecondaryButton(
+      _ActionState.sending => KdsPrimaryButton(
         label: l10n.eventAddingToCalendar,
         icon: AppIcons.calendarPlus,
         onPressed: null,

@@ -1,7 +1,7 @@
 {
   "--color-brand-primary": "var(--adb-blue-600)",
   "--color-brand-primary-strong": "var(--adb-navy-900)",
-  "--color-brand-accent": "var(--adb-yellow-500)",
+  "--color-brand-accent": "var(--adb-orange-500)",
   "--color-brand-action-warm": "var(--adb-orange-500)",
   "--color-surface-canvas": "var(--adb-white)",
   "--color-surface-muted": "var(--adb-neutral-50)",

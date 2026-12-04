@@ -57,19 +57,10 @@ class ServingScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.tabServing,
-                        style: kdsTypeRolesOf(context).display.copyWith(
-                          fontSize: KdsTypographyValues.fontSizeDisplayMd,
-                          height: 1.05,
-                          letterSpacing: -0.9,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.servingSubtitle,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: Kds.of(context).textSecondary),
+                      KdsPageIntro(
+                        title: l10n.tabServing,
+                        subtitle: l10n.servingSubtitle,
+                        watermark: 'SV',
                       ),
                     ],
                   ),

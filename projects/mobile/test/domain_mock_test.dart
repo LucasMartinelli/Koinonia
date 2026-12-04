@@ -5,14 +5,14 @@ import 'package:koinonia_mobile/src/mock/repositories.dart';
 
 void main() {
   setUp(resetMockScaleFixtures);
-  test('estrutura fictícia representa sede, setor, congregações e ponto de pregação', () {
+  test('estrutura fictícia representa Sede do Ministério, Sede Setorial, igrejas e ponto de pregação', () {
     expect(
       mockUnits.map((u) => u.type),
       containsAll([
-        'sede ministerial',
-        'sede setorial',
-        'congregação',
-        'ponto de pregação',
+        'Sede do Ministério',
+        'Sede Setorial',
+        'Igreja',
+        'Ponto de Pregação',
       ]),
     );
     expect(mockUnitById('cong-esperanca').parentId, 'setor-norte');
@@ -77,7 +77,7 @@ void main() {
     expect(
       items.any((item) => item.id == 'ag-009'),
       isTrue,
-      reason: 'evento da sede setorial alcança a subárvore mesmo cancelado',
+      reason: 'evento da Sede Setorial alcança a subárvore mesmo cancelado',
     );
   });
 

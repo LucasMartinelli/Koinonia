@@ -11,8 +11,8 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
   selector: 'app-escalas-page',
   imports: [DatePipe, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
   template: `
-    <div class="page-header"><div><h1>Escalas</h1><p>Publicar, confirmar e substituir participantes — tudo apenas em memória.</p></div></div>
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
+    <div class="page-header"><div><h1>Escalas</h1><p>Publique, confirme e substitua participantes das escalas.</p></div></div>
+    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
     <section class="panel table-scroll">
       <table class="dense-table">
         <thead><tr><th>ID</th><th>Data</th><th>Evento</th><th>Função</th><th>Pessoa</th><th>Status</th><th class="num">Ações</th></tr></thead>
@@ -30,13 +30,13 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="muted">Nenhuma escala fictícia neste recorte. Um grupo sem escala exibe este estado vazio.</td></tr>
+            <tr><td colspan="7" class="muted">Nenhuma escala encontrada.</td></tr>
           }
         </tbody>
       </table>
     </section>
 
-    <p-dialog header="Detalhe da escala — simulação" [visible]="detail() !== null" (visibleChange)="!$event && detailId.set(null)" [modal]="true" [style]="{width: '38rem'}">
+    <p-dialog header="Detalhe da escala" [visible]="detail() !== null" (visibleChange)="!$event && detailId.set(null)" [modal]="true" [style]="{width: '38rem'}">
       @if (detail(); as scale) {
         <div class="form-grid">
           <p><strong>Evento</strong><br>{{ scale.evento }}</p>
@@ -50,18 +50,18 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         </div>
 
         <section class="detail-section">
-          <h3>Outras atribuições do mesmo evento no recorte</h3>
+          <h3>Outras atribuições do mesmo evento</h3>
           @for (other of siblingsOf(scale); track other.id) {
             <p class="detail-line"><span class="mono">{{ other.id }}</span> {{ other.funcao }} — {{ other.pessoa }} (<ko-tag [value]="other.status" [severity]="other.status === 'confirmada' ? 'success' : other.status === 'substituicao' ? 'danger' : other.status === 'cancelada' ? 'secondary' : 'warn'" />)</p>
           } @empty {
-            <p class="muted">Nenhuma outra atribuição fictícia para este evento no recorte.</p>
+            <p class="muted">Nenhuma outra atribuição para este evento.</p>
           }
         </section>
 
         <section class="detail-section">
-          <h3>Ações simuladas</h3>
+          <h3>Ações</h3>
           @if (!scale.publicada) {
-            <p class="muted">A escala ainda é rascunho: publicar tornaria a escala visível aos participantes fictícios.</p>
+            <p class="muted">A escala ainda é rascunho; publique para torná-la visível aos participantes.</p>
           }
           <div class="header-actions">
             <ko-button label="Publicar escala" [disabled]="scale.publicada || scale.status === 'cancelada'" (clicked)="data.publishScale(scale.id); refreshDetail()" />
@@ -70,13 +70,13 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
 
           <form class="substitute-form" (submit)="submitSubstitution(); $event.preventDefault()">
             <div class="field">
-              <label for="substitute-select">Substituir por pessoa ativa do recorte (mesma unidade primeiro)</label>
+              <label for="substitute-select">Substituir por pessoa ativa (mesma unidade primeiro)</label>
               <select id="substitute-select" [formControl]="substituteControl">
-                <option value="" disabled>Selecione o substituto fictício…</option>
+                <option value="" disabled>Selecione o substituto…</option>
                 @for (candidate of candidates(); track candidate.id) { <option [value]="candidate.id">{{ candidate.nome }} — {{ candidate.id }} · {{ candidate.papel }}{{ candidate.unidadeId === scale.unidadeId ? ' · mesma unidade' : '' }}</option> }
               </select>
             </div>
-            <ko-button label="Simular substituição" severity="danger" appearance="outlined" type="submit" [disabled]="substituteControl.invalid || scale.status === 'cancelada'" />
+            <ko-button label="Substituir participante" severity="danger" appearance="outlined" type="submit" [disabled]="substituteControl.invalid || scale.status === 'cancelada'" />
           </form>
         </section>
       }

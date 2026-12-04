@@ -19,7 +19,6 @@ class ProfileScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final session = ref.watch(sessionProvider);
     final simulateFailure = ref.watch(simulateFailureProvider);
-    final colors = Theme.of(context).colorScheme;
     final kds = Kds.of(context);
     final personaLabel = switch (session.persona) {
       Persona.visitor => l10n.personaVisitor,
@@ -39,69 +38,9 @@ class ProfileScreen extends ConsumerWidget {
           112,
         ),
         children: [
-          Text(
-            l10n.profileTitle,
-            style: kdsTypeRolesOf(context).display.copyWith(
-              fontSize: KdsTypographyValues.fontSizeDisplayMd,
-              height: 1.05,
-              letterSpacing: -0.9,
-            ),
-          ),
+          KdsPageIntro(title: l10n.profileTitle, watermark: 'PF'),
           const SizedBox(height: KdsSpacingValues.s6),
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: colors.primary,
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 62,
-                  height: 62,
-                  decoration: BoxDecoration(
-                    color: colors.onPrimary.withValues(alpha: 0.13),
-                    borderRadius: BorderRadius.circular(21),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    session.displayName.characters.first,
-                    style: kdsTypeRolesOf(context).display
-                        .copyWith(color: kds.brandAccent, fontSize: 30),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        session.displayName,
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(color: colors.onPrimary, height: 1.1),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        personaLabel,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onPrimary.withValues(alpha: 0.72),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${l10n.profileMembershipUnit}: ${session.primaryUnit.name}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onPrimary.withValues(alpha: 0.72),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _MembershipCard(session: session, personaLabel: personaLabel),
           KdsSectionHeader(title: l10n.profileSection),
           _SettingsGroup(
             children: [
@@ -157,7 +96,7 @@ class ProfileScreen extends ConsumerWidget {
                       ? Icon(
                           AppIcons.checkCircleFill,
                           size: 20,
-                          color: colors.primary,
+                          color: Kds.interactiveColor(context),
                         )
                       : const SizedBox(width: 20),
                   onTap: () =>
@@ -206,9 +145,8 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(KdsSpacingValues.s5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
+            shrinkWrap: true,
             children: [
               Text(
                 l10n.profileMembershipUnit,
@@ -244,9 +182,8 @@ class ProfileScreen extends ConsumerWidget {
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(KdsSpacingValues.s5),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
+            shrinkWrap: true,
             children: [
               Text(
                 l10n.personaPickerTitle,
@@ -282,6 +219,107 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
+class _MembershipCard extends StatelessWidget {
+  const _MembershipCard({required this.session, required this.personaLabel});
+
+  final MockSession session;
+  final String personaLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final kds = Kds.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final inverse = colors.onInverseSurface;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(32),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              kds.surfaceInverse,
+              Color.lerp(kds.surfaceInverse, colors.primary, 0.48)!,
+            ],
+          ),
+        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 58,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: inverse.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          session.displayName.characters.first.toUpperCase(),
+                          style: kdsTypeRolesOf(context).display.copyWith(
+                            color: inverse,
+                            fontSize: 29,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              personaLabel.toUpperCase(),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: inverse.withValues(alpha: 0.72),
+                                    letterSpacing: 1.25,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              session.displayName,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    color: inverse,
+                                    fontSize: 25,
+                                    height: 1.04,
+                                    letterSpacing: -0.55,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    '${l10n.profileMembershipUnit}: ${session.primaryUnit.name}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: inverse.withValues(alpha: 0.76),
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ConcessionsGroup extends StatelessWidget {
   const _ConcessionsGroup({required this.session});
 
@@ -290,13 +328,12 @@ class _ConcessionsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
     final concessions = session.activeConcessions;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: kds.surfaceMuted.withValues(alpha: 0.58),
+        color: kds.surfaceMuted,
         borderRadius: BorderRadius.circular(24),
       ),
       child: concessions.isEmpty
@@ -317,7 +354,7 @@ class _ConcessionsGroup extends StatelessWidget {
                         Icon(
                           AppIcons.userCircle,
                           size: 21,
-                          color: colors.primary,
+                          color: Kds.interactiveColor(context),
                         ),
                         const SizedBox(width: 11),
                         Expanded(
@@ -366,7 +403,7 @@ class _SecretarialRequestsGroup extends ConsumerWidget {
       ),
       data: (items) => Container(
         decoration: BoxDecoration(
-          color: kds.surfaceMuted.withValues(alpha: 0.58),
+          color: kds.surfaceMuted,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
@@ -400,7 +437,7 @@ class _SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Kds.of(context).surfaceMuted.withValues(alpha: 0.58),
+        color: Kds.of(context).surfaceMuted,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(children: children),
@@ -426,7 +463,6 @@ class _SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(24),
@@ -434,7 +470,16 @@ class _SettingsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: colors.primary),
+            Container(
+              width: 42,
+              height: 50,
+              decoration: BoxDecoration(
+                color: Kds.interactiveColor(context).withValues(alpha: 0.085),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 20, color: Kds.interactiveColor(context)),
+            ),
             const SizedBox(width: 13),
             Expanded(
               child: Column(

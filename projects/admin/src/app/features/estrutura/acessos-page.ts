@@ -14,31 +14,31 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
   imports: [ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
   template: `
     <div class="page-header">
-      <div><h1>Acessos</h1><p>Concessões fictícias com papel, escopo, vigência e sensibilidade.</p></div>
+      <div><h1>Acessos</h1><p>Concessões com perfil, alcance, vigência e sensibilidade.</p></div>
       <div class="header-actions"><ko-button label="Conceder acesso" appearance="outlined" (clicked)="newOpen.set(true)" /></div>
     </div>
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
+    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
 
     <div class="grid-2 grid-2--wide">
       <section class="panel table-scroll">
-        <table class="dense-table"><thead><tr><th>ID</th><th>Pessoa</th><th>Papel de software</th><th>Unidade</th><th>Vigência</th><th>Sensibilidade</th><th class="num">Ações</th></tr></thead><tbody>
+        <table class="dense-table"><thead><tr><th>ID</th><th>Pessoa</th><th>Perfil de acesso</th><th>Unidade</th><th>Vigência</th><th>Sensibilidade</th><th class="num">Ações</th></tr></thead><tbody>
           @for (grant of data.accesses(); track grant.id) {
             <tr>
               <td class="mono">{{ grant.id }}</td>
               <td><strong>{{ grant.pessoa }}</strong><br><small class="muted">cargo: {{ cargoOf(grant.pessoaId) }}</small></td>
-              <td>{{ grant.papel }}<br><small class="muted">{{ menuPreview(grant.papel).length }} áreas de menu</small></td>
+              <td>{{ grant.papel }}<br><small class="muted">{{ menuPreview(grant.papel).length }} áreas liberadas</small></td>
               <td>{{ data.unitName(grant.unidadeId) }}<br><small class="muted">{{ data.departmentName(grant.departamentoId) }}</small></td><td class="mono">{{ vigenciaLabel(grant) }}</td>
               <td><ko-tag [value]="grant.sensibilidade" [severity]="grant.sensibilidade === 'restrita' ? 'danger' : 'info'" /></td>
               <td class="row-actions"><ko-button label="Revogar" size="small" appearance="text" severity="danger" [disabled]="!context.can('acessos:revogar')" (clicked)="data.revokeAccess(grant.id)" /></td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="muted">Nenhuma concessão fictícia neste recorte.</td></tr>
+            <tr><td colspan="7" class="muted">Nenhuma concessão encontrada.</td></tr>
           }
         </tbody></table>
       </section>
 
       <section class="panel">
-        <header class="panel__header"><h2>Trilha fictícia de auditoria</h2><span class="mono">{{ data.auditTrail().length }} eventos</span></header>
+        <header class="panel__header"><h2>Trilha de auditoria</h2><span class="mono">{{ data.auditTrail().length }} eventos</span></header>
         <div class="panel__body audit-body">
           @for (event of data.auditTrail(); track event.id) {
             <article class="audit-event">
@@ -47,24 +47,24 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               <small class="mono">{{ event.id }} · {{ event.data }} · {{ event.ator }}</small>
             </article>
           } @empty {
-            <p class="muted">Nenhum evento registrado nesta sessão. Conceder, revogar, aprovar, devolver ou estornar registra um evento fictício aqui.</p>
+            <p class="muted">Nenhum evento registrado. Conceder, revogar, aprovar, devolver ou estornar registra um evento aqui.</p>
           }
         </div>
       </section>
     </div>
 
-    <section class="panel panel--institucional"><header class="panel__header"><h2>Leitura institucional</h2></header><div class="panel__body"><p><strong>Cargo eclesiástico</strong> e <strong>papel de software</strong> são conceitos separados: uma pessoa pode ser “Membro” no cargo e receber “Tesouraria local” no sistema — e o contrário não acontece automaticamente. A concessão abaixo simula como o menu daquela pessoa mudaria; ela não altera o perfil atualmente selecionado no shell.</p></div></section>
+    <section class="panel panel--institucional"><header class="panel__header"><h2>Cargo e acesso</h2></header><div class="panel__body"><p><strong>Cargo eclesiástico</strong> e <strong>perfil de acesso</strong> são coisas diferentes: uma pessoa pode ser “Membro” no cargo e receber “Tesouraria local” no sistema — e o contrário não acontece automaticamente. A concessão define apenas as áreas que essa pessoa poderá usar.</p></div></section>
 
-    <p-dialog header="Conceder acesso — simulação" [(visible)]="newOpen" [modal]="true" [style]="{width: '40rem'}">
+    <p-dialog header="Conceder acesso" [(visible)]="newOpen" [modal]="true" [style]="{width: '40rem'}">
       <form [formGroup]="form" (ngSubmit)="submitGrant()" class="form-grid">
         <div class="field form-wide">
-          <label for="grant-person">Pessoa fictícia</label>
+          <label for="grant-person">Pessoa</label>
           <select id="grant-person" formControlName="pessoaId">
             @for (person of data.people(); track person.id) { <option [value]="person.id">{{ person.nome }} — {{ person.id }} · cargo: {{ person.papel }}</option> }
           </select>
         </div>
         <div class="field">
-          <label for="grant-role">Papel de software</label>
+          <label for="grant-role">Perfil de acesso</label>
           <select id="grant-role" formControlName="papel">
             @for (role of roles; track role) { <option [value]="role">{{ role }}</option> }
           </select>
@@ -75,7 +75,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         </div>
         <div class="field">
           <label for="grant-department">Departamento</label>
-          <select id="grant-department" formControlName="departamentoId"><option value="">Sem recorte departamental</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select>
+          <select id="grant-department" formControlName="departamentoId"><option value="">Sem departamento específico</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select>
         </div>
         <div class="field">
           <label for="grant-sensitivity">Sensibilidade</label>
@@ -92,7 +92,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         </div>
 
         <aside class="preview form-wide" aria-live="polite">
-          <h3>Como o menu dessa pessoa mudaria</h3>
+          <h3>Áreas que serão liberadas</h3>
           <p class="muted">
             Cargo eclesiástico declarado: <strong>{{ cargoOf(form.controls.pessoaId.value) }}</strong> — não muda com esta concessão.
           </p>
@@ -100,23 +100,23 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
             @for (item of menuPreview(form.controls.papel.value); track item) {
               <span class="preview-chip">{{ item }}</span>
             } @empty {
-              <span class="muted">Este papel não destrava áreas de menu no mock.</span>
+              <span class="muted">Este perfil não libera nenhuma área.</span>
             }
           </div>
           @if (form.controls.sensibilidade.value === 'restrita') {
-            <p class="preview-warning">Sensibilidade restrita: na implementação real exigiria MFA/step-up e revisão periódica de acesso.</p>
+            <p class="preview-warning">Sensibilidade restrita: exige verificação adicional e revisão periódica de acesso.</p>
           }
         </aside>
 
-        <p class="muted form-wide">A concessão é adicionada somente em memória e registrada na trilha fictícia.</p>
-        <div class="form-wide"><ko-button label="Simular concessão" type="submit" [disabled]="form.invalid" /></div>
+        <p class="muted form-wide">A concessão é registrada na trilha de auditoria.</p>
+        <div class="form-wide"><ko-button label="Confirmar concessão" type="submit" [disabled]="form.invalid" /></div>
       </form>
     </p-dialog>
   `,
   styles: [`
-    .grid-2--wide{grid-template-columns:1.6fr 1fr;margin-bottom:var(--space-4)}
+    .grid-2--wide{grid-template-columns:minmax(0,1fr);margin-bottom:var(--space-4)}
     .audit-body{display:grid;gap:var(--space-3);max-height:26rem;overflow:auto}
-    .audit-event{border-left:2px solid var(--color-brand-primary);padding-left:var(--space-3)}
+    .audit-event{padding-bottom:var(--space-3);border-bottom:1px solid color-mix(in srgb, var(--color-border-subtle) 76%, transparent)}
     .audit-event p{margin:2px 0;font-size:13px}
     .audit-event small{color:var(--color-text-secondary)}
     .panel--institucional{margin-bottom:var(--space-4)}
@@ -152,7 +152,7 @@ export class AcessosPage {
   }
 
   cargoOf(pessoaId: string): string {
-    return this.data.people().find(person => person.id === pessoaId)?.papel ?? 'não vinculado às fixtures';
+    return this.data.people().find(person => person.id === pessoaId)?.papel ?? 'sem cargo cadastrado';
   }
 
   vigenciaLabel(grant: { vigenciaInicio: string; vigenciaFim?: string }): string {
@@ -171,7 +171,7 @@ export class AcessosPage {
     }
     this.form.controls.vigenciaFim.setErrors(null);
     this.stepup.require(
-      `Conceder o papel "${values.papel}" com sensibilidade ${values.sensibilidade}`,
+      `Conceder o perfil "${values.papel}" com sensibilidade ${values.sensibilidade}`,
       () => {
         this.data.grantAccess({ ...values, vigenciaFim: values.vigenciaFim || undefined });
         this.newOpen.set(false);

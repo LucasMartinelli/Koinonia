@@ -13,7 +13,7 @@ interface BarRow {
 @Component({
   selector: 'app-relatorios-page',
   template: `
-    <div class="page-header"><div><h1>Relatórios</h1><p>Indicadores computados das fixtures no recorte atual — reagem à troca de unidade e às mutações em memória.</p></div></div>
+    <div class="page-header"><div><h1>Relatórios</h1><p>Indicadores de pessoas, solicitações, tesouraria e comunicação.</p></div></div>
 
     <div class="grid-2">
       @if (context.can('pessoas')) { <section class="panel">
@@ -21,7 +21,7 @@ interface BarRow {
         <div class="panel__body bar-list">
           @for (row of pessoasPorUnidade(); track row.label) {
             <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.value }}</span></div>
-          } @empty { <p class="muted">Sem pessoas no recorte.</p> }
+          } @empty { <p class="muted">Sem pessoas.</p> }
         </div>
       </section> }
 
@@ -30,16 +30,16 @@ interface BarRow {
         <div class="panel__body bar-list">
           @for (row of solicitacoesPorStatus(); track row.label) {
             <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill bar-fill--warn" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.value }}</span></div>
-          } @empty { <p class="muted">Sem solicitações no recorte.</p> }
+          } @empty { <p class="muted">Sem solicitações.</p> }
         </div>
       </section> }
 
       @if (context.can('tesouraria')) { <section class="panel">
-        <header class="panel__header"><h2>Tesouraria por categoria</h2><span class="mono">valores externos elegíveis</span></header>
+        <header class="panel__header"><h2>Tesouraria por categoria</h2><span class="mono">sem repasses internos</span></header>
         <div class="panel__body bar-list">
           @for (row of tesourariaPorCategoria(); track row.label) {
             <div class="bar-row"><span class="bar-label">{{ row.label }}</span><div class="bar-track"><span class="bar-fill bar-fill--money" [style.width.%]="row.pct"></span></div><span class="bar-value">{{ row.hint }}</span></div>
-          } @empty { <p class="muted">Sem lançamentos no recorte.</p> }
+          } @empty { <p class="muted">Sem lançamentos.</p> }
         </div>
       </section> }
 
@@ -54,7 +54,7 @@ interface BarRow {
     </div>
 
     <section class="panel">
-      <div class="panel__body"><p class="muted" style="margin:0"><strong>Origem:</strong> fixtures fictícias · <strong>atualizado em:</strong> 03/12/2026 · <strong>cobertura mínima:</strong> {{ coberturaUnidades() }} de {{ unidadesOperacionaisNoRecorte() }} unidade(s) operacionais com algum dado no recorte — não equivale a prestação completa. Pessoas são contadas pela unidade operacional atual; sedes setoriais aparecem separadas dos agrupamentos administrativos. Repasses internos ficam fora da tesouraria consolidada. Exportação CSV/PDF fica fora do mock.</p></div>
+      <div class="panel__body"><p class="muted" style="margin:0"><strong>Origem:</strong> registros operacionais · <strong>atualizado em:</strong> 03/12/2026 · <strong>cobertura:</strong> {{ coberturaUnidades() }} de {{ unidadesOperacionaisNoRecorte() }} igrejas com registros. Pessoas são contadas pela igreja atual; repasses internos ficam fora da tesouraria consolidada.</p></div>
     </section>
   `,
   styles: [`
@@ -63,9 +63,7 @@ interface BarRow {
     .bar-label{color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bar-track{height:9px;border-radius:5px;background:var(--color-surface-muted);overflow:hidden}
     .bar-fill{display:block;height:100%;background:var(--color-brand-primary);border-radius:5px}
-    .bar-fill--warn{background:var(--color-status-warning,var(--color-brand-primary))}
-    .bar-fill--money{background:var(--color-status-success)}
-    .bar-fill--info{background:var(--color-brand-primary-strong)}
+    .bar-fill--warn,.bar-fill--money,.bar-fill--info{background:var(--color-brand-primary)}
     .bar-value{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -118,7 +116,7 @@ export class RelatoriosPage {
   });
 
   readonly unidadesOperacionaisNoRecorte = computed(() =>
-    UNITS.filter(unit => unit.operacional && unit.tipo === 'congregacao' && this.context.isUnitInCurrentScope(unit.id)).length
+    UNITS.filter(unit => unit.operacional && unit.tipo === 'igreja' && this.context.isUnitInCurrentScope(unit.id)).length
   );
 
   readonly operacao = computed(() => {
@@ -130,7 +128,7 @@ export class RelatoriosPage {
     const rows: BarRow[] = [
       { label: 'Escalas confirmadas', value: confirmadas, pct: Math.round((confirmadas / total) * 100), hint: `${confirmadas}/${scales.length}` },
       { label: 'Ciência média de avisos', value: cienciaMedia, pct: cienciaMedia, hint: `${cienciaMedia}%` },
-      { label: 'Eventos no recorte', value: this.data.events().length },
+      { label: 'Eventos', value: this.data.events().length },
       { label: 'Grupos ativos', value: this.data.groups().length }
     ];
     return rows;

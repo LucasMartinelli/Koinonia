@@ -2,6 +2,7 @@
 
 > **Status:** proposta para validação
 > **Data:** 2026-12-02
+> **Última revisão:** 2026-12-03 — inclusão da Trilha P e das decisões D-0024 a D-0029
 > **Documentos relacionados:** [Arquitetura de alto nível](../03-especificacoes/tecnicas/spec-tecnica-arquitetura-alto-nivel-mvp.md) · [ADR-0001 — backoffice único e modular](../04-decisoes/adr-0001-backoffice-unico-modular.md) · [Spec do backoffice mockado](../03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md) · [PRD](../02-produto/prd-plataforma-integrada.md) · [Concepção funcional](../02-produto/concepcao-funcional-consolidada.md) · [Log de decisões](../04-decisoes/decision-log.md)
 
 Este plano descreve como criar o **backend** do Koinonia e integrá-lo aos clientes que já estão nascendo: a estrutura do projeto, a modularização interna, o mapeamento dos domínios e funcionalidades do piloto para módulos de código e as fases de construção em fatias verticais ponta a ponta.
@@ -17,7 +18,8 @@ Este plano descreve como criar o **backend** do Koinonia e integrá-lo aos clien
 3. **API e worker como processos separados compartilhando um jar de módulos.** Duas aplicações Spring Boot que compartilham contratos e operações de domínio, sem código duplicado.
 4. **Contrato primeiro, convergência por fatia.** O OpenAPI de `/api/v1` é a espinha compartilhada: nasce dos contratos de dados dos mocks, gera os clientes TypeScript e Dart, e cada fatia vertical do backend troca um repositório mockado pelo real.
 5. **Fatias verticais, nunca camadas horizontais.** Cada fase entrega uma jornada utilizável atravessando banco, API, contrato e ao menos um cliente. Não existe fase "construir todo o banco" ou "construir toda a API" sem consumidor.
-6. **A primeira jornada é a da spec:** cadastro no painel → escala publicada → confirmação no app → pendência atualizada, com duas congregações fictícias. Critérios: resposta única após repetição, isolamento entre unidades e funcionamento durante falha de e-mail.
+6. **A primeira jornada é a da spec:** cadastro no painel → escala publicada → confirmação no app → pendência atualizada, com duas igrejas fictícias. Critérios: resposta única após repetição, isolamento entre unidades e funcionamento durante falha de e-mail.
+7. **Capacidades de plataforma são projetadas desde o início.** Comunicação direta, feed/interações, compartilhamento de recursos, Bíblia/Harpa, IA assistiva, transmissão/mídia, pagamentos, exportação contábil e operação com conexão instável não viram produtos completos no primeiro ciclo, mas recebem portas, restrições, decisões pendentes e fatias mínimas de validação. “Não construir o produto completo agora” não pode significar ignorar a capacidade no modelo, no discovery ou no roadmap público.
 
 ## 2. Estrutura do monorepo
 
@@ -51,7 +53,7 @@ koinonia/
 
 **Por que um único jar de módulos e não um módulo Maven por domínio.** A fronteira entre domínios é garantida por testes de arquitetura (ArchUnit + Spring Modulith) na CI, com custo zero de build. Módulo Maven por domínio só se justifica quando um domínio precisar de ciclo de release ou deploy independente — aí a extração é barata porque as fronteiras já estavam sendo verificadas.
 
-**Nota sobre fixtures.** Hoje existem duas fontes de dados fictícios convergentes: as fixtures dos mocks (TypeScript/Dart, efêmeras, para validação de navegação) e as fixtures de banco (`db/fixtures`, persistentes, para a jornada real). Elas não precisam ser idênticas, mas devem compartilhar a mesma estrutura institucional fictícia — mesmo setor, mesmas congregações — para que a transição mock→real não confunda os validadores.
+**Nota sobre fixtures.** Hoje existem duas fontes de dados fictícios convergentes: as fixtures dos mocks (TypeScript/Dart, efêmeras, para validação de navegação) e as fixtures de banco (`db/fixtures`, persistentes, para a jornada real). Elas não precisam ser idênticas, mas devem compartilhar a mesma estrutura institucional fictícia — mesmo setor, mesmas igrejas — para que a transição mock→real não confunda os validadores.
 
 ## 3. Modularização interna do backend
 
@@ -107,8 +109,12 @@ Disciplinas verificadas em teste de arquitetura:
 |---|---|---|
 | `IdentityProviderPort` | Firebase Admin SDK | Keycloak, se a residência de dados nos EUA for recusada (spec §Identidade) |
 | `ArquivoStoragePort` | Cloudflare R2 (API S3) | outro object storage S3-compatível |
-| `NotificacaoPort` | e-mail transacional | push/WhatsApp oficial em ondas futuras |
+| `NotificacaoPort` | e-mail/log transacional na Fase 1; evoluir o contrato para canal, template, preferência e deep link controlado | WhatsApp oficial/push como canais adicionais, mantendo caixa de avisos como referência |
 | `ConfigMinisterialPort` | pacote Belém em `packages/config-ministerio` | qualquer ministério — a segunda config fictícia dos testes prova a substituibilidade |
+| `PagamentoContribuicaoPort` | sandbox/provedor externo, sem dinheiro real no piloto | checkout, recorrência e conciliação de F24 quando homologados |
+| `ExportacaoContabilPort` | layout CSV/planilha validado com tesouraria e contador | integração contábil ou API quando houver fornecedor definido |
+| `ConteudoLicenciadoPort` | metadados, deep links e incorporação de provedores existentes | fontes licenciadas de Bíblia/Harpa, mídia e catálogo de pregações |
+| `IAAssistivaPort` | desabilitada por feature flag; experimento com dados fictícios | provedor aprovado após limites de privacidade, revisão humana e finalidade |
 
 O teste de adaptabilidade da spec vira simplesmente um segundo adapter de `ConfigMinisterialPort` carregado nos testes — prova de que o núcleo não depende de Belém.
 
@@ -147,7 +153,7 @@ Sem broker de mensageria no piloto: a fila é tabela no PostgreSQL gravada na tr
 
 ## 4. Rastreabilidade: domínios e features → módulos de código
 
-Escopo do piloto conforme PRD §6.2 e concepção §10.3. Features P1/P2 ficam no catálogo — os módulos já nascem com lugar para elas, mas **nada de P1 entra antes da homologação do piloto**. Tesouraria aparece no mock do backoffice para validação de navegação (spec do mock §2), mas **não recebe backend** neste plano.
+Escopo do piloto conforme PRD §6.2 e concepção §10.3. Features P1/P2 não entram como produtos completos antes da homologação do núcleo. Ao mesmo tempo, capacidades de plataforma que os concorrentes já transformaram em expectativa de mercado passam a ter **fatias mínimas, discovery e preparação arquitetural desde o início**, sem esperar o encerramento do núcleo administrativo. Tesouraria aparece no mock do backoffice para validação de navegação (spec do mock §2); backend financeiro real continua condicionado a homologação, fonte oficial e responsabilidade institucional.
 
 | Domínio do produto | Features do piloto | Módulo de código | Fase |
 |---|---|---|---|
@@ -162,7 +168,21 @@ Escopo do piloto conforme PRD §6.2 e concepção §10.3. Features P1/P2 ficam n
 | M14 segurança e continuidade | F34, F35 básico | transversal (`nucleo-comum` + ops) | 6 |
 | Adaptação ministerial | restrição de desenho, D-0011 | `config-ministerial` | desde a 1 |
 
-Fora do primeiro corte (concepção §10.5): tesouraria real, check-in infantil, pregadores, acervo/kits, patrimônio, missões, operação comercial. Os módulos M04/M07/M08/M10–M13/M15 **não recebem código** neste plano.
+Os módulos M04/M07/M08/M10–M13/M15 **não recebem implementação completa** neste plano: tesouraria real, check-in infantil, pregadores, acervo editorial amplo, patrimônio, missões e operação comercial continuam condicionados à homologação do núcleo e às decisões institucionais. Isso não elimina as capacidades adjacentes abaixo, que entram como presença mínima controlada, experimento ou discovery.
+
+| Capacidade adjacente | Presença mínima no primeiro ciclo | Limite explícito | Preparação arquitetural |
+|---|---|---|---|
+| WhatsApp e notificações | Um aviso transacional crítico — por exemplo publicação/alteração de escala ou mudança de status de solicitação — validado em sandbox ou por fallback de link controlado | Não é chat geral nem disparo em massa sem opt-in, templates e custo aprovados | `NotificacaoPort` multicanal, chave de idempotência, preferências, auditoria e caixa de avisos como referência |
+| Chat/mensagens contextuais | Protótipo ou experimento restrito a um contexto operacional, como escala ou solicitação da secretaria | Não é chat aberto, rede social nem substituto do WhatsApp pessoal | Conversa vinculada a recurso/contexto, participantes por permissão, moderação, retenção e auditoria |
+| Feed/interações sociais | Feed institucional formado por avisos, agenda e conteúdos; avaliar reações/comentários em experimento controlado | Não é rede social aberta nem canal sem moderação | Publicações já possuem proprietário, audiência e vigência; interações precisam de moderação e finalidade |
+| Marketplace/compartilhamento | Catálogo interno e curado de kits/recursos entre igrejas, começando por reutilização de material real | Não é marketplace público, de profissionais ou de cachês | Curadoria, autoria, licença/autorização, publicação por audiência e rastreabilidade |
+| Transmissão e mídia | Centralizar transmissão existente por link/incorporação e catálogo mínimo de conteúdos oficiais | Não é infraestrutura própria de vídeo nem armazenamento pesado irrestrito | Metadados de conteúdo, provedor externo, audiência, validade, direitos de uso e limites de storage |
+| Bíblia/Harpa | Referências e deep links para fontes autorizadas; avaliar licenciamento antes de qualquer catálogo interno | Não copiar, raspar ou redistribuir conteúdo protegido como se fosse próprio | `ConteudoLicenciadoPort`, fonte, versão, licença, autoria e restrições de exibição |
+| IA assistiva | Experimento privado de apoio a estudo/sermão com dados fictícios e revisão humana | Não avalia fé, disciplina, contribuições, risco de afastamento nem decide atendimento pastoral | `IAAssistivaPort` desabilitada por feature flag, provedor configurável, logs mínimos e bloqueio de dados sensíveis |
+| Pagamentos e contabilidade | Sandbox de contribuição/pagamento, webhook simulado e layout de exportação contábil validado com tesouraria/contador | Não movimenta dinheiro real nem substitui contabilidade sem homologação | `PagamentoContribuicaoPort`, `ExportacaoContabilPort`, valores em centavos, idempotência e conciliação |
+| Operação com conexão instável | Cache de conteúdo público, rascunho seguro e retomada explícita em uma jornada do membro | Não é sincronização offline universal nem confirmação local de ação crítica | Estados pendentes, versão/concorrência, chaves de idempotência e política de conflito por rotina |
+
+A Trilha P da seção 6 operacionaliza essas fatias. Cada uma precisa produzir evidência de uso, custo, risco e decisão — continuar, integrar, adiar ou descartar — antes de virar compromisso de produto completo.
 
 ## 5. Modelo de dados inicial
 
@@ -188,6 +208,8 @@ Mínimo para as fases 1–3; cada tabela pertence a um módulo e carrega `organi
 | `lote_importacao` / `item_importacao` | importacao | origem, prévia, estado, duplicados candidatos, reversão — fase 2 |
 | `documento` / `solicitacao` | secretaria | fase 5, conforme rotina escolhida |
 
+A Trilha P não exige antecipar um modelo completo de módulos futuros, mas algumas extensões mínimas devem entrar junto com suas fatias: preferência/opt-in e envio de notificação por canal para P2; conteúdo externo com provedor, fonte, licença, audiência e validade para P3/P6; intenção de pagamento/webhook e layout de exportação apenas em sandbox para P5; interação contextual vinculada a recurso, audiência e moderação para P7. Bíblia/Harpa e mídias licenciadas são representadas por referência e metadados, não por cópia de obra protegida.
+
 Flyway em sequência única — **implementado em `projects/backend/modules/src/main/resources/db/migration/`** (as migrações viajam no jar dos módulos e o Flyway roda dentro das aplicações, sem montagem de SQL no compose; a estrutura `db/migrations` na raiz não é usada), descrição prefixada pelo módulo (`V007__estrutura_relacao_unidade.sql`); Hibernate em modo validate. Configuração ministerial versionada fora das migrações do núcleo — migrações nunca dependem de dados Belém.
 
 ## 6. Fases de implementação
@@ -210,12 +232,12 @@ As fases do backend correm **em paralelo** às fases dos mocks (spec do backoffi
 
 ### Fase 1 — Walking skeleton: a primeira jornada técnica
 
-**Objetivo:** provar cadastro no painel → escala publicada → confirmação no app → pendência atualizada, com duas congregações fictícias. É a primeira entrega técnica da spec de alto nível.
+**Objetivo:** provar cadastro no painel → escala publicada → confirmação no app → pendência atualizada, com duas igrejas fictícias. É a primeira entrega técnica da spec de alto nível.
 
 Backend:
 - [ ] migrações das tabelas da fase 1 (ver §5) + fixtures de banco alinhadas à estrutura fictícia dos mocks
 - [ ] `identidade-acesso`: verificação de ID token/sessão Firebase, conta com UUID interno, concessões, contexto institucional explícito, endpoint de capabilities efetivas ⇄
-- [ ] `estrutura-institucional`: árvore mínima organização → setor → congregações; sede setorial como unidade local com função adicional, sem duplicar cadastro
+- [ ] `estrutura-institucional`: árvore mínima organização → setor → igrejas; Sede Setorial como unidade local com função adicional, sem duplicar cadastro
 - [ ] `pessoas`: cadastro mínimo pela API (sem importação ainda)
 - [ ] `grupos-escalas`: criar grupo, escala manual, publicar, confirmar/recusar — idempotente, concorrência otimista, alerta de conflito sem revelar compromisso privado
 - [ ] `nucleo-comum`: outbox + worker de e-mail com retentativa por chave; auditoria mínima
@@ -227,7 +249,7 @@ Convergência com os clientes ⇄:
 
 Testes da jornada (os três critérios da spec):
 - [ ] repetir a mesma confirmação mantém uma única resposta
-- [ ] conta da congregação A não lê nem escreve na congregação B — teste de isolamento automatizado
+- [ ] conta da igreja A não lê nem escreve na igreja B — teste de isolamento automatizado
 - [ ] falha do e-mail não bloqueia nem desfaz a confirmação; caixa de avisos como referência
 - [ ] segunda config ministerial fictícia roda os mesmos testes sem alterar núcleo
 
@@ -262,9 +284,25 @@ Testes da jornada (os três critérios da spec):
 
 **Critério de saída:** coordenador de setor acompanha pendências sem abrir fichas não autorizadas (teste de isolamento); indicadores mostram completude em vez de aparentar precisão.
 
+### Trilha P — Capacidades de plataforma desde o início
+
+**Objetivo:** impedir que chat/comunicação direta, interações sociais, compartilhamento de recursos, Bíblia/Harpa, IA assistiva, transmissão/mídia, pagamentos, contabilidade e operação com conexão instável sejam tratados como omissões. A preparação de contratos começa já na Fase 1 pela Trilha E do plano de fechamento; os experimentos e fatias desta Trilha P correm em paralelo às Fases 3–6. Em nenhum caso essas capacidades viram produtos completos nem bloqueiam a homologação do núcleo.
+
+- [ ] **P1. Discovery paralelo:** levantar uso atual, expectativa, custo, licenças, riscos e responsáveis para cada capacidade; alimentar as decisões D-0024 a D-0029.
+- [ ] **P2. WhatsApp transacional:** provar um aviso crítico em sandbox ou fallback de link controlado, medindo opt-in, entrega, custo, responsável editorial e utilidade real; caixa de avisos continua como referência.
+- [ ] **P3. Transmissão e mídia mínima:** publicar uma transmissão existente por link/incorporação e um pequeno catálogo de conteúdos oficiais, com fonte, validade, público e autorização explícitos.
+- [ ] **P4. Offline essencial:** implementar ou prototipar cache de conteúdo público, rascunho seguro e retomada explícita em uma jornada do membro; ações críticas só são confirmadas após resposta do servidor.
+- [ ] **P5. Pagamentos e contabilidade em sandbox:** validar provedor, webhook idempotente, conciliação simulada, valores em centavos e layout de exportação contábil com tesouraria/contador; nenhum valor real sem homologação.
+- [ ] **P6. Bíblia/Harpa por integração licenciada:** validar fontes, licenças e deep links antes de exibir conteúdo; referências bíblicas podem existir sem armazenar obra protegida.
+- [ ] **P7. Mensagens contextuais, feed e compartilhamento:** prototipar interação restrita em escala/solicitação, feed institucional e catálogo curado de kits/recursos entre igrejas; medir moderação e utilidade antes de qualquer abertura.
+- [ ] **P8. IA assistiva com guarda-rails:** experimento privado, com dados fictícios, fontes citadas, revisão humana e bloqueio de dados sensíveis; proibido avaliar fé, disciplina, doações ou risco de afastamento.
+- [ ] **P9. Decisão por capacidade:** ao final do piloto, registrar para cada item: continuar, integrar, adiar ou descartar; custo recorrente; risco; responsável; métrica observada.
+
+**Critério de saída:** cada capacidade possui evidência de discovery, protótipo/fatia mínima ou spike técnico, decisão registrada e impacto arquitetural incorporado ao contrato ou às portas. Nenhuma fatia usa dados sensíveis, dinheiro real ou conteúdo protegido sem autorização.
+
 ### Fase 5 — Rotina administrativa ponta a ponta (após D-0010)
 
-- [ ] escopo depende da rotina escolhida com a secretaria; transferência entre congregações (F07) é a candidata documentada — e o fluxo de aprovação/devolução já simulado no mock (spec do mock §7.1) vira especificação de comportamento
+- [ ] escopo depende da rotina escolhida com a secretaria; transferência entre igrejas (F07) é a candidata documentada — e o fluxo de aprovação/devolução já simulado no mock (spec do mock §7.1) vira especificação de comportamento
 - [ ] se transferência: fluxo de estados homologado, deliberação e alteração de vínculos atômicas preservando histórico, conjunto mínimo compartilhado com proveniência, sem notas pastorais, comprovante e confirmação de recebimento
 - [ ] se documentos (F06 recortado): 2–3 modelos validados do pacote ministerial, PDF, numeração, histórico, controle de versões obsoletas
 - [ ] `secretaria-documentos` recebe sua primeira implementação nesta fase — não antes (YAGNI enquanto D-0010 está pendente)
@@ -306,15 +344,23 @@ Dados sempre fictícios. Nenhum teste depende de serviço externo real — adapt
 | D-0011 configuração × extensão × fork | desenho de `config-ministerial` | SPI + pacote versionado + teste de adaptabilidade servem aos três cenários |
 | D-0001/D-0002 estrutura e campos | modelo de `relacao_unidade` | tipos de unidade e vínculos vêm de configuração homologada, não de enum do núcleo |
 | D-0012 (registrada) | convergência mock→real | contratos de dados do mock como rascunho do OpenAPI; substituição por fatia |
+| D-0024 canais de comunicação | Trilha P2/P7 e evolução de F18 | começa com fallback/sandbox e caixa de avisos; WhatsApp oficial/chat só após decisão |
+| D-0025 licenciamento de Bíblia/Harpa/mídia | Trilha P3/P6 e evolução de F20/F41 | deep links e metadados primeiro; conteúdo protegido só com licença |
+| D-0026 pagamentos/exportação contábil | Trilha P5 e futuro M08 | sandbox e layout validado sem dinheiro real nem substituição da contabilidade |
+| D-0027 limites de IA assistiva | Trilha P8 e futuro F40 | experimento fictício, revisão humana e bloqueio de dados sensíveis antes de qualquer uso real |
+| D-0028 offline por rotina | Trilha P4 e F35 | offline essencial por jornada; nada de sincronização universal ou confirmação crítica local |
+| D-0029 interações sociais/marketplace | Trilha P7 e roadmap M13 | interação contextual e catálogo curado antes de rede social ou marketplace aberto |
 
 ## 9. O que este plano não faz
 
-- não implementa nenhum módulo fora do corte do piloto (tesouraria real, infantil, pregadores, acervo, patrimônio, missões, comercial) — a tesouraria existe apenas no mock, para validação de navegação;
-- não duplica o plano das fases do backoffice mockado nem do mobile, que têm especificação própria — este plano cobre o backend e os pontos de convergência;
+- não implementa produtos completos fora do núcleo homologado: tesouraria real, infantil, pregadores, acervo editorial amplo, patrimônio, missões, operação comercial, chat geral, rede social aberta, marketplace público, Bíblia/Harpa próprias, IA pastoral decisória, streaming próprio, contabilidade completa ou sincronização offline universal;
+- inclui, porém, fatias mínimas e spikes da Trilha P para que essas capacidades sejam avaliadas desde o início sem virar compromisso irreversível;
+- não movimenta dinheiro real, não copia conteúdo protegido, não usa dados sensíveis em IA e não confirma offline ações que exigem consistência imediata;
+- não duplica o plano das fases do backoffice mockado nem do mobile, que têm especificação própria — este plano cobre o backend, os pontos de convergência e as portas necessárias às capacidades adjacentes;
 - não cria microserviços, BFF por cliente, broker de mensageria nem banco de grafos — os gatilhos para reavaliar estão na spec e no inventário de crescimento;
 - não presume acesso ao ADBELEMSP nem dados reais antes das autorizações;
 - não fixa metas numéricas antes da medição do piloto (PRD §4).
 
 ## 10. Próximo passo
 
-Validar este plano e, na sequência: (1) escrever ADR-0002 e ADR-0003; (2) iniciar a Fase 0. Cada fase seguinte só começa com o critério de saída da anterior verificado — fases não se sobrepõem, exceto as trilhas de cliente (backoffice/mobile) que convergem nos pontos marcados com ⇄ dentro de cada fase.
+Validar este plano e, na sequência, concluir a Fase 1 conforme o [plano de fechamento da Fase 1](2026-12-03-plano-fechamento-fase1.md) — ADR-0002 e ADR-0003 já estão registrados. Cada fase seguinte do núcleo só começa com o critério de saída da anterior verificado — fases do núcleo não se sobrepõem. As exceções controladas são as trilhas de cliente (backoffice/mobile), que convergem nos pontos marcados com ⇄, e a Trilha P, que roda em paralelo com escopo de discovery, spike ou fatia mínima, sem alterar os critérios de saída do núcleo.

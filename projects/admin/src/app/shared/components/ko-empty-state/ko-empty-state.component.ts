@@ -13,5 +13,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class KoEmptyStateComponent {
   readonly title = input('Nada por aqui');
-  readonly description = input('Não há dados fictícios para exibir neste recorte.');
+  readonly description = input('Não há dados para exibir.');
 }

@@ -60,13 +60,13 @@ As jornadas prioritárias da spec estão implementadas de ponta a ponta em memó
 4. **Tesouraria:** filtros por período/categoria, criar lançamento validado, confirmar, estornar (sai dos totais) e prestação computada com completude por unidade.
 5. **Acessos:** concessão com prévia de menu por papel, distinção cargo eclesiástico × papel de software e trilha fictícia de auditoria.
 
-## Fluxos hierárquicos (sede → sedes regionais → congregações)
+## Fluxos hierárquicos (Sede do Ministério → Sedes Setoriais → igrejas)
 
 - **Unidades em árvore:** contagens agregadas por unidade e subárvore (pessoas, eventos, lançamentos) e indicação do recorte atual.
-- **Transferência de membros:** carta de transferência exige unidade de destino; a aprovação move a pessoa para a congregação de destino em memória.
+- **Transferência de membros:** carta de transferência exige unidade de destino; a aprovação move a pessoa para a igreja de destino em memória.
 - **Importação simulada:** texto colado no formato `nome; telefone` gera prévia de válidos/duplicados/inválidos antes de importar para a unidade em uso.
 - **Calendário mensal:** grade navegável com eventos por dia, criação validada e detalhe com escalas vinculadas do recorte.
-- **Repasse entre unidades:** sede regional (ou sede) → unidade da subárvore gera par saída/entrada pendente em memória.
+- **Repasse entre unidades:** Sede Setorial (ou Sede do Ministério) → unidade da subárvore gera par saída/entrada pendente em memória.
 - **Fechamento de prestação:** máquina de estados por unidade (aberta → enviada → homologada); fechar é bloqueado enquanto houver lançamentos pendentes de conciliação.
 
 ## Capacidades transversais

@@ -28,11 +28,11 @@ class AdaptabilidadeMinisterialTest {
     void carregaPacoteAlternativoCompleto() {
         var config = configMinisterial.configuracao();
         assertThat(config.slug()).isEqualTo("convencao-das-colinas");
-        assertThat(config.tiposUnidade()).containsExactly("TEMPLO_CENTRAL", "PONTO_MISSIONARIO", "ORATORIO_RURAL");
+        assertThat(config.tiposUnidade()).containsExactly("SEDE_PRINCIPAL", "PONTO_MISSIONARIO", "ORATORIO_RURAL");
         assertThat(config.categoriasVinculo()).containsExactly("FILIADO", "FREQUENTADOR", "OBREIRO_AUXILIAR");
         assertThat(config.tiposGrupo()).containsExactly("CELULA", "MINISTERIO_DE_LOUVOR", "BRIGADA");
         assertThat(config.identidadeVisual().corPrimaria()).isEqualTo("#114422");
         // nada do pacote padrão vaza para a configuração alternativa
-        assertThat(config.tiposUnidade()).doesNotContain("SEDE", "CONGREGACAO");
+        assertThat(config.tiposUnidade()).doesNotContain("SEDE_DO_MINISTERIO", "IGREJA");
     }
 }

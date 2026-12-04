@@ -16,12 +16,12 @@ Existe uma primeira implementação navegável em `projects/admin`, cobrindo as 
 4. **Tesouraria (7.4):** filtros por período e categoria, criação validada, confirmar/conciliar e estornar em memória (estornado sai dos totais), painel e prestação de contas computados das fixtures com completude por unidade.
 5. **Acessos (7.5):** concessão com seleção de pessoa das fixtures, prévia ao vivo de como o menu da pessoa mudaria por papel, distinção explícita entre cargo eclesiástico e papel de software, alerta para sensibilidade restrita e trilha fictícia de auditoria registrando concessões, revogações, aprovações, devoluções e estornos.
 
-Numa segunda rodada de robustecimento, os fluxos passaram a exercitar explicitamente a hierarquia **sede → sedes regionais (setoriais) → congregações**:
+Numa segunda rodada de robustecimento, os fluxos passaram a exercitar explicitamente a hierarquia **sede → sedes regionais (setoriais) → igrejas**:
 
-1. **Hierarquia e recorte:** a página de unidades virou uma árvore com contagens agregadas derivadas das fixtures (pessoas da unidade, pessoas na subárvore, eventos, lançamentos) e marcação do recorte atual; as fixtures incluem duas sedes regionais, quatro congregações — três delas na mesma regional, exercitando a agregação — e um segundo setor sem movimento.
-2. **Secretaria entre congregações:** solicitações do tipo carta de transferência exigem unidade de destino e, ao serem aprovadas, **movem a pessoa para a congregação de destino** em memória (com trilha de auditoria); a página de pessoas ganhou importação simulada em lote, com prévia de registros válidos, duplicados e inválidos antes de confirmar.
+1. **Hierarquia e recorte:** a página de unidades virou uma árvore com contagens agregadas derivadas das fixtures (pessoas da unidade, pessoas na subárvore, eventos, lançamentos) e marcação do recorte atual; as fixtures incluem duas sedes regionais, quatro igrejas — três delas na mesma regional, exercitando a agregação — e um segundo setor sem movimento.
+2. **Secretaria entre igrejas:** solicitações do tipo carta de transferência exigem unidade de destino e, ao serem aprovadas, **movem a pessoa para a igreja de destino** em memória (com trilha de auditoria); a página de pessoas ganhou importação simulada em lote, com prévia de registros válidos, duplicados e inválidos antes de confirmar.
 3. **Calendário:** a agenda virou uma grade mensal navegável (mês anterior/seguinte) com eventos por dia, destaque do dia corrente fictício, criação validada de evento e detalhe mostrando as escalas vinculadas do recorte.
-4. **Tesouraria entre unidades:** repasse simulado sede regional → congregação gera o **par de lançamentos** saída/entrada em memória; a prestação de contas virou máquina de estados por unidade (aberta → enviada → homologada), com fechamento bloqueado enquanto houver pendências de conciliação e homologação registrada na trilha.
+4. **Tesouraria entre unidades:** repasse simulado sede regional → igreja gera o **par de lançamentos** saída/entrada em memória; a prestação de contas virou máquina de estados por unidade (aberta → enviada → homologada), com fechamento bloqueado enquanto houver pendências de conciliação e homologação registrada na trilha.
 
 Numa terceira rodada, o mock ganhou as capacidades transversais da seção 8 e cockpit operacional:
 
@@ -112,11 +112,11 @@ O mock deve tratar “perfil” como uma **combinação de papel + escopo + depa
 | Preset no mock | Escopo de demonstração | Home inicial | Menus/ações principais | Exemplo de limite visível |
 |---|---|---|---|---|
 | Administração da instância | Ministério/instância | Cobertura, pendências e configuração | Estrutura, acessos, relatórios, configuração ministerial | Não recebe automaticamente acesso a motivos pastorais ou contribuições individuais |
-| Secretaria principal/sede | Ministério ou sede principal | Pendências da rede e trâmites | Solicitações, documentos, agenda institucional, relatórios, modelos | Não edita tesouraria local sem concessão específica |
+| Secretaria principal/sede | Ministério ou administração principal | Pendências da rede e trâmites | Solicitações, documentos, agenda institucional, relatórios, modelos | Não edita tesouraria local sem concessão específica |
 | Secretaria setorial | Setor | Pendências do setor e igrejas | Solicitações, documentos, agenda setorial, relatórios, unidades do escopo | Não abre fichas de outras unidades sem autorização explícita |
-| Secretaria local | Igreja/congregação | Fila operacional da unidade | Pessoas, documentos, solicitações, agenda, grupos, importação simulada | Não vê tesouraria, configuração ministerial ou pendências de outras igrejas |
+| Secretaria local | Igreja/igreja | Fila operacional da unidade | Pessoas, documentos, solicitações, agenda, grupos, importação simulada | Não vê tesouraria, configuração ministerial ou pendências de outras igrejas |
 | Pastor/dirigente | Igreja ou setor | Resumo, pendências e decisões | Aprovações, agenda, relatórios, documentos autorizados | Não edita lançamentos financeiros nem acessa registros reservados por cargo apenas |
-| Tesouraria local | Igreja/congregação | Caixa, contas e prestação | Painel financeiro, lançamentos, contas, prestação de contas, relatórios financeiros | Não vê documentos eclesiásticos ou fichas pessoais sem concessão |
+| Tesouraria local | Igreja/igreja | Caixa, contas e prestação | Painel financeiro, lançamentos, contas, prestação de contas, relatórios financeiros | Não vê documentos eclesiásticos ou fichas pessoais sem concessão |
 | Tesouraria setorial/principal | Setor/ministério | Consolidado e repasses autorizados | Contas autorizadas, repasses, prestações, relatórios agregados | Não vê lançamentos individuais fora do escopo autorizado |
 | Coordenador setorial de departamento | Departamento + setor | Escalas, eventos e grupos do departamento | Grupos, escalas, agenda, avisos, indicadores do departamento | Não acessa tesouraria nem documentos reservados |
 | Líder/professor local | Grupo/turma/equipe | Próximos compromissos e pendências do grupo | Meus grupos, escalas, presenças, materiais e avisos delegados | Não vê cadastro geral, tesouraria ou configuração |
@@ -246,7 +246,7 @@ As fixtures devem ser pequenas o suficiente para manter, mas relacionadas o sufi
 | Entidade mockada | Campos essenciais | Relações demonstradas |
 |---|---|---|
 | Organização/ministério | id, nome exibido, slug, tema, vocabulário | Unidades, configuração, usuários |
-| Unidade | id, organização, tipo, nome fictício, parentesco, situação | Setor, sede, congregação |
+| Unidade | id, organização, tipo, nome fictício, parentesco, situação | Setor, sede, igreja |
 | Departamento | id, nome, escopo | Grupos, coordenadores, eventos |
 | Pessoa | id, nome fictício, contato fictício, vínculo, unidade | Família/responsável simplificado, participações |
 | Conta/usuário mockado | id, pessoa, presets disponíveis | Concessões e contextos |

@@ -8,10 +8,12 @@ import '../shared/app_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
+import 'date_format.dart';
 import 'staggered_entrance.dart';
 
-/// Avisos como cartas da igreja: leitura confortável, sem cromia de alerta
-/// quando o conteúdo é informativo. Importância vem de hierarquia, não de selos.
+/// Avisos como boletim editorial da igreja: o comunicado mais recente vira
+/// capa institucional; os demais formam uma sequência de leitura com data em
+/// escala tipográfica. Importância vem de hierarquia, não de selos coloridos.
 class NoticesScreen extends ConsumerWidget {
   const NoticesScreen({super.key});
 
@@ -54,19 +56,10 @@ class NoticesScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Text(
-                l10n.noticesTitle,
-                style: kdsTypeRolesOf(context).display.copyWith(
-                  fontSize: KdsTypographyValues.fontSizeDisplayMd,
-                  height: 1.05,
-                  letterSpacing: -0.9,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.noticesSubtitle,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: Kds.of(context).textSecondary),
+              KdsPageIntro(
+                title: l10n.noticesTitle,
+                subtitle: l10n.noticesSubtitle,
+                watermark: 'AV',
               ),
               const SizedBox(height: KdsSpacingValues.s6),
               if (items.isEmpty)
@@ -123,79 +116,235 @@ class _NoticeArticleState extends ConsumerState<_NoticeArticle> {
     final featured = widget.featured;
     final l10n = AppLocalizations.of(context);
     final kds = Kds.of(context);
-    final date = DateFormat('d MMM', 'pt').format(notice.publishedAt);
+    final colors = Theme.of(context).colorScheme;
+    final inverse = colors.onInverseSurface;
+    final audienceLabel = switch (notice.audience) {
+      InstitutionalAudience.publica => l10n.noticeAudiencePublic,
+      InstitutionalAudience.grupo => l10n.noticeAudienceGroup,
+      InstitutionalAudience.unidade => l10n.noticeAudienceUnit,
+      InstitutionalAudience.subarvore => l10n.noticeAudienceSubtree,
+      InstitutionalAudience.organizacao => l10n.noticeAudienceOrganization,
+    };
+    final metadata = [
+      notice.unitName,
+      audienceLabel,
+      if (notice.validUntil != null)
+        l10n.noticeValidUntil(
+          DateFormat('d MMM', 'pt').format(notice.validUntil!),
+        ),
+    ].join(' · ');
+
+    final acknowledgement = notice.requiresAcknowledgement
+        ? Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: notice.acknowledged || _acknowledged
+                ? Row(
+                    children: [
+                      Icon(
+                        AppIcons.checkCircleFill,
+                        size: 19,
+                        color: featured ? inverse : kds.statusSuccess,
+                      ),
+                      const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          l10n.noticeAcknowledged,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: featured ? inverse : kds.statusSuccess,
+                              ),
+                        ),
+                      ),
+                    ],
+                  )
+                : featured
+                ? KdsPressable(
+                    semanticLabel: l10n.noticeAcknowledge,
+                    focusBorderRadius: kds.pillRadius,
+                    onPressed: _sending ? null : _acknowledge,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      decoration: BoxDecoration(
+                        color: inverse,
+                        borderRadius: kds.pillRadius,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _sending ? l10n.commonLoading : l10n.noticeAcknowledge,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: kds.surfaceInverse,
+                        ),
+                      ),
+                    ),
+                  )
+                : KdsSecondaryButton(
+                    label: _sending
+                        ? l10n.commonLoading
+                        : l10n.noticeAcknowledge,
+                    onPressed: _sending ? null : _acknowledge,
+                  ),
+          )
+        : const SizedBox.shrink();
+
+    if (featured) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 20),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  kds.surfaceInverse,
+                  Color.lerp(kds.surfaceInverse, colors.primary, 0.46)!,
+                ],
+              ),
+            ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(23),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatDayNumber(notice.publishedAt),
+                            style: TextStyle(
+                              fontFamily: kds.fontFamilyDisplay,
+                              fontSize: 52,
+                              fontWeight: FontWeight.bold,
+                              height: 0.85,
+                              letterSpacing: -2.4,
+                              color: inverse,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              formatMonthAbbrev(notice.publishedAt)
+                                  .toUpperCase(),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: inverse.withValues(alpha: 0.72),
+                                    letterSpacing: 1.25,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        notice.title,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontSize: 27,
+                          height: 1.04,
+                          letterSpacing: -0.75,
+                          color: inverse,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        notice.body,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: inverse.withValues(alpha: 0.78),
+                          height: 1.48,
+                        ),
+                      ),
+                      const SizedBox(height: 11),
+                      Text(
+                        metadata,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: inverse.withValues(alpha: 0.66),
+                          height: 1.35,
+                        ),
+                      ),
+                      acknowledgement,
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 18),
-      padding: EdgeInsets.all(featured ? 22 : 18),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: featured
-            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.075)
-            : kds.surfaceMuted.withValues(alpha: 0.62),
-        borderRadius: BorderRadius.circular(featured ? 28 : 22),
+        color: kds.surfaceMuted,
+        borderRadius: BorderRadius.circular(24),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            date.toUpperCase(),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            notice.title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontSize: featured ? 24 : 20,
-              height: 1.15,
-              letterSpacing: -0.35,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            notice.body,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: kds.textSecondary, height: 1.48),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            [
-              notice.unitName,
-              notice.audience.name,
-              if (notice.validUntil != null)
-                l10n.noticeValidUntil(
-                  DateFormat('d MMM', 'pt').format(notice.validUntil!),
+          SizedBox(
+            width: 52,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  formatDayNumber(notice.publishedAt),
+                  style: TextStyle(
+                    fontFamily: kds.fontFamilyDisplay,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    height: 0.88,
+                    color: Kds.interactiveColor(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-            ].join(' · '),
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: kds.textSecondary),
+                const SizedBox(height: 2),
+                Text(
+                  formatMonthAbbrev(notice.publishedAt).toUpperCase(),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: kds.textSecondary,
+                    fontSize: 9.8,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+              ],
+            ),
           ),
-          if (notice.requiresAcknowledgement) ...[
-            const SizedBox(height: 12),
-            if (notice.acknowledged || _acknowledged)
-              Row(
-                children: [
-                  Icon(
-                    AppIcons.checkCircleFill,
-                    size: 19,
-                    color: kds.statusSuccess,
+          const SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  notice.title,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontSize: 20,
+                    height: 1.13,
+                    letterSpacing: -0.35,
                   ),
-                  const SizedBox(width: 7),
-                  Text(
-                    l10n.noticeAcknowledged,
-                    style: Theme.of(context).textTheme.labelMedium
-                        ?.copyWith(color: kds.statusSuccess),
-                  ),
-                ],
-              )
-            else
-              KdsSecondaryButton(
-                label: _sending ? l10n.commonLoading : l10n.noticeAcknowledge,
-                onPressed: _sending ? null : _acknowledge,
-              ),
-          ],
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  notice.body,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: kds.textSecondary, height: 1.45),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  metadata,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: kds.textSecondary, height: 1.35),
+                ),
+                acknowledgement,
+              ],
+            ),
+          ),
         ],
       ),
     );

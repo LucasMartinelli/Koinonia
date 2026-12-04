@@ -6,7 +6,7 @@ O backoffice Angular e o app de membros Flutter terão código de interface, bui
 
 A AD Belém é a primeira **instância ministerial**. A arquitetura deve permanecer utilizável por outros ministérios independentes das Assembleias de Deus, que podem adotar instâncias próprias com hierarquia, regras, integrações e identidade visual semelhantes em estrutura, mas não idênticas. Portanto, o piloto não exige multi-tenancy compartilhado; exige fronteiras explícitas entre núcleo, configuração ministerial e deployment.
 
-A primeira jornada atravessa essa arquitetura inteira. A secretaria cadastra a pessoa no painel, o líder publica uma escala e o membro a confirma pelo celular. A secretaria vê a resposta assim que a transação termina, mesmo que o e-mail demore a chegar. O piloto cobre um setor e três a cinco congregações, incluindo a sede setorial. [PRD](../../02-produto/prd-plataforma-integrada.md) · [Concepção funcional](../../02-produto/concepcao-funcional-consolidada.md)
+A primeira jornada atravessa essa arquitetura inteira. A secretaria cadastra a pessoa no painel, o líder publica uma escala e o membro a confirma pelo celular. A secretaria vê a resposta assim que a transação termina, mesmo que o e-mail demore a chegar. O piloto cobre um setor e três a cinco igrejas, incluindo a Sede Setorial. [PRD](../../02-produto/prd-plataforma-integrada.md) · [Concepção funcional](../../02-produto/concepcao-funcional-consolidada.md)
 
 ## Stack escolhida para a proposta
 
@@ -91,6 +91,19 @@ Por exemplo, `PUT /api/v1/escalas/{escalaId}/atribuicoes/{id}/resposta` registra
 
 **Compatibilidade entre releases.** Adicionar campos opcionais e endpoints antes de publicar os consumidores. A CI verifica mudanças incompatíveis no OpenAPI e executa a jornada com o cliente anterior. Manter endpoints usados pelas versões móveis em circulação até encerrar sua janela de suporte. Isso permite reverter um deploy web ou liberar a API durante a análise do app pelas lojas.
 
+## Costuras para capacidades adjacentes
+
+A jornada crítica do piloto não muda: cadastro→escala→confirmação→pendência continua soberana. Ao mesmo tempo, os contratos não devem presumir que comunicação direta, mídia, pagamentos, conteúdo licenciado, IA e offline serão inexistentes. A arquitetura inicial precisa admitir as costuras abaixo sem implementar produtos completos:
+
+- **Notificações multicanal.** Caixa de avisos persistente como referência, e-mail/push/WhatsApp como canais substituíveis, opt-in e preferência por pessoa, template/versionamento, chave de idempotência, estado de entrega e correlação com o recurso de origem. O primeiro uso pode ser fallback de link ou sandbox; chat geral fica fora.
+- **Conteúdo externo e licenciado.** Transmissões, pregações, Bíblia, Harpa e materiais oficiais devem ser representados por metadados — provedor, fonte, licença/autorização, autoria, audiência, validade e restrição de exibição — antes de qualquer catálogo amplo. Nada de copiar obra protegida para o R2 como se fosse conteúdo próprio.
+- **Pagamentos e contabilidade.** Quando entrarem, começam em sandbox. Contratos precisam tratar valores em centavos, moeda, idempotência, webhook, conciliação, estado de pagamento e exportação contábil. Nenhum dinheiro real sem homologação institucional.
+- **Offline essencial.** Cache de conteúdo público, rascunho seguro, retomada explícita e política de conflito por rotina. Ações críticas, como confirmar escala, só são confirmadas após resposta do servidor.
+- **IA assistiva.** Se experimentada, fica atrás de feature flag, provedor configurável, minimização de dados, bloqueio de dados sensíveis, citação de fontes, revisão humana e auditoria de uso. Não decide fé, disciplina, contribuições nem atendimento pastoral.
+- **Interações e compartilhamento.** Mensagens contextuais, comentários, reações e kits compartilhados precisam nascer vinculados a recurso, audiência, autoria, moderação, retenção e trilha de auditoria. Isso prepara colaboração sem abrir rede social ou marketplace.
+
+A implementação detalhada dessas costuras ocorre na Trilha P do [plano de implementação](../../plans/2026-12-02-plano-implementacao-plataforma.md) e nas decisões D-0024 a D-0029. O critério de saída da Fase 1 permanece restrito à jornada crítica.
+
 ## Identidade e autorização
 
 **Escolha para o piloto.** Recomendo Firebase Authentication com o upgrade para Identity Platform. A equipe ganha autenticação gerenciada para web, Android e iOS e elimina um serviço crítico para atualizar, monitorar e restaurar na VPS. Começar com e-mail e senha e exigir segundo fator por aplicativo autenticador (TOTP) para perfis privilegiados. TOTP requer e-mail verificado e primeiro fator compatível. Validar a recuperação de acesso após perda do autenticador com os operadores da secretaria. [Recursos do Identity Platform](https://docs.cloud.google.com/identity-platform/docs/product-comparison) · [Requisitos para TOTP](https://firebase.google.com/docs/auth/web/totp-mfa)
@@ -107,10 +120,11 @@ Por exemplo, `PUT /api/v1/escalas/{escalaId}/atribuicoes/{id}/resposta` registra
 
 | Domínio | Responsabilidade no piloto |
 |---|---|
-| Estrutura e acesso · F01/F02 | Organização, unidades, departamentos, contas e concessões. A sede setorial também atua como igreja local usando o mesmo cadastro. A interface explicita o contexto selecionado. A autonomia dos campos depende de D-0001/D-0002. |
+| Estrutura e acesso · F01/F02 | Organização, unidades, departamentos, contas e concessões. A Sede Setorial também atua como igreja local usando o mesmo cadastro. A interface explicita o contexto selecionado. A autonomia dos campos depende de D-0001/D-0002. |
 | Pessoas e implantação · F03/F33 | Cadastro mínimo de pessoa, família/responsável, vínculo com vigência e identificador externo. A pessoa pode existir antes da conta. Importação CSV passa por prévia, conferência de homônimos e aprovação de amostra. Chaves de origem estáveis evitam duplicação no reprocessamento. |
 | Grupos e escalas · F09/F10 | Participações, nomeações, atribuições e respostas. Começar com uma ou duas equipes por unidade. Cargo eclesiástico e permissão de software têm registros distintos. |
 | Agenda, descoberta e avisos · F14/F15/F18/F19 | Evento, recorrência simples, visibilidade, avisos segmentados e ciência. Uma publicação pública pode ser retirada pela unidade responsável. |
+| Capacidades adjacentes · Trilha P | Somente costuras, spikes e experimentos mínimos de comunicação multicanal, conteúdo licenciado, offline essencial, pagamentos em sandbox, interação contextual e IA assistiva. Não são produtos completos nem alteram o critério de homologação do núcleo. |
 | Secretaria e indicadores · D-0003/D-0010, F26/F34 | Uma rotina homologada ponta a ponta. Se a escolhida for transferência, a deliberação e a alteração de vínculos são atômicas e preservam o histórico. Indicadores setoriais mostram pendências, cobertura e atualização. |
 
 Cada domínio tem serviços e repositórios próprios. As transações que cruzam cadastro, vínculo e auditoria permanecem dentro da API. PostgreSQL garante chaves estrangeiras, unicidade por atribuição e integridade entre registros da mesma organização. O esquema do produto evolui com Flyway e Hibernate em modo de validação. [Migrações SQL com Spring Boot](https://docs.spring.io/spring-boot/how-to/data-initialization.html) · [Ciclo de suporte do PostgreSQL](https://www.postgresql.org/support/versioning/)
@@ -123,9 +137,9 @@ PostgreSQL atende às relações conhecidas do piloto. Dar significado, direçã
 
 | Pergunta da operação | Representação e consulta |
 |---|---|
-| A qual setor uma congregação estava ligada na data da transferência? | `relacao_unidade` registra organização, origem, destino, tipo e intervalo de vigência. Filtrar pela data. Uma consulta recursiva permite subir vários níveis da estrutura homologada. |
+| A qual setor uma igreja estava ligada na data da transferência? | `relacao_unidade` registra organização, origem, destino, tipo e intervalo de vigência. Filtrar pela data. Uma consulta recursiva permite subir vários níveis da estrutura homologada. |
 | Quais igrejas cooperaram num evento e qual equipe cada uma enviou? | `evento_unidade` registra o papel de cada igreja, como anfitriã ou colaboradora. Participações relacionam grupos e equipes ao evento. São relações muitos-para-muitos com chaves estrangeiras. |
-| Uma coordenadora pode consultar fichas da congregação com quem organizou um evento? | A API exige concessão vigente para o recurso e a ação. Uma parceria permite consultar a colaboração dentro do escopo autorizado. Abrir as fichas requer permissão própria. |
+| Uma coordenadora pode consultar fichas da igreja com quem organizou um evento? | A API exige concessão vigente para o recurso e a ação. Uma parceria permite consultar a colaboração dentro do escopo autorizado. Abrir as fichas requer permissão própria. |
 
 Indexar as relações por organização, tipo, origem e destino conforme a direção das consultas. Validar ciclos na subordinação, que exige hierarquia coerente. Ciclos de cooperação podem ser legítimos. Para uma leitura hierárquica frequente, medir o SQL recursivo e avaliar uma tabela de ancestrais e descendentes. [Consultas recursivas no PostgreSQL](https://www.postgresql.org/docs/18/queries-with.html)
 
@@ -170,4 +184,4 @@ Como hipótese para negociar com a secretaria, admitir até 24 horas de perda (R
 
 A especificação inicial acerta ao preservar uma fonte oficial por domínio, o controle de acesso no servidor e a consistência das movimentações. Esta proposta concretiza as decisões de tecnologia com frontends autônomos no Cloudflare, API Java, identidade gerenciada, processamento assíncrono implantado separadamente e separação entre núcleo e configuração ministerial. A VPS inicial reduz a infraestrutura a operar e concentra o risco de indisponibilidade da origem. [Especificação inicial](./spec-tecnica-arquitetura-e-stack.md)
 
-A primeira entrega técnica deve provar a jornada **cadastro no painel → escala publicada → confirmação no app → pendência atualizada** com duas congregações fictícias. Os critérios são uma única resposta após repetição, isolamento entre unidades e funcionamento durante uma falha no e-mail. Antes de operar com dados reais, completar a rotina escolhida, ensaiar importação e restauração, homologar os acessos e medir o tempo de atendimento como linha de base do piloto. [Guia de implantação](../../05-implantacao/README.md)
+A primeira entrega técnica deve provar a jornada **cadastro no painel → escala publicada → confirmação no app → pendência atualizada** com duas igrejas fictícias. Os critérios são uma única resposta após repetição, isolamento entre unidades e funcionamento durante uma falha no e-mail. Antes de operar com dados reais, completar a rotina escolhida, ensaiar importação e restauração, homologar os acessos e medir o tempo de atendimento como linha de base do piloto. [Guia de implantação](../../05-implantacao/README.md)

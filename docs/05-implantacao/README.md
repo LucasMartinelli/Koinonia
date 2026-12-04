@@ -28,7 +28,8 @@ Esta pasta deve concentrar os documentos necessários para transformar specs em 
 - [ ] treinamento mínimo por papel preparado;
 - [ ] critérios de sucesso e de parada definidos;
 - [ ] processo de rollback/convivência documentado;
-- [ ] pacote de configuração ministerial revisado, incluindo tema, hierarquia, modelos, integrações e recursos habilitados.
+- [ ] pacote de configuração ministerial revisado, incluindo tema, hierarquia, modelos, integrações e recursos habilitados;
+- [ ] trilha mínima controlada das capacidades adjacentes com responsável, limite, métrica e decisão esperada — sem transformar experimentos em compromisso de produto completo.
 
 ## Princípio
 

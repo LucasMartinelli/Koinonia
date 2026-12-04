@@ -6,7 +6,7 @@
 
 ## 0. Por que este é o próximo passo
 
-O plano da plataforma estabelece que fases não se sobrepõem e que a Fase 1 só termina quando a **jornada cadastro → escala → confirmação → pendência** estiver demonstrável ponta a ponta **deployada na VPS atrás do Cloudflare Tunnel**, com os três critérios verificados em CI e em ambiente.
+O plano da plataforma estabelece que as fases do núcleo não se sobrepõem — com exceção das trilhas controladas de cliente/plataforma — e que a Fase 1 só termina quando a **jornada cadastro → escala → confirmação → pendência** estiver demonstrável ponta a ponta **deployada na VPS atrás do Cloudflare Tunnel**, com os três critérios verificados em CI e em ambiente.
 
 O ponto de partida real (levantamento 2026-12-03):
 
@@ -55,10 +55,20 @@ A costura já existe: a UI do app fala com `ScalesRepository`/`AgendaRepository`
 
 ### Trilha D — deploy e verificação em ambiente (critério de saída)
 
-- [x] **D1.** ✅ 2026-12-03 — compose local (db+api+worker, devseed, EMAIL_FALHAR para o critério 3); cloudflared fica para o passo de deploy (decisão do usuário: só convergência local agora) `infra/compose`: `db` (postgres 18, volume), `api`, `worker`, `cloudflared` — exemplos de variáveis sem segredos; imagens OCI construídas na CI.
+- [x] **D1.** ✅ 2026-12-03 — compose local (db+api+worker, devseed, EMAIL_FALHAR para o critério 3). Fonte canônica em `projects/backend/docker-compose.yml`; `infra/compose` é apenas wrapper de compatibilidade. Imagens OCI validadas na CI. VPS, ingresso (`cloudflared` ou gateway compartilhado) e runbook ficam para o passo de deploy — decisão de escopo: só convergência local agora.
 - [ ] **D2.** Deploy na VPS Hostinger atrás do Cloudflare Tunnel; runbook mínimo em `ops/`.
-- [ ] **D3.** Verificar em ambiente os três critérios: repetição mantém resposta única; congregação A não lê/escreve na B; falha de e-mail não desfaz confirmação.
+- [ ] **D3.** Verificar em ambiente os três critérios: repetição mantém resposta única; igreja A não lê/escreve na B; falha de e-mail não desfaz confirmação.
 - [ ] **D4.** Demonstração gravada/presencial da jornada ponta a ponta — fecha a Fase 1.
+
+### Trilha E — preparação não bloqueante das capacidades de plataforma
+
+Esta trilha registra desde já as costuras exigidas pela Trilha P do plano da plataforma. Ela **não implementa produtos completos nem altera o critério de saída da Fase 1**; evita apenas que a primeira jornada nasça com decisões incompatíveis com comunicação, mídia, pagamentos, conteúdo licenciado, IA e offline essencial.
+
+- [ ] **E1.** Revisar `NotificacaoPort`, outbox e caixa de avisos antes de fechar a convergência: canal, preferência/opt-in, template, chave de idempotência e referência persistente precisam permitir WhatsApp/push futuros sem reescrever a jornada.
+- [ ] **E2.** Registrar no backlog técnico os contratos mínimos de conteúdo externo: provedor, tipo de incorporação/link, fonte, licença, audiência e validade — necessários para transmissão, pregações, Bíblia/Harpa e materiais oficiais.
+- [ ] **E3.** Ao mapear erros mobile em B4, separar estados de conexão, rascunho seguro e confirmação pendente; a confirmação de escala continua valendo somente após resposta do servidor.
+- [x] **E4.** ✅ 2026-12-03 — decisões D-0024 a D-0029 registradas como pendentes no log, sem aguardar a fase de tesouraria, mídia ou IA.
+- [ ] **E5.** Preparar uma página curta de inventário de provedores e restrições — WhatsApp oficial, pagamentos, contabilidade, vídeo, fontes bíblicas/Harpa e IA — para o discovery paralelo, sem consumir dados reais.
 
 ## 2. Ordem de execução recomendada
 
@@ -66,11 +76,13 @@ A costura já existe: a UI do app fala com `ScalesRepository`/`AgendaRepository`
 2. **A5 + B2/B3** em sequência: contrato gera cliente, cliente pluga na costura.
 3. **B4/B1** fecha a demo mobile real; **C1–C3** em paralelo ou logo depois.
 4. **A3** assim que os primeiros artefatos existirem (não deixar CI para o fim).
-5. **D2–D4** fecha o passo e a Fase 1.
+5. **E1/E3** acompanham a convergência de notificações e erros offline; **E2/E5** continuam como preparação curta e não bloqueante.
+6. **D2–D4** fecha o passo e a Fase 1.
 
 ## 3. O que este plano não faz
 
-- não implementa Fase 2 (cadastro completo/importação) nem nada de P1;
+- não implementa Fase 2 (cadastro completo/importação) nem produtos completos de P1/P2;
+- não implementa chat geral, rede social, marketplace, Bíblia/Harpa próprias, IA em produção, streaming próprio, contabilidade completa ou sincronização offline universal — mas a Trilha E prepara contratos, decisões e discovery para que essas capacidades não sejam ignoradas;
 - não resolve o residual da fase 5 do mock mobile (goldens, a11y automatizada, builds de loja) — trilha paralela de baixa prioridade;
 - não cria projeto Firebase real nem decide D-0009/D-0004 — apenas registra as pendências operacionais;
 - não melhora cobertura do backend além dos ITs existentes (verde primeiro, expandir depois).

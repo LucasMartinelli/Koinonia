@@ -4,7 +4,7 @@ spring:
   main:
     web-application-type: none
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/koinonia}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/koinonia}
     username: ${DATABASE_USER:koinonia}
     password: ${DATABASE_PASSWORD:koinonia}
   jpa:
@@ -15,17 +15,6 @@ spring:
     enabled: true
     locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
 
-server:
-  port: ${SERVER_PORT:8081}
-
-management:
-  server:
-    port: ${MANAGEMENT_PORT:9081}
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics
-
 koinonia:
   fila:
     processador-habilitado: true
@@ -33,6 +22,7 @@ koinonia:
     intervalo-ms: ${WORKER_INTERVALO_MS:2000}
     lote: ${WORKER_LOTE:10}
     max-tentativas: ${WORKER_MAX_TENTATIVAS:8}
+    heartbeat-path: ${WORKER_HEARTBEAT_PATH:/tmp/koinonia-worker-heartbeat}
   notificacao:
     email:
       falhar: ${EMAIL_FALHAR:false}

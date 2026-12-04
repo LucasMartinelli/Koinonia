@@ -190,14 +190,14 @@ class JornadaEscalaIT {
     @Test
     @Order(7)
     void isolamentoEntreUnidades() throws Exception {
-        // a congregação norte não tem escala nenhuma: indicador zerado
+        // a igreja norte não tem escala nenhuma: indicador zerado
         Resp indicador = chamar("GET", "/api/v1/unidades/" + UNIDADE_NORTE + "/indicadores/pendencias-escala",
                 null, "dev:secretaria");
         assertThat(indicador.status()).isEqualTo(200);
         assertThat(((Number) indicador.corpo().get("atribuicoesPendentes")).longValue()).isEqualTo(0);
         assertThat(((Number) indicador.corpo().get("escalasPublicadas")).longValue()).isEqualTo(0);
 
-        // concessões do líder são só na sede: não gerencia nada na congregação norte
+        // concessões do líder são só na sede: não gerencia nada na igreja norte
         Resp proibido = chamar("GET", "/api/v1/unidades/" + UNIDADE_NORTE + "/grupos", null, "dev:lider");
         assertThat(proibido.status()).isEqualTo(403);
     }

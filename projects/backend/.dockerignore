@@ -1,0 +1,14 @@
+# Segredos e configuração local nunca entram no contexto de build.
+.env
+.env.*
+!.env.example
+
+# Artefatos locais de build/teste — a imagem compila a partir do código-fonte.
+**/target
+**/surefire-reports
+*.log
+.DS_Store
+
+# Arquivos operacionais/desenvolvimento não necessários na imagem.
+docker-compose.yml
+scripts/

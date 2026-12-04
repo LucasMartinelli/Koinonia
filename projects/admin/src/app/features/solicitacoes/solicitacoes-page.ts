@@ -14,8 +14,8 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
   selector: 'app-solicitacoes-page',
   imports: [DatePipe, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
   template: `
-    <div class="page-header"><div><h1>Solicitações</h1><p>Fila fictícia com etapas: transferências aprovam na origem e só movem o vínculo após aceite do destino.</p></div></div>
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
+    <div class="page-header"><div><h1>Solicitações</h1><p>Fila de trâmites da secretaria; transferências exigem aprovação da origem e aceite do destino.</p></div></div>
+    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
 
     <div class="filters" aria-label="Filtro por status">
       @for (option of statusOptions; track option.value) {
@@ -49,16 +49,16 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="8" class="muted">Nenhuma solicitação fictícia com este status no recorte. Unidades sem pendências exibem este estado vazio.</td></tr>
+            <tr><td colspan="8" class="muted">Nenhuma solicitação com este status.</td></tr>
           }
         </tbody>
       </table>
     </section>
 
-    <p-dialog header="Devolver solicitação — simulação" [visible]="returning() !== null" (visibleChange)="!$event && returning.set(null)" [modal]="true" [style]="{width: '32rem'}">
+    <p-dialog header="Devolver solicitação" [visible]="returning() !== null" (visibleChange)="!$event && returning.set(null)" [modal]="true" [style]="{width: '32rem'}">
       @if (returning(); as item) {
         <form class="form-grid" (submit)="submitReturn(); $event.preventDefault()">
-          <p class="form-wide"><strong>{{ item.tipo }}</strong> de {{ item.pessoa }}<br><small class="muted">Na operação real, o motivo orienta a secretaria local a complementar o trâmite. Aqui ele fica registrado só em memória.</small></p>
+          <p class="form-wide"><strong>{{ item.tipo }}</strong> de {{ item.pessoa }}<br><small class="muted">O motivo orienta a secretaria local a complementar o trâmite.</small></p>
           <div class="field form-wide">
             <label for="return-reason">Motivo da devolução</label>
             <textarea id="return-reason" [formControl]="reasonControl" rows="3"></textarea>

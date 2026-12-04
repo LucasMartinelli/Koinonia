@@ -10,7 +10,7 @@ import { DocumentItem } from '../../core/models';
   selector: 'app-documentos-page',
   imports: [DatePipe, KoButtonComponent, KoTagComponent],
   template: `
-    <div class="page-header"><div><h1>Documentos</h1><p>Modelos e emissões fictícias para validar fluxo documental.</p></div></div>
+    <div class="page-header"><div><h1>Documentos</h1><p>Modelos e documentos emitidos pela secretaria.</p></div></div>
     <section class="panel table-scroll">
       <table class="dense-table">
         <thead><tr><th>ID</th><th>Tipo / número</th><th>Referência</th><th>Autoridade / unidade</th><th>Status</th><th>Data</th><th class="num">Ações</th></tr></thead>
@@ -23,7 +23,7 @@ import { DocumentItem } from '../../core/models';
               <td class="row-actions"><ko-button label="Emitir" size="small" appearance="text" [disabled]="doc.status !== 'pendente' || awaitingRequest(doc) || !context.can('documentos:emitir')" (clicked)="data.emitDocument(doc.id)" /></td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="muted">Nenhum documento fictício neste recorte. Em modo erro/vazio da simulação, as emissões e modelos ficam indisponíveis — este é o estado vazio da superfície.</td></tr>
+            <tr><td colspan="7" class="muted">Nenhum documento encontrado.</td></tr>
           }
         </tbody>
       </table>

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke da jornada da Fase 1 contra o ambiente Compose (ou qualquer API com provedor dev).
-# Uso: ./scripts/smoke-jornada.sh [base_url]   — padrão http://localhost:8080
+# Uso: ./scripts/smoke-jornada.sh [base_url]   — padrão http://localhost:18080
 # Roteiro: secretaria cadastra -> líder cria e publica escala -> membro confirma
 # (duas vezes, provando idempotência) -> indicador zera pendências.
 set -euo pipefail
@@ -58,7 +58,7 @@ import json,sys
 d=json.load(open('/tmp/smoke-indicador.json'))
 sys.exit(0 if d.get('atribuicoesConfirmadas',0) >= 1 else 1)" || falhar "indicador deveria ter ao menos 1 confirmada"
 
-passo "8. líder não acessa grupos da congregação norte (isolamento)"
+passo "8. líder não acessa grupos da igreja norte (isolamento)"
 resp=$(curl -sS -o /dev/null -w "%{http_code}" "$BASE/unidades/00000000-0000-0000-0000-000000000102/grupos" "${auth_lider[@]}")
 [ "$resp" = "403" ] || falhar "isolamento deveria ser 403, retornou $resp"
 

@@ -14,15 +14,15 @@ void main() {
   runApp(const ProviderScope(child: KoinoniaApp()));
 }
 
-/// Modo de tema do protótipo. Padrão: segue o sistema; a troca manual fica no
-/// perfil para validar o tema escuro institucional.
+/// Modo de tema do protótipo. Padrão: claro — a experiência de referência.
+/// A troca manual fica no perfil para validar o tema escuro institucional.
 final themeModeProvider = NotifierProvider<_ThemeMode, ThemeMode>(
   _ThemeMode.new,
 );
 
 class _ThemeMode extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() => ThemeMode.light;
   void select(ThemeMode mode) => state = mode;
 }
 

@@ -109,7 +109,7 @@ abstract class AppLocalizations {
   /// No description provided for @ministryUnitName.
   ///
   /// In pt, this message translates to:
-  /// **'Templo Central — Sé'**
+  /// **'Sede do Ministério'**
   String get ministryUnitName;
 
   /// No description provided for @tabHome.
@@ -127,7 +127,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabGroups.
   ///
   /// In pt, this message translates to:
-  /// **'Meus grupos'**
+  /// **'Grupos'**
   String get tabGroups;
 
   /// No description provided for @tabServing.
@@ -205,13 +205,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeAttentionTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Requer sua atenção'**
+  /// **'Sua próxima escala'**
   String get homeAttentionTitle;
 
   /// No description provided for @homeAttentionSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'Confirmações e alterações mais próximas'**
+  /// **'A confirmação mais próxima'**
   String get homeAttentionSubtitle;
 
   /// No description provided for @homeNoScalesTitle.
@@ -220,17 +220,17 @@ abstract class AppLocalizations {
   /// **'Nenhuma escala por aqui'**
   String get homeNoScalesTitle;
 
-  /// No description provided for @homeCommunityTitle.
+  /// No description provided for @homeChurchLifeTitle.
   ///
   /// In pt, this message translates to:
-  /// **'Vida comunitária'**
-  String get homeCommunityTitle;
+  /// **'Vida da igreja'**
+  String get homeChurchLifeTitle;
 
-  /// No description provided for @homeCommunitySubtitle.
+  /// No description provided for @homeChurchLifeSubtitle.
   ///
   /// In pt, this message translates to:
   /// **'Próximos encontros e programações'**
-  String get homeCommunitySubtitle;
+  String get homeChurchLifeSubtitle;
 
   /// No description provided for @homeAgendaError.
   ///
@@ -295,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @agendaSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'A programação da sua comunidade'**
+  /// **'A programação da sua igreja'**
   String get agendaSubtitle;
 
   /// No description provided for @agendaFilterAll.
@@ -321,6 +321,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ensaios'**
   String get agendaFilterRehearsals;
+
+  /// No description provided for @agendaFilterType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get agendaFilterType;
+
+  /// No description provided for @agendaFilterUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Unidade'**
+  String get agendaFilterUnit;
 
   /// No description provided for @agendaEmpty.
   ///
@@ -351,6 +363,246 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível carregar a programação agora. Verifique sua conexão e tente novamente.'**
   String get agendaUnavailableMessage;
+
+  /// No description provided for @agendaToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hoje'**
+  String get agendaToday;
+
+  /// No description provided for @agendaTomorrow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Amanhã'**
+  String get agendaTomorrow;
+
+  /// No description provided for @agendaHappeningNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'acontecendo agora'**
+  String get agendaHappeningNow;
+
+  /// No description provided for @agendaInHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'em {hours}h'**
+  String agendaInHours(int hours);
+
+  /// No description provided for @agendaNextUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo encontro'**
+  String get agendaNextUp;
+
+  /// No description provided for @agendaYouServe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você serve'**
+  String get agendaYouServe;
+
+  /// No description provided for @agendaOpenFilters.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar agenda'**
+  String get agendaOpenFilters;
+
+  /// No description provided for @agendaFiltersShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtros'**
+  String get agendaFiltersShort;
+
+  /// No description provided for @agendaEventsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{sem eventos} =1{1 evento} other{{count} eventos}}'**
+  String agendaEventsCount(int count);
+
+  /// No description provided for @agendaFiltersTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar agenda'**
+  String get agendaFiltersTitle;
+
+  /// No description provided for @agendaLensForYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para você'**
+  String get agendaLensForYou;
+
+  /// No description provided for @agendaLensNearYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perto de mim'**
+  String get agendaLensNearYou;
+
+  /// No description provided for @agendaDirections.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como chegar'**
+  String get agendaDirections;
+
+  /// No description provided for @agendaAddressCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço copiado'**
+  String get agendaAddressCopied;
+
+  /// No description provided for @agendaRemind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrar'**
+  String get agendaRemind;
+
+  /// No description provided for @agendaReminderSet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete anotado nesta simulação'**
+  String get agendaReminderSet;
+
+  /// No description provided for @agendaMonthView.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver mês'**
+  String get agendaMonthView;
+
+  /// No description provided for @agendaHideMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocultar mês'**
+  String get agendaHideMonth;
+
+  /// No description provided for @agendaNoEventsOnDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem programação neste dia'**
+  String get agendaNoEventsOnDay;
+
+  /// No description provided for @agendaNoEventsFiltered.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum compromisso encontrado com os filtros atuais.'**
+  String get agendaNoEventsFiltered;
+
+  /// No description provided for @agendaViewingDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'vendo {date}'**
+  String agendaViewingDate(Object date);
+
+  /// No description provided for @agendaWeekView.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver semana'**
+  String get agendaWeekView;
+
+  /// No description provided for @agendaAllCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo'**
+  String get agendaAllCategories;
+
+  /// No description provided for @agendaFilterScope.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descoberta'**
+  String get agendaFilterScope;
+
+  /// No description provided for @agendaFilterCategories.
+  ///
+  /// In pt, this message translates to:
+  /// **'Categorias'**
+  String get agendaFilterCategories;
+
+  /// No description provided for @agendaScopePickerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você quer ver?'**
+  String get agendaScopePickerTitle;
+
+  /// No description provided for @agendaScopeForYouDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Programação ligada ao seu perfil e à organização.'**
+  String get agendaScopeForYouDescription;
+
+  /// No description provided for @agendaScopeNearYouDescription.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atividades da sua igreja e das igrejas vizinhas.'**
+  String get agendaScopeNearYouDescription;
+
+  /// No description provided for @agendaChooseUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher igreja ou unidade'**
+  String get agendaChooseUnit;
+
+  /// No description provided for @agendaEmptyDayTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem compromissos'**
+  String get agendaEmptyDayTitle;
+
+  /// No description provided for @agendaEmptyDayMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada programado neste dia.'**
+  String get agendaEmptyDayMessage;
+
+  /// No description provided for @agendaEmptyDaySuggestion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em outra data ou ajuste os filtros para explorar a programação.'**
+  String get agendaEmptyDaySuggestion;
+
+  /// No description provided for @agendaNextResponsibility.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua próxima responsabilidade'**
+  String get agendaNextResponsibility;
+
+  /// No description provided for @agendaRespondScale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responder escala'**
+  String get agendaRespondScale;
+
+  /// No description provided for @agendaDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes'**
+  String get agendaDetails;
+
+  /// No description provided for @agendaHomeUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua igreja'**
+  String get agendaHomeUnit;
+
+  /// No description provided for @agendaNearbyUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Igreja vizinha'**
+  String get agendaNearbyUnit;
+
+  /// No description provided for @agendaUntilTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'até {time}'**
+  String agendaUntilTime(Object time);
+
+  /// No description provided for @agendaPreviousMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get agendaPreviousMonth;
+
+  /// No description provided for @agendaNextMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo mês'**
+  String get agendaNextMonth;
 
   /// No description provided for @locationToConfirm.
   ///
@@ -385,7 +637,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupsSubtitle.
   ///
   /// In pt, this message translates to:
-  /// **'Seus ministérios e comunidades'**
+  /// **'Grupos e departamentos dos quais você participa'**
   String get groupsSubtitle;
 
   /// No description provided for @groupsUnavailableTitle.
@@ -424,6 +676,18 @@ abstract class AppLocalizations {
   /// **'Atividades ligadas aos seus grupos'**
   String get groupsUpcomingSubtitle;
 
+  /// No description provided for @groupsUpcomingEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma atividade dos seus grupos nos próximos dias.'**
+  String get groupsUpcomingEmpty;
+
+  /// No description provided for @groupsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 grupo} other{{count} grupos}}'**
+  String groupsCount(int count);
+
   /// No description provided for @groupsEmptyVisitor.
   ///
   /// In pt, this message translates to:
@@ -441,6 +705,60 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} pessoas'**
   String groupPeopleCount(Object count);
+
+  /// No description provided for @groupPeopleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoas'**
+  String get groupPeopleLabel;
+
+  /// No description provided for @groupActivityPersonal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você serve como {role}'**
+  String groupActivityPersonal(Object role);
+
+  /// No description provided for @groupYourRole.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você é {role}'**
+  String groupYourRole(Object role);
+
+  /// No description provided for @groupLedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liderado por {name}'**
+  String groupLedBy(Object name);
+
+  /// No description provided for @groupOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir grupo'**
+  String get groupOpen;
+
+  /// No description provided for @groupAgendaEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma atividade do grupo nos próximos dias.'**
+  String get groupAgendaEmpty;
+
+  /// No description provided for @groupAgendaDetailsPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes completos ainda não disponíveis.'**
+  String get groupAgendaDetailsPending;
+
+  /// No description provided for @groupYouParticipate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você participa'**
+  String get groupYouParticipate;
+
+  /// No description provided for @groupPendingResponse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há uma escala aguardando sua resposta.'**
+  String get groupPendingResponse;
 
   /// No description provided for @groupOpenSoon.
   ///
@@ -496,6 +814,12 @@ abstract class AppLocalizations {
   /// **'Não poderei ir'**
   String get servingDecline;
 
+  /// No description provided for @servingDeclineShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não poderei'**
+  String get servingDeclineShort;
+
   /// No description provided for @servingConnectionErrorTitle.
   ///
   /// In pt, this message translates to:
@@ -541,7 +865,7 @@ abstract class AppLocalizations {
   /// No description provided for @servingUnauthorized.
   ///
   /// In pt, this message translates to:
-  /// **'Apenas membros escalados vem esta área. Entre como membro para explorar.'**
+  /// **'Apenas membros escalados veem esta área. Entre como membro para explorar.'**
   String get servingUnauthorized;
 
   /// No description provided for @servingRole.
@@ -567,6 +891,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'chegada {time}'**
   String servingArrivalTime(Object time);
+
+  /// No description provided for @servingVersion.
+  ///
+  /// In pt, this message translates to:
+  /// **'versão {version}'**
+  String servingVersion(Object version);
+
+  /// No description provided for @servingScaleUpdatedShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'escala alterada'**
+  String get servingScaleUpdatedShort;
 
   /// No description provided for @noticesTitle.
   ///
@@ -607,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSection.
   ///
   /// In pt, this message translates to:
-  /// **'Conta'**
+  /// **'Demonstração do protótipo'**
   String get profileSection;
 
   /// No description provided for @profileSwitchPersona.
@@ -721,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicLocationLine.
   ///
   /// In pt, this message translates to:
-  /// **'Templo central · endereço e orientações disponíveis na secretaria'**
+  /// **'Sede do Ministério · endereço e orientações disponíveis na secretaria'**
   String get publicLocationLine;
 
   /// No description provided for @publicVisitUs.
@@ -963,6 +1299,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Válido até {date}'**
   String noticeValidUntil(Object date);
+
+  /// No description provided for @noticeAudiencePublic.
+  ///
+  /// In pt, this message translates to:
+  /// **'aberto a visitantes'**
+  String get noticeAudiencePublic;
+
+  /// No description provided for @noticeAudienceGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'para o grupo'**
+  String get noticeAudienceGroup;
+
+  /// No description provided for @noticeAudienceUnit.
+  ///
+  /// In pt, this message translates to:
+  /// **'para a unidade'**
+  String get noticeAudienceUnit;
+
+  /// No description provided for @noticeAudienceSubtree.
+  ///
+  /// In pt, this message translates to:
+  /// **'para a unidade e igrejas vinculadas'**
+  String get noticeAudienceSubtree;
+
+  /// No description provided for @noticeAudienceOrganization.
+  ///
+  /// In pt, this message translates to:
+  /// **'para toda a organização'**
+  String get noticeAudienceOrganization;
 
   /// No description provided for @eventOrganizerUnit.
   ///

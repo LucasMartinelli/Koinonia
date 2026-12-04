@@ -1,8 +1,8 @@
 export type SessionState = 'anon' | 'autenticado' | 'expirada';
 export type SimulacaoRede = 'normal' | 'lento' | 'erro' | 'vazio';
 
-export type UnitTipo = 'ministerio' | 'setor' | 'campo' | 'congregacao' | 'ponto-pregacao';
-export type UnitFuncao = 'administracao-principal' | 'templo-principal' | 'sede-setorial';
+export type UnitTipo = 'ministerio' | 'setor' | 'campo' | 'igreja' | 'ponto-pregacao';
+export type UnitFuncao = 'administracao-principal' | 'sede-ministerio' | 'sede-setorial';
 export type UnitSituacao = 'ativa' | 'em-implantacao' | 'inativa';
 
 export interface Unit {
@@ -204,7 +204,7 @@ export interface Nomeacao {
 
 export type Capability =
   | 'inicio' | 'pessoas' | 'solicitacoes' | 'documentos' | 'agenda' | 'grupos' | 'escalas'
-  | 'avisos' | 'tesouraria' | 'estrutura' | 'acessos' | 'relatorios' | 'configuracoes'
+  | 'avisos' | 'tesouraria' | 'estrutura' | 'acessos' | 'relatorios'
   | 'solicitacoes:aprovar' | 'documentos:emitir' | 'tesouraria:lancar' | 'tesouraria:confirmar'
   | 'tesouraria:estornar' | 'tesouraria:homologar' | 'acessos:conceder' | 'acessos:revogar';
 
@@ -222,33 +222,33 @@ export interface ProfilePreset {
 }
 
 export const UNITS: Unit[] = [
-  { id: 'ministerio', nome: 'Administração principal — fictícia', tipo: 'ministerio', funcoes: ['administracao-principal'], operacional: false, responsavel: 'Pr. Presbítero Central', codigoInstitucional: 'MIN-FIC', situacao: 'ativa' },
-  { id: 'setor-central', nome: 'Setor 01 — Central (fictício)', tipo: 'setor', parentId: 'ministerio', funcoes: [], operacional: false, responsavel: 'Pr. Setorial Central', codigoInstitucional: 'SET-01', situacao: 'ativa' },
-  { id: 'sede', nome: 'Templo Central — fictício', tipo: 'congregacao', parentId: 'setor-central', funcoes: ['templo-principal', 'sede-setorial'], operacional: true, responsavel: 'Pr. Dirigente Central', codigoInstitucional: 'CONG-001', situacao: 'ativa' },
-  { id: 'setor-norte', nome: 'Setor 12 — Norte (fictício)', tipo: 'setor', parentId: 'ministerio', funcoes: [], operacional: false, responsavel: 'Pr. Setorial Norte', codigoInstitucional: 'SET-12', situacao: 'ativa' },
-  { id: 'sede-norte', nome: 'Cong. Sede Setorial Norte — fictícia', tipo: 'congregacao', parentId: 'setor-norte', funcoes: ['sede-setorial'], operacional: true, responsavel: 'Pr. Dirigente Norte', codigoInstitucional: 'CONG-120', situacao: 'ativa' },
-  { id: 'cong-esperanca', nome: 'Cong. Esperança — fictícia', tipo: 'congregacao', parentId: 'setor-norte', funcoes: [], operacional: true, responsavel: 'Pr. Auxiliar Esperança', codigoInstitucional: 'CONG-121', situacao: 'ativa' },
-  { id: 'cong-horebe', nome: 'Cong. Monte Horebe — fictícia', tipo: 'congregacao', parentId: 'setor-norte', funcoes: [], operacional: true, responsavel: 'Pb. Dirigente Horebe', codigoInstitucional: 'CONG-122', situacao: 'ativa' },
-  { id: 'cong-betel', nome: 'Cong. Betel — fictícia', tipo: 'congregacao', parentId: 'setor-norte', funcoes: [], operacional: true, responsavel: 'Ev. Dirigente Betel', codigoInstitucional: 'CONG-123', situacao: 'ativa' },
-  { id: 'setor-sul', nome: 'Setor 18 — Sul (fictício)', tipo: 'setor', parentId: 'ministerio', funcoes: [], operacional: false, responsavel: 'Pr. Setorial Sul', codigoInstitucional: 'SET-18', situacao: 'ativa' },
-  { id: 'sede-sul', nome: 'Cong. Sede Setorial Sul — fictícia', tipo: 'congregacao', parentId: 'setor-sul', funcoes: ['sede-setorial'], operacional: true, responsavel: 'Pr. Dirigente Sul', codigoInstitucional: 'CONG-180', situacao: 'ativa' },
-  { id: 'cong-nova', nome: 'Cong. Nova Aliança — fictícia', tipo: 'congregacao', parentId: 'setor-sul', funcoes: [], operacional: true, responsavel: 'Dc. Dirigente Nova Aliança', codigoInstitucional: 'CONG-181', situacao: 'ativa' },
-  { id: 'pp-jardim', nome: 'Ponto de pregação Jardim — fictício', tipo: 'ponto-pregacao', parentId: 'cong-betel', funcoes: [], operacional: true, responsavel: 'Coop. responsável fictício', codigoInstitucional: 'PP-123-01', situacao: 'em-implantacao' }
+  { id: 'ministerio', nome: 'Administração principal', tipo: 'ministerio', funcoes: ['administracao-principal'], operacional: false, responsavel: 'Pr. Luiz Antônio Campos', codigoInstitucional: 'MIN-001', situacao: 'ativa' },
+  { id: 'setor-central', nome: 'Setor 01 — Central', tipo: 'setor', parentId: 'ministerio', funcoes: [], operacional: false, responsavel: 'Pr. Marcos Aurélio Ribeiro', codigoInstitucional: 'SET-01', situacao: 'ativa' },
+  { id: 'sede', nome: 'Sede do Ministério', tipo: 'igreja', parentId: 'setor-central', funcoes: ['sede-ministerio', 'sede-setorial'], operacional: true, responsavel: 'Pr. Ezequiel Andrade', codigoInstitucional: 'IGR-001', situacao: 'ativa' },
+  { id: 'setor-norte', nome: 'Setor 12 — Norte', tipo: 'setor', parentId: 'ministerio', funcoes: [], operacional: false, responsavel: 'Pr. Samuel Vasconcelos', codigoInstitucional: 'SET-12', situacao: 'ativa' },
+  { id: 'sede-norte', nome: 'Sede Setorial Norte', tipo: 'igreja', parentId: 'setor-norte', funcoes: ['sede-setorial'], operacional: true, responsavel: 'Pr. Josué Carvalho', codigoInstitucional: 'IGR-120', situacao: 'ativa' },
+  { id: 'cong-esperanca', nome: 'Igreja Esperança', tipo: 'igreja', parentId: 'setor-norte', funcoes: [], operacional: true, responsavel: 'Pb. Daniel Moraes', codigoInstitucional: 'IGR-121', situacao: 'ativa' },
+  { id: 'cong-horebe', nome: 'Igreja Monte Horebe', tipo: 'igreja', parentId: 'setor-norte', funcoes: [], operacional: true, responsavel: 'Pb. Rafael Monteiro', codigoInstitucional: 'IGR-122', situacao: 'ativa' },
+  { id: 'cong-betel', nome: 'Igreja Betel', tipo: 'igreja', parentId: 'setor-norte', funcoes: [], operacional: true, responsavel: 'Ev. André Cavalcante', codigoInstitucional: 'IGR-123', situacao: 'ativa' },
+  { id: 'setor-sul', nome: 'Setor 18 — Sul', tipo: 'setor', parentId: 'ministerio', funcoes: [], operacional: false, responsavel: 'Pr. Abraão Nogueira', codigoInstitucional: 'SET-18', situacao: 'ativa' },
+  { id: 'sede-sul', nome: 'Sede Setorial Sul', tipo: 'igreja', parentId: 'setor-sul', funcoes: ['sede-setorial'], operacional: true, responsavel: 'Pr. Natanael Barbosa', codigoInstitucional: 'IGR-180', situacao: 'ativa' },
+  { id: 'cong-nova', nome: 'Igreja Nova Aliança', tipo: 'igreja', parentId: 'setor-sul', funcoes: [], operacional: true, responsavel: 'Dc. Elias Ferreira', codigoInstitucional: 'IGR-181', situacao: 'ativa' },
+  { id: 'pp-jardim', nome: 'Ponto de pregação Jardim', tipo: 'ponto-pregacao', parentId: 'cong-betel', funcoes: [], operacional: true, responsavel: 'Coop. Anderson Silva', codigoInstitucional: 'PP-123-01', situacao: 'em-implantacao' }
 ];
 
 export const DEPARTMENTS: Department[] = [
-  { id: 'dep-ensino', nome: 'Departamento fictício de Ensino', tipo: 'ensino' },
-  { id: 'dep-louvor', nome: 'Departamento fictício de Louvor', tipo: 'grupo-musical' },
-  { id: 'dep-oracao', nome: 'Círculo de oração fictício', tipo: 'departamento' },
-  { id: 'dep-social', nome: 'Ação social fictícia', tipo: 'social' }
+  { id: 'dep-ensino', nome: 'Departamento de Ensino', tipo: 'ensino' },
+  { id: 'dep-louvor', nome: 'Departamento de Louvor', tipo: 'grupo-musical' },
+  { id: 'dep-oracao', nome: 'Círculo de oração', tipo: 'departamento' },
+  { id: 'dep-social', nome: 'Ação social', tipo: 'social' }
 ];
 
 export const PROFILE_PRESETS: ProfilePreset[] = [
   {
-    id: 'admin-instancia', label: 'Administração da instância', papel: 'Administrador', escopo: 'Ministério inteiro',
+    id: 'admin-instancia', label: 'Administração geral', papel: 'Administrador', escopo: 'Ministério inteiro',
     homeUnitId: 'ministerio', allowedUnitRootIds: ['ministerio'],
-    descricao: 'Visão completa da estrutura, acessos, configurações e indicadores — sem autoridade automática para atos pastorais ou financeiros.',
-    capabilities: ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','escalas','avisos','tesouraria','estrutura','acessos','relatorios','configuracoes','acessos:conceder','acessos:revogar']
+    descricao: 'Visão completa da estrutura, acessos e indicadores — sem autoridade automática para atos pastorais ou financeiros.',
+    capabilities: ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','escalas','avisos','tesouraria','estrutura','acessos','relatorios','acessos:conceder','acessos:revogar']
   },
   {
     id: 'secretaria-principal', label: 'Secretaria principal / sede', papel: 'Secretaria', escopo: 'Administração principal',
@@ -257,57 +257,57 @@ export const PROFILE_PRESETS: ProfilePreset[] = [
     capabilities: ['inicio','pessoas','solicitacoes','documentos','avisos','relatorios','solicitacoes:aprovar','documentos:emitir']
   },
   {
-    id: 'secretaria-setorial', label: 'Secretaria setorial', papel: 'Secretaria', escopo: 'Setor e congregações vinculadas',
+    id: 'secretaria-setorial', label: 'Secretaria setorial', papel: 'Secretaria', escopo: 'Setor e igrejas vinculadas',
     homeUnitId: 'setor-norte', allowedUnitRootIds: ['setor-norte'],
-    descricao: 'Solicitações, cartas e documentos do recorte setorial fictício.',
+    descricao: 'Solicitações, cartas e documentos do setor.',
     capabilities: ['inicio','pessoas','solicitacoes','documentos','avisos','relatorios','solicitacoes:aprovar','documentos:emitir']
   },
   {
-    id: 'secretaria-setorial-sul', label: 'Secretaria setorial Sul', papel: 'Secretaria', escopo: 'Setor e congregações vinculadas',
+    id: 'secretaria-setorial-sul', label: 'Secretaria setorial Sul', papel: 'Secretaria', escopo: 'Setor e igrejas vinculadas',
     homeUnitId: 'setor-sul', allowedUnitRootIds: ['setor-sul'],
-    descricao: 'Recorte setorial fictício independente para validar aceite entre setores.',
+    descricao: 'Visão setorial para aprovações entre setores.',
     capabilities: ['inicio','pessoas','solicitacoes','documentos','avisos','relatorios','solicitacoes:aprovar','documentos:emitir']
   },
   {
-    id: 'secretaria-local', label: 'Secretaria local', papel: 'Secretaria', escopo: 'Congregação local',
+    id: 'secretaria-local', label: 'Secretaria local', papel: 'Secretaria', escopo: 'Igreja',
     homeUnitId: 'cong-esperanca', allowedUnitRootIds: ['cong-esperanca'],
-    descricao: 'Pessoas, solicitações iniciais e documentos da congregação fictícia.',
+    descricao: 'Pessoas, solicitações iniciais e documentos da igreja.',
     capabilities: ['inicio','pessoas','solicitacoes','documentos','agenda','grupos']
   },
   {
-    id: 'pastor-dirigente', label: 'Pastor / dirigente local', papel: 'Dirigente', escopo: 'Congregação local',
+    id: 'pastor-dirigente', label: 'Pastor / dirigente local', papel: 'Dirigente', escopo: 'Igreja',
     homeUnitId: 'cong-esperanca', allowedUnitRootIds: ['cong-esperanca'],
-    descricao: 'Rotina local com aprovações delegadas na congregação fictícia.',
+    descricao: 'Rotina local com aprovações delegadas na igreja.',
     capabilities: ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','escalas','avisos','relatorios','solicitacoes:aprovar','documentos:emitir']
   },
   {
-    id: 'tesouraria-local', label: 'Tesouraria local', papel: 'Tesouraria', escopo: 'Congregação local',
+    id: 'tesouraria-local', label: 'Tesouraria local', papel: 'Tesouraria', escopo: 'Igreja',
     homeUnitId: 'cong-esperanca', allowedUnitRootIds: ['cong-esperanca'],
-    descricao: 'Lançamentos e prestação de contas da congregação fictícia.',
+    descricao: 'Lançamentos e prestação de contas da igreja.',
     capabilities: ['inicio','tesouraria','relatorios','tesouraria:lancar','tesouraria:confirmar']
   },
   {
     id: 'tesouraria-setorial', label: 'Tesouraria setorial', papel: 'Tesouraria', escopo: 'Setor',
     homeUnitId: 'setor-norte', allowedUnitRootIds: ['setor-norte'],
-    descricao: 'Consolidação financeira, repasses internos e homologação do setor fictício.',
+    descricao: 'Consolidação financeira, repasses internos e homologação do setor.',
     capabilities: ['inicio','tesouraria','relatorios','tesouraria:lancar','tesouraria:confirmar','tesouraria:estornar','tesouraria:homologar']
   },
   {
-    id: 'coordenador-departamento', label: 'Coordenador setorial de departamento', papel: 'Coordenador', escopo: 'Departamento no setor', departamentoId: 'dep-ensino', departamento: 'Departamento fictício de Ensino',
+    id: 'coordenador-departamento', label: 'Coordenador setorial de departamento', papel: 'Coordenador', escopo: 'Departamento no setor', departamentoId: 'dep-ensino', departamento: 'Departamento de Ensino',
     homeUnitId: 'setor-norte', allowedUnitRootIds: ['setor-norte'],
-    descricao: 'Grupos, escalas, agenda e avisos apenas do departamento fictício.',
+    descricao: 'Grupos, escalas, agenda e avisos do departamento.',
     capabilities: ['inicio','agenda','grupos','escalas','avisos','relatorios']
   },
   {
-    id: 'lider-ministerio', label: 'Líder de ministério / equipe', papel: 'Líder', escopo: 'Equipe local', departamentoId: 'dep-louvor', departamento: 'Departamento fictício de Louvor',
+    id: 'lider-ministerio', label: 'Líder de ministério / equipe', papel: 'Líder', escopo: 'Equipe local', departamentoId: 'dep-louvor', departamento: 'Departamento de Louvor',
     homeUnitId: 'cong-esperanca', allowedUnitRootIds: ['cong-esperanca'],
-    descricao: 'Escalas e avisos da equipe fictícia.',
+    descricao: 'Escalas e avisos da equipe.',
     capabilities: ['inicio','agenda','grupos','escalas','avisos']
   },
   {
-    id: 'multiplo', label: 'Pessoa com múltiplos papéis', papel: 'Secretária + líder', escopo: 'Contextos separados', departamentoId: 'dep-ensino', departamento: 'Ensino — em acúmulo com secretaria',
+    id: 'multiplo', label: 'Pessoa com múltiplos papéis', papel: 'Secretária + líder', escopo: 'Secretaria e departamento', departamentoId: 'dep-ensino', departamento: 'Ensino — em acúmulo com secretaria',
     homeUnitId: 'cong-esperanca', allowedUnitRootIds: ['cong-esperanca','setor-norte'],
-    descricao: 'Simula acúmulo de funções; ainda depende do recorte escolhido e de ações delegadas.',
+    descricao: 'Acúmulo de funções com ações delegadas conforme a unidade selecionada.',
     capabilities: ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','escalas','avisos','relatorios']
   }
 ];
@@ -337,7 +337,7 @@ export const DOCUMENTAL_REQUEST_TYPES: readonly string[] = [
 export const CAPABILITY_LABELS: Record<Capability, string> = {
   inicio: 'Início', pessoas: 'Pessoas', solicitacoes: 'Solicitações', documentos: 'Documentos',
   agenda: 'Agenda', grupos: 'Grupos', escalas: 'Escalas', avisos: 'Avisos', tesouraria: 'Tesouraria',
-  estrutura: 'Unidades', acessos: 'Acessos', relatorios: 'Relatórios', configuracoes: 'Ministério',
+  estrutura: 'Unidades', acessos: 'Acessos', relatorios: 'Relatórios',
   'solicitacoes:aprovar': 'Aprovar solicitações', 'documentos:emitir': 'Emitir documentos',
   'tesouraria:lancar': 'Lançar valores', 'tesouraria:confirmar': 'Conciliar lançamentos',
   'tesouraria:estornar': 'Estornar lançamentos', 'tesouraria:homologar': 'Homologar prestações',

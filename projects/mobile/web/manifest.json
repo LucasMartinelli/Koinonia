@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#0F2E5A",
     "theme_color": "#0F2E5A",
-    "description": "Acompanhe cultos, escalas e a vida comunitária da sua igreja.",
+    "description": "Acompanhe cultos, escalas e a vida da sua igreja.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

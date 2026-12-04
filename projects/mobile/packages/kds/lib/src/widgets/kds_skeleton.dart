@@ -12,12 +12,17 @@ class KdsSkeleton extends StatelessWidget {
     this.width = double.infinity,
     this.height = 16,
     this.radius,
+    this.borderRadius,
     this.semanticLabel,
   });
 
   final double width;
   final double height;
   final double? radius;
+
+  /// Compatibilidade semântica com superfícies que pensam em raio de borda
+  /// externo. [radius] permanece como forma curta histórica.
+  final double? borderRadius;
 
   /// Rótulo acessível do estado de carregamento. A tela que compõe o skeleton
   /// deve fornecer o texto localizado — o KDS não conhece o idioma do produto.
@@ -33,7 +38,9 @@ class KdsSkeleton extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           color: kds.surfaceMuted,
-          borderRadius: BorderRadius.circular(radius ?? height / 2),
+          borderRadius: BorderRadius.circular(
+            borderRadius ?? radius ?? height / 2,
+          ),
         ),
       ),
     );
@@ -59,48 +66,55 @@ class KdsAgendaCardSkeleton extends StatelessWidget {
   }
 }
 
-/// Skeleton com a geometria do hero imersivo: painel full-bleed de cantos
-/// inferiores arredondados e barras na mesma posição do conteúdo real —
-/// sem layout shift quando a programação chega.
+/// Skeleton com a geometria do hero editorial compacto: painel inseto e
+/// barras na mesma posição do conteúdo real — sem layout shift quando a
+/// programação chega.
 class KdsHeroSkeleton extends StatelessWidget {
   const KdsHeroSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+    return SafeArea(
+      bottom: false,
       child: Container(
         width: double.infinity,
-        color: kds.surfaceMuted,
-        child: const SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              KdsSpacingValues.s5,
-              KdsSpacingValues.s4,
-              KdsSpacingValues.s5,
-              KdsSpacingValues.s8,
-            ),
-            child: Column(
+        padding: const EdgeInsets.fromLTRB(18, 14, 16, 40),
+        decoration: BoxDecoration(
+          color: kds.surfaceMuted,
+          borderRadius: const BorderRadius.vertical(
+            bottom: Radius.circular(34),
+          ),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            KdsSkeleton(width: 138, height: 13),
+            SizedBox(height: 15),
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                KdsSkeleton(width: 120, height: 14),
-                SizedBox(height: 56),
-                KdsSkeleton(width: 90, height: 11),
-                SizedBox(height: KdsSpacingValues.s2),
-                KdsSkeleton(width: 260, height: 34, radius: 10),
-                SizedBox(height: 6),
-                KdsSkeleton(width: 180, height: 34, radius: 10),
-                SizedBox(height: KdsSpacingValues.s4),
-                KdsSkeleton(width: 110, height: 13),
-                SizedBox(height: 6),
-                KdsSkeleton(width: 170, height: 14),
-                SizedBox(height: KdsSpacingValues.s5),
-                KdsSkeleton(width: 128, height: 44, radius: 22),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      KdsSkeleton(width: 86, height: 10),
+                      SizedBox(height: 8),
+                      KdsSkeleton(width: 214, height: 31, radius: 9),
+                      SizedBox(height: 5),
+                      KdsSkeleton(width: 152, height: 31, radius: 9),
+                      SizedBox(height: 9),
+                      KdsSkeleton(width: 168, height: 13),
+                      SizedBox(height: 4),
+                      KdsSkeleton(width: 122, height: 13),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
+            SizedBox(height: 14),
+            KdsSkeleton(width: 116, height: 40, radius: 22),
+          ],
         ),
       ),
     );

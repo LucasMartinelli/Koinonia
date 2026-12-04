@@ -15,7 +15,8 @@
    - laranja `#EB8747`;
    - neutros `#343132`, `#D3D4D6` e `#F5F7FA`;
    - Montserrat para títulos/acentos e Nunito para textos/ações no kit Elementor.
-3. Há **duas famílias visuais de brasão em circulação oficial**: uma versão clássica/linear usada no site e uma versão modernizada com templo/palmeiras usada no app. Ambas compartilham escudo, pomba, chama, espada, “AD” e faixa inferior, mas têm geometria, acabamento e cores diferentes.
+   - na renderização atual da homepage, o laranja é o acento quente efetivamente visível; o amarelo permanece declarado no kit, mas aparece sobretudo em fallback/hover.
+3. Há **duas famílias visuais de brasão em circulação oficial**: uma versão clássica/linear usada no site e uma versão modernizada com igreja/palmeiras usada no app. Ambas compartilham escudo, pomba, chama, espada, “AD” e faixa inferior, mas têm geometria, acabamento e cores diferentes.
 4. Na versão clássica flat 2024, as cores mais frequentes extraídas incluem cinza-claro `#E6E7E8`, grafite `#353535`, laranja `#F98026`, azul `#038DFF`/`#26A9E0`, vermelho `#A31721`, verde `#008F47` e dourados `#E09E2D`/`#FFC20D`. Na versão moderna, os equivalentes mudam para valores como `#D0D1D3`, `#272525`, `#DFA669`, `#64A9DF`, `#843034`, `#4C8F4D` e `#F0C231`.
 5. Há **inconsistências reais entre mídias oficiais**: o brasão rasterizado usa azuis diferentes em versões distintas; o site usa laranja e azul diferentes dos pixels do brasão; peças impressas usam uma paleta editorial mais suave. Portanto, **não misture pixels do brasão com tokens digitais como se fossem uma única paleta normativa**.
 6. Para produto digital, a recomendação segura é usar a camada semântica derivada na seção 8, mantendo o brasão somente como asset, sem recolorir.
@@ -44,12 +45,12 @@ Arquivos hospedados no domínio oficial e/ou espelhados no repositório:
 
 | Asset | Fonte pública | Observação |
 |---|---|---|
-| Brasão clássico flat 2024 | `https://ad.org.br/wp-content/uploads/2024/03/Logo-AD-Belem-2024-Chapado.png` | 1001×1000; versão chapada/simplificada, com templo em linhas |
+| Brasão clássico flat 2024 | `https://ad.org.br/wp-content/uploads/2024/03/Logo-AD-Belem-2024-Chapado.png` | 1001×1000; versão chapada/simplificada, com arquitetura em linhas |
 | Lockup horizontal do site | `https://ad.org.br/wp-content/uploads/2024/03/Logo-AD-Belem-Horizontal-Site_Prancheta-1.webp` | 2500×1052; brasão clássico + tipografia/elementos horizontais |
 | Versão monocromática | `https://ad.org.br/wp-content/uploads/2024/03/Logo-AD-Belem-2024-Mono-01.png` | 4001×4000; tinta escura `#1D1D1B` |
 | Versão negativa | `https://ad.org.br/wp-content/uploads/2023/01/AD-Belem_Logo_negativo@4x-8.png` | 647×757; variante branca para fundos escuros |
 | Versão clássica antiga/full color | `https://ad.org.br/wp-content/uploads/2023/12/Logo-AD-Belem-Logo-01.png` | 1000×1000; mantém gradientes e azul `#26A9E0` |
-| Brasão moderno com templo/palmeiras | `https://ad.org.br/wp-content/uploads/2022/06/Logo_AD-Belem_Banner_Site.png` | 1080×1080; acabamento em gradiente; usado como referência visual do app |
+| Brasão moderno com igreja/palmeiras | `https://ad.org.br/wp-content/uploads/2022/06/Logo_AD-Belem_Banner_Site.png` | 1080×1080; acabamento em gradiente; usado como referência visual do app |
 | Ícone oficial do app ADBELEMSP | Apple App Store/CDN `mzstatic.com` | 1024×1024; brasão moderno sobre gradiente ciano/azul com cruz |
 | Ícone do site | `https://ad.org.br/wp-content/uploads/2024/03/ICON-SITE-ADBELEM.png` | 400×400; aplicação quadrada do brasão |
 | Logo TV AD Belém positivo | `https://ad.org.br/wp-content/uploads/2023/01/Logo_TV_AD-Belem_Positivo@4x-8.png` | 1028×1263; submarca de vídeo em branco |
@@ -77,7 +78,7 @@ A fonte primária é o CSS combinado do Elementor/WordPress usado pela homepage 
 | `--e-global-color-primary` | `#005AAA` | `0 90 170` | azul institucional; títulos, links/estados de navegação, ícones e acentos | alta |
 | `--e-global-color-secondary` | `#343132` | `52 49 50` | neutro escuro; formas, textos e elementos de interface | alta |
 | `--e-global-color-text` | `#D3D4D6` | `211 212 214` | cinza claro; usado principalmente em contextos escuros/componentes | alta |
-| `--e-global-color-accent` | `#F8C200` | `248 194 0` | amarelo de destaque | alta |
+| `--e-global-color-accent` | `#F8C200` | `248 194 0` | amarelo declarado como acento do kit; pouco/não visível no estado normal da homepage, aparecendo sobretudo em fallback/hover | alta |
 | `--e-global-color-a233b45` | `#00933C` | `0 147 60` | verde definido no kit; pouco/não usado no CSS atual | alta para existência; baixa para uso |
 | `--e-global-color-7cdea5f` | `#EB8747` | `235 135 71` | laranja quente; botões, ícones sociais e CTAs | alta |
 | `--e-global-color-ca0d9fb` | `#F5F7FA` | `245 247 250` | superfície clara/fundo alternativo | alta |
@@ -99,6 +100,12 @@ A fonte primária é o CSS combinado do Elementor/WordPress usado pela homepage 
 }
 ```
 
+### Leitura de uso na homepage — validação em 3 de dezembro de 2026
+
+Nova validação em navegador confirmou os oito valores do kit no `body` da homepage. A varredura dos estilos computados de nós DOM visíveis — sem contar pseudo-elementos nem pixels embutidos em imagens — encontrou 39 nós usando `#EB8747` em `fill`, `background` ou `border` (ícones de contato/oferta, ícones sociais, busca e CTAs) e nenhum nó usando `#F8C200` no estado normal. No CSS combinado, `var(--e-global-color-7cdea5f)` aparece 34 vezes contra 7 usos de `var(--e-global-color-accent)`.
+
+Interpretação: o amarelo é um token declarado do kit e pode aparecer em fallback/hover, mas **o laranja é o acento quente operacional do site**. Em produto, reserve o amarelo a atenção/aviso funcional e detalhes pontuais; não o use como acento de marca genérico.
+
 Outros valores observados no CSS público:
 
 - largura máxima de conteúdo: `1140px`;
@@ -107,7 +114,7 @@ Outros valores observados no CSS público:
 - raio de botão padrão do kit: `7px`;
 - sombra de botão padrão: `0 0 5px 0 rgb(0 0 0 / .5)`;
 - botão padrão declarado no kit: fundo `#FFC700`, texto `#0086FD` e hover de texto `#FFF`;
-- botões e CTAs reais variam por componente, com combinações de azul, amarelo e laranja. Como `#0086FD` sobre `#FFC700` tem contraste de apenas cerca de 2,30:1 e branco sobre `#EB8747` falha para texto normal, não copie essas combinações automaticamente para produto.
+- botões e CTAs reais predominam em laranja, com azul reservado principalmente a navegação/estados; o amarelo aparece sobretudo no botão padrão do kit e em fallback/hover. Como `#0086FD` sobre `#FFC700` tem contraste de apenas cerca de 2,30:1 e branco sobre `#EB8747` falha para texto normal, não copie essas combinações automaticamente para produto.
 
 > **Não usar como marca:** `#1e73be` aparece em CSS de tema/plugins como bbPress/WooCommerce; `#00c05f` também aparece em CSS legado/tema. Eles são ruído de implementação até prova contrária.
 
@@ -123,7 +130,7 @@ Método: análise de pixels opacos em PNG/WebP oficiais. Percentuais indicam fre
 | `brand.crest.charcoal` | `#353535` | `53 53 53` | quadrantes escuros, contornos e letras | 22,50% |
 | `brand.crest.orange` | `#F98026` | `249 128 38` | faixa/fita na versão chapada | 16,08% |
 | `brand.white` | `#FFFFFF` | `255 255 255` | pomba, chama interna e versão negativa | 8,52% |
-| `brand.crest.blue` | `#038DFF` | `3 141 255` | quadrante/templo na versão chapada | 4,53% |
+| `brand.crest.blue` | `#038DFF` | `3 141 255` | quadrante/fachada na versão chapada | 4,53% |
 | `brand.crest.red` | `#A31721` | `163 23 33` | letras “AD”/acentos vermelhos | 3,43% |
 | `brand.crest.gold` | `#E09E2D` | `224 158 45` | detalhes dourados/espada | 2,76% |
 | `brand.crest.green` | `#008F47` | `0 143 71` | faixas/elementos verdes | 1,97% |
@@ -134,7 +141,7 @@ Método: análise de pixels opacos em PNG/WebP oficiais. Percentuais indicam fre
 | `brand.mono.ink` | `#1D1D1B` | `29 29 27` | versão monocromática oficial | — |
 | `brand.crest.cyan.legacy` | `#26A9E0` | `38 169 224` | azul da versão antiga/horizontal com gradientes | — |
 
-### 5.2 Brasão moderno — templo/palmeiras usado no app
+### 5.2 Brasão moderno — igreja/palmeiras usado no app
 
 A versão moderna usa acabamento menos “chapado” e mais próximo de ilustração digital. Cores exatas dominantes extraídas de `logo-ad-belem-moderno.png`:
 
@@ -143,11 +150,11 @@ A versão moderna usa acabamento menos “chapado” e mais próximo de ilustra�
 | `brand.modern.light` | `#D0D1D3` | `208 209 211` | campo claro do escudo | 26,48% |
 | `brand.modern.charcoal` | `#272525` | `39 37 37` | áreas escuras, silhuetas e contornos | 18,38% |
 | `brand.white` | `#FFFFFF` | `255 255 255` | pomba/acentos claros | 8,58% |
-| `brand.modern.blue` | `#64A9DF` | `100 169 223` | céu/fundo do templo | 4,13% |
+| `brand.modern.blue` | `#64A9DF` | `100 169 223` | céu/fundo da fachada | 4,13% |
 | `brand.modern.red` | `#843034` | `132 48 52` | letras “AD” | 3,41% |
 | `brand.modern.gold` | `#E7A830` | `231 168 48` | espada/detalhes dourados | 2,70% |
 | `brand.modern.tan` | `#DFA669` | `223 166 105` | faixa inferior/fita | 2,69% |
-| `brand.modern.black` | `#0C0C0C` | `12 12 12` | sombras/silhueta de árvores e templo | 2,38% |
+| `brand.modern.black` | `#0C0C0C` | `12 12 12` | sombras/silhueta de árvores e fachada | 2,38% |
 | `brand.modern.green` | `#4C8F4D` | `76 143 77` | faixa verde | 1,94% |
 | `brand.modern.yellow` | `#F0C231` | `240 194 49` | faixa amarela | 1,86% |
 
@@ -157,7 +164,7 @@ Como a arte contém gradientes e sombras, há muitas variantes próximas de `#DF
 
 - A versão **clássica 2024 chapada** simplifica gradientes e usa `#F98026` + `#038DFF` com grande intensidade.
 - A versão **horizontal do site** usa o brasão clássico com acabamento/gradientes mais próximos da versão antiga, incluindo `#26A9E0`.
-- A versão **moderna** troca a arquitetura linear por um templo com palmeiras e entorno em silhueta, usa vermelho/azul/verde menos saturados e aplica uma faixa inferior bege/dourada em vez do laranja chapado.
+- A versão **moderna** troca a arquitetura linear por uma igreja com palmeiras e entorno em silhueta, usa vermelho/azul/verde menos saturados e aplica uma faixa inferior bege/dourada em vez do laranja chapado.
 - O ícone do app usa o brasão moderno sobre fundo azul/ciano em gradiente, com cores dominantes próximas de `#0089D8`, `#26A9E0` e ciano `#14C7F8`; isso é uma aplicação, não um token publicado.
 - A versão monocromática usa `#1D1D1B`; a negativa usa branco puro.
 
@@ -279,7 +286,7 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
 :root {
   --color-brand-primary: var(--adb-blue-600);
   --color-brand-primary-strong: var(--adb-navy-900);
-  --color-brand-accent: var(--adb-yellow-500);
+  --color-brand-accent: var(--adb-orange-500);
   --color-brand-action-warm: var(--adb-orange-500);
 
   --color-surface-canvas: var(--adb-white);
@@ -300,6 +307,8 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
   --color-status-danger: var(--adb-crest-red);
 }
 ```
+
+Na AD Belém, `--color-brand-accent` e `--color-brand-action-warm` coincidem propositalmente: o primeiro cobre marcadores, iconografia e realques quentes de marca; o segundo cobre CTAs editoriais. Os nomes permanecem separados porque outro ministério pode precisar distinguir esses papéis. O amarelo `#F8C200` continua disponível como primitivo e como `--color-status-warning`, mas não é o acento quente principal da interface.
 
 **Tema escuro:** não há evidência suficiente para publicar uma escala dark “oficial” ou derivada completa. Se o Koinonia precisar de dark mode, não inverta automaticamente as cores: use o azul-marinho como inspiração de superfície, evite preto puro, reduza a saturação dos acentos quentes e valide contraste em componentes reais. Essa escala deve ser desenhada e aprovada separadamente.
 
@@ -330,7 +339,7 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
 
 ```css
 :root {
-  /* Layout observado no site oficial */
+  /* Layout observado no site oficial: 1140px é o padrão do kit; blocos da homepage ampliam para 1400px */
   --layout-container-max: 1140px;
   --layout-breakpoint-tablet: 1024px;
   --layout-breakpoint-mobile: 767px;
@@ -347,7 +356,7 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Raios: o 7px é observado no kit; os demais são normalização proposta */
+  /* Raios: 7px é o padrão do kit; CTAs visíveis da homepage usam 10px. Os demais são normalização proposta */
   --radius-button: 7px;
   --radius-card: 10px;
   --radius-pill: 999px;
@@ -373,6 +382,8 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
 }
 ```
 
+Os valores `1140px` e `7px` são os padrões declarados pelo kit Elementor, não uma descrição completa da homepage renderizada: blocos da página usam `--content-width:1400px` e os CTAs visíveis medidos em navegador usam raio `10px`. Eles permanecem no design system como baseline de produto até uma decisão visual explícita; não devem ser apresentados como reprodução exata de todos os componentes do site.
+
 Recomendação de produto: usar a sombra oficial apenas como referência histórica. Para interface interna/SaaS, preferir sombras mais suaves e validar visualmente. Tokens de motion e z-index não foram encontrados em fonte oficial; estão aqui apenas para completar a espinha operacional do design system.
 
 ## 9. Acessibilidade e contraste
@@ -389,16 +400,16 @@ Contrastes calculados com a fórmula WCAG 2.x:
 | branco sobre `#038DFF` | 3,36:1 | apenas texto grande/componentes grandes; evitar corpo pequeno |
 | branco sobre `#EB8747` | 2,60:1 | **falha para texto**; não usar como botão com texto branco pequeno |
 | branco sobre `#F8C200` | 1,65:1 | falha; usar texto escuro |
-| `#343132` sobre `#F8C200` | 7,79:1 | boa combinação para acento amarelo |
-| preto sobre `#EB8747` | 8,09:1 | boa combinação para CTA laranja |
+| `#343132` sobre `#F8C200` | 7,79:1 | boa combinação para aviso amarelo |
+| `#343132` sobre `#EB8747` | 4,96:1 | boa combinação para acento/CTA laranja |
 | `#343132` sobre `#F5F7FA` | 11,99:1 | excelente |
 | `#0F2E5A` sobre `#F5F7FA` | 12,55:1 | excelente |
 
 ### Regras práticas recomendadas
 
 - Botão primário: `#005AAA` com texto branco.
-- Botão de destaque amarelo: `#F8C200` com texto `#343132` ou `#1D1D1B`.
-- Botão/CTA laranja `#EB8747`: preferir texto escuro `#1D1D1B`/`#343132`; evitar texto branco pequeno.
+- Acento/CTA quente `#EB8747`: preferir texto escuro `#1D1D1B`/`#343132`; evitar texto branco pequeno.
+- Amarelo `#F8C200`: reservar a aviso/atenção funcional ou detalhe pontual, sempre com texto `#343132` ou `#1D1D1B`; não usar como acento de marca genérico.
 - Áreas hero/institucionais escuras: `#0F2E5A` com texto branco.
 - Verde `#00933C`: usar como ícone/estado ou com texto branco somente em tamanhos grandes; para texto normal, escurecer o verde ou mudar a composição.
 
@@ -409,7 +420,7 @@ Elementos comuns claramente visíveis nas duas famílias do brasão:
 - formato de escudo/brasão;
 - pomba branca;
 - chama/fogo;
-- templo/fachada de igreja;
+- fachada de igreja;
 - espada/objeto vertical dourado;
 - letras “AD”;
 - faixas verdes/amarelas;
@@ -417,15 +428,15 @@ Elementos comuns claramente visíveis nas duas famílias do brasão:
 
 Diferenças visuais relevantes:
 
-- a versão clássica representa o templo por linhas arquitetônicas simplificadas e usa faixa inferior predominantemente laranja;
-- a versão moderna representa um templo com palmeiras e silhuetas do entorno, usando sombras e acabamento em gradiente, com faixa inferior bege/dourada;
+- a versão clássica representa a fachada por linhas arquitetônicas simplificadas e usa faixa inferior predominantemente laranja;
+- a versão moderna representa uma igreja com palmeiras e silhuetas do entorno, usando sombras e acabamento em gradiente, com faixa inferior bege/dourada;
 - o ícone oficial do app coloca o brasão moderno sobre fundo azul/ciano com uma cruz em segundo plano, reforçando a leitura digital/evangelística da aplicação.
 
 Interpretação teológica comum no contexto pentecostal:
 
 - pomba → Espírito Santo/paz/presença divina;
 - chama → Pentecostes, avivamento e batismo no Espírito Santo;
-- templo → igreja local/comunidade;
+- fachada → igreja local;
 - espada → frequentemente associada à Palavra de Deus/Espírito em simbologia cristã;
 - verde/amarelo → possível referência ao Brasil.
 
@@ -455,7 +466,7 @@ Síntese da linguagem pública observada:
 - **Editorial/impressa:** contraste alto, uso editorial de preto/branco, masthead azul/dourado, fontes variadas por projeto gráfico.
 - **Audiovisual/rádio:** ciano/azul vivo, amarelo dourado, brilho e alto contraste para leitura rápida.
 
-Tom recomendado para o Koinonia: **sóbrio, acolhedor, institucional e funcional**, evitando tanto a aparência genérica de template quanto excesso de elementos religiosos decorativos. O brasão deve aparecer como assinatura institucional; a interface deve ser sustentada pelos neutros, azul-marinho e azul primário, com amarelo/laranja usados como acentos controlados.
+Tom recomendado para o Koinonia: **sóbrio, acolhedor, institucional e funcional**, evitando tanto a aparência genérica de template quanto excesso de elementos religiosos decorativos. O brasão deve aparecer como assinatura institucional; a interface deve ser sustentada pelos neutros, azul-marinho e azul primário, com laranja como acento quente controlado e amarelo restrito a atenção/aviso funcional.
 
 Essa direção descreve a instância AD Belém. O núcleo de componentes deve aceitar outra combinação de tokens e assets sem perder acessibilidade, hierarquia ou comportamento; portanto, não transformar azul-marinho, brasão ou tipografia do Belém em dependência obrigatória do produto.
 
@@ -464,13 +475,13 @@ Essa direção descreve a instância AD Belém. O núcleo de componentes deve ac
 Solicitar ao Departamento de Comunicação/relacionamento institucional:
 
 1. manual oficial ou PDF/vetor fonte do brasão;
-2. confirmação da hierarquia oficial entre a versão clássica 2024 chapada, a versão clássica com gradientes e a versão moderna com templo/palmeiras usada no app — inclusive qual templo cada desenho representa;
+2. confirmação da hierarquia oficial entre a versão clássica 2024 chapada, a versão clássica com gradientes e a versão moderna com igreja/palmeiras usada no app — inclusive qual edifício cada desenho representa;
 3. valores CMYK/Pantone para impressão;
 4. regras de área de proteção, tamanho mínimo e fundos permitidos;
 5. tipografia oficial/licenciada;
-6. autorização de uso para o Koinonia e unidades congregacionais;
+6. autorização de uso para o Koinonia e unidades da igreja;
 7. orientação sobre uso conjunto com marcas de rádio, TV e departamentos;
-8. confirmação da paleta azul+amarelo aparentemente dominante nas aplicações mais recentes.
+8. confirmação da hierarquia entre o laranja dominante no site e o amarelo declarado no kit/usado pela rádio, incluindo quando cada acento quente deve aparecer.
 
 ## 14. Referências
 
@@ -483,7 +494,7 @@ Solicitar ao Departamento de Comunicação/relacionamento institucional:
 5. Versão monocromática — `https://ad.org.br/wp-content/uploads/2024/03/Logo-AD-Belem-2024-Mono-01.png`
 6. Versão negativa — `https://ad.org.br/wp-content/uploads/2023/01/AD-Belem_Logo_negativo@4x-8.png`
 7. Versão clássica antiga/full color — `https://ad.org.br/wp-content/uploads/2023/12/Logo-AD-Belem-Logo-01.png`
-8. Brasão moderno com templo/palmeiras — `https://ad.org.br/wp-content/uploads/2022/06/Logo_AD-Belem_Banner_Site.png`
+8. Brasão moderno com igreja/palmeiras — `https://ad.org.br/wp-content/uploads/2022/06/Logo_AD-Belem_Banner_Site.png`
 9. Ícone do site — `https://ad.org.br/wp-content/uploads/2024/03/ICON-SITE-ADBELEM.png`
 10. TV AD Belém positivo — `https://ad.org.br/wp-content/uploads/2023/01/Logo_TV_AD-Belem_Positivo@4x-8.png`
 11. Arte TV AD Belém — `https://ad.org.br/wp-content/uploads/2024/03/TV-AD-Belem.png`

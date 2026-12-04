@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gen/kds_tokens.g.dart';
 import '../theme/kds_theme.dart';
-import 'kds_arch_pattern.dart';
 import 'kds_button.dart';
 
 /// Estado vazio contextual. A geometria de arcos substitui ilustrações genéricas:
@@ -26,7 +25,6 @@ class KdsEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(KdsSpacingValues.s6),
@@ -42,13 +40,16 @@ class KdsEmptyState extends StatelessWidget {
                   Positioned.fill(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(28),
-                      child: ColoredBox(
-                        color: kds.surfaceMuted,
-                        child: const KdsArchPattern(opacity: 0.55),
-                      ),
+                      child: ColoredBox(color: kds.surfaceMuted),
                     ),
                   ),
-                  ExcludeSemantics(child: Icon(icon, size: 31, color: colors.primary)),
+                  ExcludeSemantics(
+                    child: Icon(
+                      icon,
+                      size: 31,
+                      color: Kds.interactiveColor(context),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -57,14 +58,16 @@ class KdsEmptyState extends StatelessWidget {
               Text(
                 title!,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 21, letterSpacing: -0.3),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 21, letterSpacing: -0.3),
               ),
               const SizedBox(height: KdsSpacingValues.s2),
             ],
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: kds.textSecondary, height: 1.45),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: kds.textSecondary, height: 1.45),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: KdsSpacingValues.s5),

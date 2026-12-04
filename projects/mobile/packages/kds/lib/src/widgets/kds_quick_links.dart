@@ -5,7 +5,11 @@ import '../theme/kds_theme.dart';
 
 /// Um atalho da grade de links rápidos.
 final class KdsQuickLink {
-  const KdsQuickLink({required this.icon, required this.label, required this.onTap});
+  const KdsQuickLink({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -51,7 +55,9 @@ class KdsQuickLinks extends StatelessWidget {
                     onTap: links[i].onTap,
                     borderRadius: kds.cardRadius,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: KdsSpacingValues.s3),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: KdsSpacingValues.s3,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -60,10 +66,15 @@ class KdsQuickLinks extends StatelessWidget {
                               width: 44,
                               height: 44,
                               decoration: BoxDecoration(
-                                color: colors.primary.withValues(alpha: 0.10),
+                                color: Kds.interactiveColor(context)
+                                    .withValues(alpha: 0.10),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(links[i].icon, color: colors.primary, size: 22),
+                              child: Icon(
+                                links[i].icon,
+                                color: Kds.interactiveColor(context),
+                                size: 22,
+                              ),
                             ),
                           ),
                           const SizedBox(height: KdsSpacingValues.s2),

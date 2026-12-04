@@ -16,7 +16,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
   imports: [DatePipe, RouterLink, ReactiveFormsModule, InputText, Dialog, KoButtonComponent, KoTagComponent],
   template: `
     <div class="page-header">
-      <div><h1>Pessoas</h1><p>Cadastro fictício com busca, ficha resumida e criação em memória.</p></div>
+      <div><h1>Pessoas</h1><p>Cadastro de membros, congregados e candidatos a batismo.</p></div>
       <div class="header-actions">
         <ko-button label="Importar lista" appearance="text" (clicked)="openImport()" />
         <ko-button label="Nova pessoa" appearance="outlined" (clicked)="newOpen.set(true)" />
@@ -26,13 +26,13 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
     @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><a routerLink="/gestao/solicitacoes" class="mono">ver fila</a></div> }
 
     <div class="filters">
-      <input pInputText class="search-input" placeholder="Buscar por nome, papel ou unidade…" aria-label="Buscar pessoa por nome, papel ou unidade" [value]="term()" (input)="term.set($any($event.target).value)" />
-      <span class="muted">{{ filtered().length }} de {{ data.people().length }} registros fictícios</span>
+      <input pInputText class="search-input" placeholder="Buscar por nome, cargo ou unidade…" aria-label="Buscar pessoa por nome, cargo ou unidade" [value]="term()" (input)="term.set($any($event.target).value)" />
+      <span class="muted">{{ filtered().length }} de {{ data.people().length }} registros</span>
     </div>
 
     <section class="panel table-scroll">
       <table class="dense-table">
-        <thead><tr><th>ID</th><th>Nome</th><th>Papel</th><th>Unidade</th><th>Situação</th><th>Atualização</th><th class="num">Ações</th></tr></thead>
+        <thead><tr><th>ID</th><th>Nome</th><th>Cargo</th><th>Unidade</th><th>Situação</th><th>Atualização</th><th class="num">Ações</th></tr></thead>
         <tbody>
           @for (person of filtered(); track person.id) {
             <tr>
@@ -45,13 +45,13 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               <td class="row-actions"><ko-button label="Ficha" appearance="text" size="small" (clicked)="selected.set(person)" /></td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="muted">Nenhuma pessoa fictícia encontrada neste recorte.</td></tr>
+            <tr><td colspan="7" class="muted">Nenhuma pessoa encontrada.</td></tr>
           }
         </tbody>
       </table>
     </section>
 
-    <p-dialog header="Ficha fictícia" [visible]="selected() !== null" (visibleChange)="!$event && selected.set(null)" [modal]="true" [style]="{width: '38rem'}">
+    <p-dialog header="Ficha da pessoa" [visible]="selected() !== null" (visibleChange)="!$event && selected.set(null)" [modal]="true" [style]="{width: '38rem'}">
       @if (selected(); as person) {
         <div class="form-grid">
           <p><strong>Nome</strong><br>{{ person.nome }}</p>
@@ -63,20 +63,20 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         </div>
 
         <section class="ficha-section">
-          <h3>Solicitações desta pessoa no recorte</h3>
+          <h3>Solicitações desta pessoa</h3>
           @for (request of requestsOf(person); track request.id) {
             <p class="ficha-line">
               <span class="mono">{{ request.id }}</span> {{ request.tipo }} —
               <ko-tag [value]="request.status" [severity]="request.status === 'aprovada' ? 'success' : request.status === 'devolvida' ? 'danger' : 'warn'" />
             </p>
           } @empty {
-            <p class="muted">Nenhuma solicitação fictícia vinculada.</p>
+            <p class="muted">Nenhuma solicitação vinculada.</p>
           }
         </section>
 
 
         <section class="ficha-section">
-          <h3>Movimentações fictícias do rol</h3>
+          <h3>Movimentações do rol</h3>
           @for (movement of movementsOf(person); track movement.id) {
             <p class="ficha-line">
               <span class="mono">{{ movement.id }}</span> {{ movement.tipo }} —
@@ -84,7 +84,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               <small class="muted">{{ movement.data | date:'dd/MM/yyyy' }} · {{ movement.autoridade }}</small>
             </p>
           } @empty {
-            <p class="muted">Nenhuma movimentação fictícia registrada neste recorte.</p>
+            <p class="muted">Nenhuma movimentação registrada.</p>
           }
         </section>
 
@@ -93,18 +93,18 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           @for (doc of documentsOf(person); track doc.id) {
             <p class="ficha-line"><span class="mono">{{ doc.id }}</span> {{ doc.tipo }} — <ko-tag [value]="doc.status" [severity]="doc.status === 'emitido' ? 'success' : 'warn'" /></p>
           } @empty {
-            <p class="muted">Nenhum documento fictício vinculado.</p>
+            <p class="muted">Nenhum documento vinculado.</p>
           }
         </section>
 
-        <p class="muted">Dados sensíveis e histórico completo ficam fora do mock. A ação abaixo inicia a jornada da secretaria: a solicitação cai na fila da unidade como pendente.</p>
+        <p class="muted">A ação abaixo inicia o trâmite da secretaria; a solicitação entra na fila da unidade como pendente.</p>
         <div class="header-actions">
           <ko-button label="Iniciar solicitação/documento" (clicked)="openRequestFor(person)" />
         </div>
       }
     </p-dialog>
 
-    <p-dialog header="Nova solicitação — simulação" [(visible)]="requestOpen" [modal]="true" [style]="{width: '36rem'}">
+    <p-dialog header="Nova solicitação" [(visible)]="requestOpen" [modal]="true" [style]="{width: '36rem'}">
       @if (requestPerson(); as person) {
         <form [formGroup]="requestForm" (ngSubmit)="submitRequest()" class="form-grid">
           <p class="form-wide"><strong>{{ person.nome }}</strong> · {{ data.unitName(person.unidadeId) }}<br><small class="muted">A solicitação entra como pendente e fica visível para secretaria setorial e pastor/dirigente autorizado.</small></p>
@@ -118,29 +118,29 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
             <div class="field">
               <label for="request-destino">Unidade de destino</label>
               <select id="request-destino" formControlName="destinoId">
-                <option value="" disabled>Selecione a congregação de destino…</option>
+                <option value="" disabled>Selecione a igreja de destino…</option>
                 @for (unit of destinoOptions(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
               </select>
               @if (destinoMissing()) { <small class="field-error">Transferência exige unidade de destino.</small> }
             </div>
           }
           <div class="field form-wide">
-            <label for="request-detail">Detalhe/justificativa fictícia</label>
+            <label for="request-detail">Detalhe ou justificativa</label>
             <textarea id="request-detail" formControlName="detalhe" rows="3"></textarea>
             @if (requestForm.controls.detalhe.touched && requestForm.controls.detalhe.invalid) { <small class="field-error">Descreva o motivo com ao menos 10 caracteres.</small> }
           </div>
           <p class="muted form-wide">Tipos documentais emitem documento somente após aprovação autorizada. Cartas de transferência/mudança passam por <strong>aprovação da origem</strong> e depois <strong>aceite do destino</strong>; o vínculo só muda na segunda etapa.</p>
-          <div class="form-wide"><ko-button label="Abrir solicitação fictícia" type="submit" [disabled]="requestForm.invalid" /></div>
+          <div class="form-wide"><ko-button label="Abrir solicitação" type="submit" [disabled]="requestForm.invalid" /></div>
         </form>
       }
     </p-dialog>
 
-    <p-dialog header="Importação simulada de pessoas" [(visible)]="importOpen" [modal]="true" [style]="{width: '42rem'}">
+    <p-dialog header="Importar pessoas" [(visible)]="importOpen" [modal]="true" [style]="{width: '42rem'}">
       <div class="form-grid">
-        <p class="form-wide muted">Cole uma lista fictícia no formato <span class="mono">Nome; telefone</span>, uma pessoa por linha. A prévia aponta duplicados por nome exato, mas homônimos podem ser pessoas diferentes — por isso o mock agora expõe ID e código legado. Duplicados ficam fora da importação por padrão; revise linha a linha para incluir um homônimo como pessoa distinta. Nada é gravado fora da memória.</p>
+        <p class="form-wide muted">Cole uma lista no formato <span class="mono">Nome; telefone</span>, uma pessoa por linha. A prévia aponta duplicados por nome exato, mas homônimos podem ser pessoas diferentes. Duplicados ficam fora da importação por padrão; revise linha a linha para incluir um homônimo como pessoa distinta.</p>
         <div class="field form-wide">
-          <label for="import-paste">Lista fictícia</label>
-          <textarea id="import-paste" rows="5" [value]="importText()" (input)="parseImport($any($event.target).value)" placeholder="Pessoa Fictícia Um; (11) 90000-1001&#10;Pessoa Fictícia Dois; (11) 90000-1002"></textarea>
+          <label for="import-paste">Lista de pessoas</label>
+          <textarea id="import-paste" rows="5" [value]="importText()" (input)="parseImport($any($event.target).value)" placeholder="Mariana Souza; (11) 98812-3401&#10;Felipe Oliveira; (11) 97745-2208"></textarea>
         </div>
         <div class="field">
           <label for="import-unit">Unidade de destino</label>
@@ -179,22 +179,22 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           </div>
         }
         <div class="form-wide header-actions">
-          <ko-button label="Confirmar importação simulada" [disabled]="importValid().length === 0" (clicked)="submitImport()" />
+          <ko-button label="Confirmar importação" [disabled]="importValid().length === 0" (clicked)="submitImport()" />
         </div>
       </div>
     </p-dialog>
 
-    <p-dialog header="Nova pessoa — simulação" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
+    <p-dialog header="Nova pessoa" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
       <form [formGroup]="form" (ngSubmit)="submitNewPerson()" class="form-grid">
         <div class="field">
-          <label for="mock-person-name">Nome fictício</label>
+          <label for="mock-person-name">Nome completo</label>
           <input id="mock-person-name" formControlName="nome" autocomplete="off" />
           @if (form.controls.nome.touched && form.controls.nome.invalid) { <small class="field-error">Informe um nome com ao menos 3 caracteres.</small> }
         </div>
         <div class="field">
-          <label for="mock-person-phone">Telefone fictício</label>
+          <label for="mock-person-phone">Telefone</label>
           <input id="mock-person-phone" formControlName="telefone" autocomplete="off" />
-          @if (form.controls.telefone.touched && form.controls.telefone.invalid) { <small class="field-error">Informe um telefone fictício.</small> }
+          @if (form.controls.telefone.touched && form.controls.telefone.invalid) { <small class="field-error">Informe um telefone.</small> }
         </div>
         <div class="field">
           <label for="mock-person-unit">Unidade</label>
@@ -203,12 +203,12 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           </select>
         </div>
         <div class="field">
-          <label for="mock-person-role">Papel</label>
+          <label for="mock-person-role">Cargo</label>
           <input id="mock-person-role" formControlName="papel" autocomplete="off" />
-          @if (form.controls.papel.touched && form.controls.papel.invalid) { <small class="field-error">Informe o papel no recorte.</small> }
+          @if (form.controls.papel.touched && form.controls.papel.invalid) { <small class="field-error">Informe o cargo.</small> }
         </div>
-        <p class="muted form-wide">O cadastro altera apenas esta sessão de demonstração; nenhum dado é persistido.</p>
-        <div class="form-wide"><ko-button label="Simular cadastro" type="submit" [disabled]="form.invalid" /></div>
+        <p class="muted form-wide">A pessoa entra no cadastro com situação ativa.</p>
+        <div class="form-wide"><ko-button label="Cadastrar pessoa" type="submit" [disabled]="form.invalid" /></div>
       </form>
     </p-dialog>
   `,
@@ -264,7 +264,7 @@ export class PessoasPage {
 
   readonly destinoOptions = computed(() => {
     const person = this.requestPerson();
-    return this.context.units.filter(unit => unit.tipo === 'congregacao' && unit.operacional && unit.id !== person?.unidadeId);
+    return this.context.units.filter(unit => unit.tipo === 'igreja' && unit.operacional && unit.id !== person?.unidadeId);
   });
 
   readonly importValid = computed(() => this.importRows().filter(row => !row.problema || (row.problema === 'duplicado' && row.incluir)));
@@ -315,7 +315,7 @@ export class PessoasPage {
   }
 
   operationalUnits() {
-    return this.context.allowedUnits().filter(unit => unit.operacional && unit.tipo === 'congregacao');
+    return this.context.allowedUnits().filter(unit => unit.operacional && unit.tipo === 'igreja');
   }
 
   private defaultOperationalUnit(): string {

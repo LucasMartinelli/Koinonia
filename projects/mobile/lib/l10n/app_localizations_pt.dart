@@ -16,7 +16,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ministryName => 'AD Belém';
 
   @override
-  String get ministryUnitName => 'Templo Central — Sé';
+  String get ministryUnitName => 'Sede do Ministério';
 
   @override
   String get tabHome => 'Início';
@@ -25,7 +25,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabAgenda => 'Agenda';
 
   @override
-  String get tabGroups => 'Meus grupos';
+  String get tabGroups => 'Grupos';
 
   @override
   String get tabServing => 'Serviços';
@@ -67,19 +67,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeViewDetails => 'Ver detalhes';
 
   @override
-  String get homeAttentionTitle => 'Requer sua atenção';
+  String get homeAttentionTitle => 'Sua próxima escala';
 
   @override
-  String get homeAttentionSubtitle => 'Confirmações e alterações mais próximas';
+  String get homeAttentionSubtitle => 'A confirmação mais próxima';
 
   @override
   String get homeNoScalesTitle => 'Nenhuma escala por aqui';
 
   @override
-  String get homeCommunityTitle => 'Vida comunitária';
+  String get homeChurchLifeTitle => 'Vida da igreja';
 
   @override
-  String get homeCommunitySubtitle => 'Próximos encontros e programações';
+  String get homeChurchLifeSubtitle => 'Próximos encontros e programações';
 
   @override
   String get homeAgendaError =>
@@ -113,7 +113,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get agendaTitle => 'Agenda';
 
   @override
-  String get agendaSubtitle => 'A programação da sua comunidade';
+  String get agendaSubtitle => 'A programação da sua igreja';
 
   @override
   String get agendaFilterAll => 'Todos';
@@ -126,6 +126,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get agendaFilterRehearsals => 'Ensaios';
+
+  @override
+  String get agendaFilterType => 'Tipo';
+
+  @override
+  String get agendaFilterUnit => 'Unidade';
 
   @override
   String get agendaEmpty => 'Nada programado neste período.';
@@ -144,6 +150,145 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível carregar a programação agora. Verifique sua conexão e tente novamente.';
 
   @override
+  String get agendaToday => 'Hoje';
+
+  @override
+  String get agendaTomorrow => 'Amanhã';
+
+  @override
+  String get agendaHappeningNow => 'acontecendo agora';
+
+  @override
+  String agendaInHours(int hours) {
+    return 'em ${hours}h';
+  }
+
+  @override
+  String get agendaNextUp => 'Próximo encontro';
+
+  @override
+  String get agendaYouServe => 'Você serve';
+
+  @override
+  String get agendaOpenFilters => 'Filtrar agenda';
+
+  @override
+  String get agendaFiltersShort => 'Filtros';
+
+  @override
+  String agendaEventsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+      zero: 'sem eventos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agendaFiltersTitle => 'Filtrar agenda';
+
+  @override
+  String get agendaLensForYou => 'Para você';
+
+  @override
+  String get agendaLensNearYou => 'Perto de mim';
+
+  @override
+  String get agendaDirections => 'Como chegar';
+
+  @override
+  String get agendaAddressCopied => 'Endereço copiado';
+
+  @override
+  String get agendaRemind => 'Lembrar';
+
+  @override
+  String get agendaReminderSet => 'Lembrete anotado nesta simulação';
+
+  @override
+  String get agendaMonthView => 'Ver mês';
+
+  @override
+  String get agendaHideMonth => 'Ocultar mês';
+
+  @override
+  String get agendaNoEventsOnDay => 'Sem programação neste dia';
+
+  @override
+  String get agendaNoEventsFiltered =>
+      'Nenhum compromisso encontrado com os filtros atuais.';
+
+  @override
+  String agendaViewingDate(Object date) {
+    return 'vendo $date';
+  }
+
+  @override
+  String get agendaWeekView => 'Ver semana';
+
+  @override
+  String get agendaAllCategories => 'Tudo';
+
+  @override
+  String get agendaFilterScope => 'Descoberta';
+
+  @override
+  String get agendaFilterCategories => 'Categorias';
+
+  @override
+  String get agendaScopePickerTitle => 'O que você quer ver?';
+
+  @override
+  String get agendaScopeForYouDescription =>
+      'Programação ligada ao seu perfil e à organização.';
+
+  @override
+  String get agendaScopeNearYouDescription =>
+      'Atividades da sua igreja e das igrejas vizinhas.';
+
+  @override
+  String get agendaChooseUnit => 'Escolher igreja ou unidade';
+
+  @override
+  String get agendaEmptyDayTitle => 'Sem compromissos';
+
+  @override
+  String get agendaEmptyDayMessage => 'Nada programado neste dia.';
+
+  @override
+  String get agendaEmptyDaySuggestion =>
+      'Toque em outra data ou ajuste os filtros para explorar a programação.';
+
+  @override
+  String get agendaNextResponsibility => 'Sua próxima responsabilidade';
+
+  @override
+  String get agendaRespondScale => 'Responder escala';
+
+  @override
+  String get agendaDetails => 'Detalhes';
+
+  @override
+  String get agendaHomeUnit => 'Sua igreja';
+
+  @override
+  String get agendaNearbyUnit => 'Igreja vizinha';
+
+  @override
+  String agendaUntilTime(Object time) {
+    return 'até $time';
+  }
+
+  @override
+  String get agendaPreviousMonth => 'Mês anterior';
+
+  @override
+  String get agendaNextMonth => 'Próximo mês';
+
+  @override
   String get locationToConfirm => 'Local a confirmar';
 
   @override
@@ -159,7 +304,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupsTitle => 'Meus grupos';
 
   @override
-  String get groupsSubtitle => 'Seus ministérios e comunidades';
+  String get groupsSubtitle =>
+      'Grupos e departamentos dos quais você participa';
 
   @override
   String get groupsUnavailableTitle => 'Grupos indisponíveis';
@@ -182,6 +328,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupsUpcomingSubtitle => 'Atividades ligadas aos seus grupos';
 
   @override
+  String get groupsUpcomingEmpty =>
+      'Nenhuma atividade dos seus grupos nos próximos dias.';
+
+  @override
+  String groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '1 grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get groupsEmptyVisitor =>
       'Entre como membro para ver seus grupos e ministérios.';
 
@@ -194,6 +355,41 @@ class AppLocalizationsPt extends AppLocalizations {
   String groupPeopleCount(Object count) {
     return '$count pessoas';
   }
+
+  @override
+  String get groupPeopleLabel => 'Pessoas';
+
+  @override
+  String groupActivityPersonal(Object role) {
+    return 'Você serve como $role';
+  }
+
+  @override
+  String groupYourRole(Object role) {
+    return 'Você é $role';
+  }
+
+  @override
+  String groupLedBy(Object name) {
+    return 'Liderado por $name';
+  }
+
+  @override
+  String get groupOpen => 'Abrir grupo';
+
+  @override
+  String get groupAgendaEmpty =>
+      'Nenhuma atividade do grupo nos próximos dias.';
+
+  @override
+  String get groupAgendaDetailsPending =>
+      'Detalhes completos ainda não disponíveis.';
+
+  @override
+  String get groupYouParticipate => 'Você participa';
+
+  @override
+  String get groupPendingResponse => 'Há uma escala aguardando sua resposta.';
 
   @override
   String get groupOpenSoon =>
@@ -226,6 +422,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get servingDecline => 'Não poderei ir';
 
   @override
+  String get servingDeclineShort => 'Não poderei';
+
+  @override
   String get servingConnectionErrorTitle => 'Falha na conexão';
 
   @override
@@ -250,7 +449,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get servingUnauthorized =>
-      'Apenas membros escalados vem esta área. Entre como membro para explorar.';
+      'Apenas membros escalados veem esta área. Entre como membro para explorar.';
 
   @override
   String get servingRole => 'Função';
@@ -265,6 +464,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String servingArrivalTime(Object time) {
     return 'chegada $time';
   }
+
+  @override
+  String servingVersion(Object version) {
+    return 'versão $version';
+  }
+
+  @override
+  String get servingScaleUpdatedShort => 'escala alterada';
 
   @override
   String get noticesTitle => 'Avisos';
@@ -286,7 +493,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileTitle => 'Perfil';
 
   @override
-  String get profileSection => 'Conta';
+  String get profileSection => 'Demonstração do protótipo';
 
   @override
   String get profileSwitchPersona => 'Trocar de perfil';
@@ -349,7 +556,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get publicLocationLine =>
-      'Templo central · endereço e orientações disponíveis na secretaria';
+      'Sede do Ministério · endereço e orientações disponíveis na secretaria';
 
   @override
   String get publicVisitUs => 'Como chegar';
@@ -480,6 +687,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String noticeValidUntil(Object date) {
     return 'Válido até $date';
   }
+
+  @override
+  String get noticeAudiencePublic => 'aberto a visitantes';
+
+  @override
+  String get noticeAudienceGroup => 'para o grupo';
+
+  @override
+  String get noticeAudienceUnit => 'para a unidade';
+
+  @override
+  String get noticeAudienceSubtree => 'para a unidade e igrejas vinculadas';
+
+  @override
+  String get noticeAudienceOrganization => 'para toda a organização';
 
   @override
   String get eventOrganizerUnit => 'Unidade organizadora';

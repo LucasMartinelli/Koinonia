@@ -76,9 +76,9 @@ void main() {
           .switchPersona(Persona.visitor);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Serviços').first);
-      await tester.pumpAndSettle();
-
+      // O visitante não vê a navegação de membro — as abas não levariam a
+      // lugar algum. A área pública se sustenta sozinha, com entrada pelo hero.
+      expect(find.byType(KdsFloatingNavigation), findsNothing);
       expect(find.textContaining('Apenas membros'), findsNothing);
       expect(find.text('Onde nos encontrar'), findsOneWidget);
       expect(find.text('Entrar'), findsOneWidget);

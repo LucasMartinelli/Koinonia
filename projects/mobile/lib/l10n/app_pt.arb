@@ -2,10 +2,10 @@
   "@@locale": "pt",
   "appTitle": "AD Belém",
   "ministryName": "AD Belém",
-  "ministryUnitName": "Templo Central — Sé",
+  "ministryUnitName": "Sede do Ministério",
   "tabHome": "Início",
   "tabAgenda": "Agenda",
-  "tabGroups": "Meus grupos",
+  "tabGroups": "Grupos",
   "tabServing": "Serviços",
   "tabProfile": "Perfil",
   "personaVisitor": "Visitante",
@@ -23,11 +23,11 @@
   },
   "homeNextService": "Próximo culto",
   "homeViewDetails": "Ver detalhes",
-  "homeAttentionTitle": "Requer sua atenção",
-  "homeAttentionSubtitle": "Confirmações e alterações mais próximas",
+  "homeAttentionTitle": "Sua próxima escala",
+  "homeAttentionSubtitle": "A confirmação mais próxima",
   "homeNoScalesTitle": "Nenhuma escala por aqui",
-  "homeCommunityTitle": "Vida comunitária",
-  "homeCommunitySubtitle": "Próximos encontros e programações",
+  "homeChurchLifeTitle": "Vida da igreja",
+  "homeChurchLifeSubtitle": "Próximos encontros e programações",
   "homeAgendaError": "Não foi possível carregar a programação agora.",
   "homeNoticesError": "Não foi possível carregar os avisos agora.",
   "homeYourScales": "Suas escalas",
@@ -47,28 +47,101 @@
   "homeNoScales": "Você não tem escalas neste período.",
   "homeSeeAll": "Ver tudo",
   "agendaTitle": "Agenda",
-  "agendaSubtitle": "A programação da sua comunidade",
+  "agendaSubtitle": "A programação da sua igreja",
   "agendaFilterAll": "Todos",
   "agendaFilterServices": "Cultos",
   "agendaFilterEvents": "Eventos",
   "agendaFilterRehearsals": "Ensaios",
+  "agendaFilterType": "Tipo",
+  "agendaFilterUnit": "Unidade",
   "agendaEmpty": "Nada programado neste período.",
   "agendaEmptyTitle": "Nada por aqui",
   "agendaClearFilters": "Limpar filtros",
   "agendaUnavailableTitle": "Agenda indisponível",
   "agendaUnavailableMessage": "Não foi possível carregar a programação agora. Verifique sua conexão e tente novamente.",
+  "agendaToday": "Hoje",
+  "agendaTomorrow": "Amanhã",
+  "agendaHappeningNow": "acontecendo agora",
+  "agendaInHours": "em {hours}h",
+  "@agendaInHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaNextUp": "Próximo encontro",
+  "agendaYouServe": "Você serve",
+  "agendaOpenFilters": "Filtrar agenda",
+  "agendaFiltersShort": "Filtros",
+  "agendaEventsCount": "{count, plural, =0{sem eventos} =1{1 evento} other{{count} eventos}}",
+  "@agendaEventsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaFiltersTitle": "Filtrar agenda",
+  "agendaLensForYou": "Para você",
+  "agendaLensNearYou": "Perto de mim",
+  "agendaDirections": "Como chegar",
+  "agendaAddressCopied": "Endereço copiado",
+  "agendaRemind": "Lembrar",
+  "agendaReminderSet": "Lembrete anotado nesta simulação",
+  "agendaMonthView": "Ver mês",
+  "agendaHideMonth": "Ocultar mês",
+  "agendaNoEventsOnDay": "Sem programação neste dia",
+  "agendaNoEventsFiltered": "Nenhum compromisso encontrado com os filtros atuais.",
+  "agendaViewingDate": "vendo {date}",
+  "@agendaViewingDate": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "agendaWeekView": "Ver semana",
+  "agendaAllCategories": "Tudo",
+  "agendaFilterScope": "Descoberta",
+  "agendaFilterCategories": "Categorias",
+  "agendaScopePickerTitle": "O que você quer ver?",
+  "agendaScopeForYouDescription": "Programação ligada ao seu perfil e à organização.",
+  "agendaScopeNearYouDescription": "Atividades da sua igreja e das igrejas vizinhas.",
+  "agendaChooseUnit": "Escolher igreja ou unidade",
+  "agendaEmptyDayTitle": "Sem compromissos",
+  "agendaEmptyDayMessage": "Nada programado neste dia.",
+  "agendaEmptyDaySuggestion": "Toque em outra data ou ajuste os filtros para explorar a programação.",
+  "agendaNextResponsibility": "Sua próxima responsabilidade",
+  "agendaRespondScale": "Responder escala",
+  "agendaDetails": "Detalhes",
+  "agendaHomeUnit": "Sua igreja",
+  "agendaNearbyUnit": "Igreja vizinha",
+  "agendaUntilTime": "até {time}",
+  "@agendaUntilTime": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "agendaPreviousMonth": "Mês anterior",
+  "agendaNextMonth": "Próximo mês",
   "locationToConfirm": "Local a confirmar",
   "kindService": "Culto",
   "kindRehearsal": "Ensaio",
   "kindEvent": "Evento",
   "groupsTitle": "Meus grupos",
-  "groupsSubtitle": "Seus ministérios e comunidades",
+  "groupsSubtitle": "Grupos e departamentos dos quais você participa",
   "groupsUnavailableTitle": "Grupos indisponíveis",
   "groupsUnavailableMessage": "Não foi possível carregar seus grupos agora.",
   "groupsEmptyTitle": "Você ainda não participa de grupos",
   "groupsEmptyMessage": "Quando você entrar em um ministério ou departamento, ele aparecerá aqui.",
   "groupsUpcomingTitle": "Nos próximos dias",
   "groupsUpcomingSubtitle": "Atividades ligadas aos seus grupos",
+  "groupsUpcomingEmpty": "Nenhuma atividade dos seus grupos nos próximos dias.",
+  "groupsCount": "{count, plural, =1{1 grupo} other{{count} grupos}}",
+  "@groupsCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
   "groupsEmptyVisitor": "Entre como membro para ver seus grupos e ministérios.",
   "groupMembersCount": "{count} participantes",
   "@groupMembersCount": {
@@ -82,6 +155,38 @@
       "count": {}
     }
   },
+  "groupPeopleLabel": "Pessoas",
+  "groupActivityPersonal": "Você serve como {role}",
+  "@groupActivityPersonal": {
+    "placeholders": {
+      "role": {}
+    }
+  },
+  "groupsCount": "{count, plural, =1{1 grupo} other{{count} grupos}}",
+  "@groupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupYourRole": "Você é {role}",
+  "@groupYourRole": {
+    "placeholders": {
+      "role": {}
+    }
+  },
+  "groupLedBy": "Liderado por {name}",
+  "@groupLedBy": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "groupOpen": "Abrir grupo",
+  "groupAgendaEmpty": "Nenhuma atividade do grupo nos próximos dias.",
+  "groupAgendaDetailsPending": "Detalhes completos ainda não disponíveis.",
+  "groupYouParticipate": "Você participa",
+  "groupPendingResponse": "Há uma escala aguardando sua resposta.",
   "groupOpenSoon": "A página do grupo ainda não está disponível neste protótipo.",
   "servingTitle": "Serviços",
   "servingSubtitle": "Suas próximas responsabilidades",
@@ -96,6 +201,7 @@
     }
   },
   "servingDecline": "Não poderei ir",
+  "servingDeclineShort": "Não poderei",
   "servingConnectionErrorTitle": "Falha na conexão",
   "servingConnectionError": "Não foi possível confirmar sua presença. Tente novamente.",
   "servingUnavailableTitle": "Escalas indisponíveis",
@@ -103,7 +209,7 @@
   "servingRetry": "Tentar novamente",
   "servingScaleChanged": "Sua escala foi alterada pelo líder. Confira o novo horário.",
   "servingEmpty": "Você não tem escalas neste período.",
-  "servingUnauthorized": "Apenas membros escalados vem esta área. Entre como membro para explorar.",
+  "servingUnauthorized": "Apenas membros escalados veem esta área. Entre como membro para explorar.",
   "servingRole": "Função",
   "servingCallTime": "Chegada",
   "servingStartTime": "Início",
@@ -113,13 +219,20 @@
       "time": {}
     }
   },
+  "servingVersion": "versão {version}",
+  "servingScaleUpdatedShort": "escala alterada",
+  "@servingVersion": {
+    "placeholders": {
+      "version": {}
+    }
+  },
   "noticesTitle": "Avisos",
   "noticesSubtitle": "Comunicados recentes da igreja",
   "noticesEmpty": "Nenhum aviso por aqui ainda.",
   "noticesUnavailableTitle": "Avisos indisponíveis",
   "noticesUnavailableMessage": "Não foi possível carregar os comunicados agora.",
   "profileTitle": "Perfil",
-  "profileSection": "Conta",
+  "profileSection": "Demonstração do protótipo",
   "profileSwitchPersona": "Trocar de perfil",
   "profileSimulateFailureTitle": "Simular falha de conexão",
   "profileSimulateFailureSubtitle": "Próxima confirmação de escala falhará",
@@ -143,7 +256,7 @@
   "publicHeroTitle": "Venha como você está",
   "publicHeroLabel": "cultos abertos",
   "publicServicesSubtitle": "Horários abertos para visita",
-  "publicLocationLine": "Templo central · endereço e orientações disponíveis na secretaria",
+  "publicLocationLine": "Sede do Ministério · endereço e orientações disponíveis na secretaria",
   "publicVisitUs": "Como chegar",
   "publicServices": "Cultos",
   "publicEnter": "Entrar",
@@ -189,6 +302,11 @@
       "date": {}
     }
   },
+  "noticeAudiencePublic": "aberto a visitantes",
+  "noticeAudienceGroup": "para o grupo",
+  "noticeAudienceUnit": "para a unidade",
+  "noticeAudienceSubtree": "para a unidade e igrejas vinculadas",
+  "noticeAudienceOrganization": "para toda a organização",
   "eventOrganizerUnit": "Unidade organizadora",
   "eventAudience": "Audiência",
   "eventScheduleUntil": "até {time}",

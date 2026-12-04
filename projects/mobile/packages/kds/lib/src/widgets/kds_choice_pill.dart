@@ -31,19 +31,32 @@ class KdsChoicePill extends StatelessWidget {
         child: AnimatedContainer(
           duration: KdsMotion.quick,
           curve: KdsMotion.entrance,
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? colors.primary : kds.surfaceMuted,
-            borderRadius: kds.pillRadius,
+            color: selected ? kds.surfaceInverse : kds.surfaceMuted,
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: selected ? colors.onPrimary : colors.onSurface,
-                  fontWeight: FontWeight.w600,
+          child: Align(
+            alignment: Alignment.center,
+            widthFactor: 1.0,
+            heightFactor: 1.0,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: selected
+                        ? colors.onInverseSurface
+                        : colors.onSurface,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ],
+            ),
           ),
         ),
       ),

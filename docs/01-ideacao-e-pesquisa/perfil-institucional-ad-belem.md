@@ -10,9 +10,9 @@
 
 Compreender a identidade, a organização e a rotina do Ministério do Belém para orientar um sistema útil a pastores, secretarias, tesourarias, líderes e membros.
 
-O problema de produto é coordenar uma rede extensa sem impor à congregação local processos incompatíveis com sua realidade. O impacto esperado é reduzir retrabalho administrativo e melhorar a organização das atividades. A validação inicial tem esforço moderado: exige observar um setor, congregações de portes diferentes e ao menos um campo.
+O problema de produto é coordenar uma rede extensa sem impor à igreja local processos incompatíveis com sua realidade. O impacto esperado é reduzir retrabalho administrativo e melhorar a organização das atividades. A validação inicial tem esforço moderado: exige observar um setor, igrejas de portes diferentes e ao menos um campo.
 
-**Conclusão da pesquisa:** há uma identidade ministerial forte e atividades recorrentes compartilhadas, mas existem diferenças importantes entre congregações, setores, campos e coordenações de departamentos. A plataforma deve preservar essas diferenças dentro de regras claras de governança.
+**Conclusão da pesquisa:** há uma identidade ministerial forte e atividades recorrentes compartilhadas, mas existem diferenças importantes entre igrejas, setores, campos e coordenações de departamentos. A plataforma deve preservar essas diferenças dentro de regras claras de governança.
 
 ### Como interpretar este documento
 
@@ -29,20 +29,20 @@ O recorte é o **Ministério do Belém sediado em São Paulo**. Não se devem mi
 |---|---|---|---|
 | **2.500 igrejas** | Outubro de 2024; capital e Grande São Paulo | [S1](#s1) | Não é o total nacional do ministério |
 | **94 setores** | Maio de 2024; região metropolitana | [S2](#s2) | Retrato da estrutura mencionada naquela campanha |
-| **173 campos** | Maio de 2024; interior | [S2](#s2) | Não informa a quantidade de congregações de cada campo |
+| **173 campos** | Maio de 2024; interior | [S2](#s2) | Não informa a quantidade de igrejas de cada campo |
 | **Mais de 500 mil membros e congregados** | Outubro de 2017; Grande São Paulo | [S3](#s3) | Dado histórico; reúne categorias diferentes |
 | **Mais de 500 mil membros**, na terminologia de uma moção | Setembro de 2022, capital e Grande São Paulo | [Câmara de Vargem Grande Paulista, moção 61, pp. 2–3](https://vargemgrandepaulista.siscam.com.br/arquivo?Id=36165#page=2) | Homenagem pública. Não informa se a palavra “membros” inclui congregados, nem como o total foi obtido. |
-| **2.146 congregações** | Setembro de 2025, região metropolitana | [Abertura da Escola Bíblica de Obreiros](https://ad.org.br/comecou-a-79a-ebo-em-sao-paulo/) | Quantidade citada pelo presidente ao descrever a rede paulista. |
+| **2.146 igrejas** | Setembro de 2025, região metropolitana | [Abertura da Escola Bíblica de Obreiros](https://ad.org.br/comecou-a-79a-ebo-em-sao-paulo/) | Quantidade citada pelo presidente ao descrever a rede paulista. |
 | **96 setores metropolitanos** e **mais de 180 campos da CONFRADESP** no interior | Outubro de 2025, cerimônias de consagração | [Relato da sede](https://ad.org.br/escola-biblica-no-belem-prossegue/) | Os campos foram identificados pela filiação à convenção. A fonte descreve a procedência dos ministros. |
-| **2.037 congregações** e **97 setores** | Outubro de 2025, balanço dos três batismos do ano na Grande São Paulo | [Balanço da sede](https://ad.org.br/ministerio-do-belem-realiza-ultimo-batismo-em-2025/) | O texto distribui as congregações entre a capital (945) e outras 36 cidades (1.092). O número de setores consta do subtítulo. |
-| **Mais de 6 mil membros**, **40 congregações**, **20 templos próprios** | Outubro de 2025, campo de Rio Claro (SP) | [Jornal AD Belém, p. 10](https://ad.org.br/wp-content/uploads/2025/10/JORNAL_AD_BELEM_OUTUBRO-2025.pdf#page=10) | O campo informa separadamente pessoas, comunidades e imóveis próprios. A situação dos demais imóveis fica em aberto. |
-| **70 congregações no Setor 05 — Osasco** | Abril de 2026 | [S4](#s4) | Exemplo local, sem representar o tamanho médio de um setor |
+| **2.037 igrejas** e **97 setores** | Outubro de 2025, balanço dos três batismos do ano na Grande São Paulo | [Balanço da sede](https://ad.org.br/ministerio-do-belem-realiza-ultimo-batismo-em-2025/) | O texto distribui as igrejas entre a capital (945) e outras 36 cidades (1.092). O número de setores consta do subtítulo. |
+| **Mais de 6 mil membros**, **40 igrejas**, **20 imóveis próprios** | Outubro de 2025, campo de Rio Claro (SP) | [Jornal AD Belém, p. 10](https://ad.org.br/wp-content/uploads/2025/10/JORNAL_AD_BELEM_OUTUBRO-2025.pdf#page=10) | O campo informa separadamente pessoas, igrejas e imóveis próprios. A situação dos demais imóveis fica em aberto. |
+| **70 igrejas no Setor 05 — Osasco** | Abril de 2026 | [S4](#s4) | Exemplo local, sem representar o tamanho médio de um setor |
 
-As duas publicações de outubro de 2025 citam **96 e 97 setores**. A sede também divulgou **2.500 igrejas** em uma homenagem em 2024, **2.146 congregações** na escola de obreiros em 2025 e **2.037** no balanço batismal. Sem o cadastro de referência de cada publicação, a diferença não permite calcular crescimento, fechamento de igrejas ou cobertura de um novo sistema. No balanço é possível medir uma distribuição específica: **46,4%** das 2.037 congregações estavam na capital e **53,6%** nas demais cidades. [Homenagem de 2024](https://ad.org.br/ad-belem-celebra-90-anos-de-vida-do-pr-jose-wellington-bezerra-da-costa/) · [Balanço de 2025](https://ad.org.br/ministerio-do-belem-realiza-ultimo-batismo-em-2025/)
+As duas publicações de outubro de 2025 citam **96 e 97 setores**. A sede também divulgou **2.500 igrejas** em uma homenagem em 2024, **2.146 igrejas** na escola de obreiros em 2025 e **2.037** no balanço batismal. Sem o cadastro de referência de cada publicação, a diferença não permite calcular crescimento, fechamento de igrejas ou cobertura de um novo sistema. No balanço é possível medir uma distribuição específica: **46,4%** das 2.037 igrejas estavam na capital e **53,6%** nas demais cidades. [Homenagem de 2024](https://ad.org.br/ad-belem-celebra-90-anos-de-vida-do-pr-jose-wellington-bezerra-da-costa/) · [Balanço de 2025](https://ad.org.br/ministerio-do-belem-realiza-ultimo-batismo-em-2025/)
 
-O total atual de **membros ativos** e a distribuição de **todas as igrejas do Ministério do Belém por UF** permanecem em aberto. Para responder, a Secretaria Geral e os campos precisam informar, na mesma data, quais unidades estão ativas, qual é o vínculo de cada uma, onde entram as sedes e quantas pessoas cada unidade registra como membros e como congregados. Para as **Assembleias de Deus em conjunto**, a pesquisa nacional traz números de residentes por UF e explica a cobertura das contagens de estabelecimentos e templos. [Assembleias de Deus no Brasil](operacao-ad-belem/assembleias-no-brasil.md)
+O total atual de **membros ativos** e a distribuição de **todas as igrejas do Ministério do Belém por UF** permanecem em aberto. Para responder, a Secretaria Geral e os campos precisam informar, na mesma data, quais unidades estão ativas, qual é o vínculo de cada uma, onde entram as sedes e quantas pessoas cada unidade registra como membros e como congregados. Para as **Assembleias de Deus em conjunto**, a pesquisa nacional traz números de residentes por UF e explica a cobertura das contagens de estabelecimentos e igrejas. [Assembleias de Deus no Brasil](operacao-ad-belem/assembleias-no-brasil.md)
 
-A biografia institucional do presidente também menciona **8,3 mil templos e 2 milhões de fiéis**, associados à CONFRADESP, em uma narrativa com referências históricas. Esses números não devem ser tratados como dimensionamento atual do mercado do SaaS. [S5](#s5)
+A biografia institucional do presidente também menciona **8,3 mil igrejas e 2 milhões de fiéis**, associados à CONFRADESP, em uma narrativa com referências históricas. Esses números não devem ser tratados como dimensionamento atual do mercado do SaaS. [S5](#s5)
 
 ### Regras para usar esses números
 
@@ -53,7 +53,7 @@ A biografia institucional do presidente também menciona **8,3 mil templos e 2 m
 5. Não interpretar o maior número de identificação de um setor como a quantidade de setores ativos.
 6. Não projetar assinaturas ou receita diretamente a partir do total histórico de fiéis.
 
-Para o negócio, precisamos distinguir **templos físicos, unidades administrativas, entidades jurídicas, contratantes, membros cadastrados e usuários ativos**.
+Para o negócio, precisamos distinguir **imóveis físicos, unidades administrativas, entidades jurídicas, contratantes, membros cadastrados e usuários ativos**.
 
 ## 3. História e continuidade institucional
 
@@ -61,16 +61,16 @@ Para o negócio, precisamos distinguir **templos físicos, unidades administrati
 
 O nome **Ministério do Belém** se firmou quando a sede passou para a região do **Belém, na zona leste da capital paulista**. A história nacional das Assembleias de Deus tem outro marco: em **18 de junho de 1911**, Daniel Berg e Gunnar Vingren fundaram a igreja em **Belém do Pará**. A denominação brasileira completou **115 anos em 2026**. Entre os dois marcos, houve trabalho pioneiro no litoral paulista. Em Santos, famílias vindas de Pernambuco já se reuniam em 1923 e a família Berg passou a atuar ali em 1924. [História do nome, pesquisa da Unesp](https://repositorio.unesp.br/server/api/core/bitstreams/e46581bd-a24a-4921-b194-0130f979137f/content#page=187) · [Origem nacional, registro do Senado](https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/s/25925) · [Antecedentes em Santos, CONFRADESP, p. 14 impressa](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=13)
 
-### Da casa na Vila Carrão ao templo-sede no Belenzinho
+### Da casa na Vila Carrão à Sede do Ministério no Belenzinho
 
 | Marco | O que aconteceu |
 |---|---|
-| **1927–1928** | A comunidade cresceu além das reuniões nas casas. A CONFRADESP identifica o salão alugado na **Avenida Celso Garcia, 1.209**, como a primeira sede e registra em **4 de março de 1928** o batismo das três primeiras pessoas convertidas na capital. [CONFRADESP, p. 15 impressa](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=14) |
-| **30 de abril de 1930** | Foi inaugurado na **Rua Vilela, 59, no Tatuapé**, o edifício identificado na legenda de uma foto histórica como o primeiro templo construído pela igreja na capital. A memória institucional também registra sedes nas ruas Chavantes, no Brás, e Cruz Branca. [Fotografia e histórico da CONFRADESP, pp. 15–16 impressas](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=14) |
+| **1927–1928** | A igreja cresceu além das reuniões nas casas. A CONFRADESP identifica o salão alugado na **Avenida Celso Garcia, 1.209**, como a primeira sede e registra em **4 de março de 1928** o batismo das três primeiras pessoas convertidas na capital. [CONFRADESP, p. 15 impressa](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=14) |
+| **30 de abril de 1930** | Foi inaugurado na **Rua Vilela, 59, no Tatuapé**, o edifício identificado na legenda de uma foto histórica como o primeiro edifício próprio construído pela igreja na capital. A memória institucional também registra sedes nas ruas Chavantes, no Brás, e Cruz Branca. [Fotografia e histórico da CONFRADESP, pp. 15–16 impressas](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=14) |
 | **Década de 1940** | A sede se estabeleceu na **Alcântara Machado, 616**, durante o pastorado de Bruno Skolimowski. A pesquisa de Maxwell Fajardo situa a mudança em **1941**. O Projeto Acolher da AD Belém data a construção de **1942**. As fontes convergem sobre o local associado ao nome do ministério. [Fajardo, Unesp](https://repositorio.unesp.br/server/api/core/bitstreams/e46581bd-a24a-4921-b194-0130f979137f/content#page=187) · [Memória do Projeto Acolher](https://projetoacolheradb.com/) |
-| **1946–1980** | Na gestão de **Cícero Canuto de Lima**, a igreja expandiu sua rede de congregações. A sede data de **1946** a origem da Escola Bíblica de Obreiros, que reuniu sua 79ª edição em 2025. Em 1976, as obras do Metrô levaram à desapropriação do templo da Alcântara Machado. A sede registra nesse ano o lançamento da pedra fundamental do templo da **Rua Conselheiro Cotegipe, 273**. [História da escola, AD Belém](https://ad.org.br/comecou-a-79a-ebo-em-sao-paulo/) · [Desapropriação, Unesp, nota 244](https://repositorio.unesp.br/server/api/core/bitstreams/e46581bd-a24a-4921-b194-0130f979137f/content#page=187) · [Registro fotográfico da Cotegipe](https://ad.org.br/pastor-jose-wellington-completa-92-anos-nesta-quarta-feira/) |
-| **6 de janeiro de 1980** | **José Wellington Bezerra da Costa** sucedeu Cícero na presidência. A CONFRADESP descreve, naquele momento, cerca de **500 congregações e 70 mil membros**, já organizados em setores. [Biografia publicada pela sede](https://ad.org.br/pastor-presidente/) · [Retrato histórico da rede, CONFRADESP, p. 16 impressa](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=15) |
-| **15 de novembro de 2023** | No aniversário de **96 anos**, membros, pastores e a Banda do Belém caminharam da antiga sede da Cotegipe até a **Rua Dr. Fomm, 140, Belenzinho**, onde houve o culto de inauguração do atual templo-sede. [Relato da inauguração](https://ad.org.br/ad-ministerio-do-belem-inaugura-novo-templo-em-sp/) |
+| **1946–1980** | Na gestão de **Cícero Canuto de Lima**, a igreja expandiu sua rede de igrejas. A sede data de **1946** a origem da Escola Bíblica de Obreiros, que reuniu sua 79ª edição em 2025. Em 1976, as obras do Metrô levaram à desapropriação do edifício da Alcântara Machado. A sede registra nesse ano o lançamento da pedra fundamental do edifício da **Rua Conselheiro Cotegipe, 273**. [História da escola, AD Belém](https://ad.org.br/comecou-a-79a-ebo-em-sao-paulo/) · [Desapropriação, Unesp, nota 244](https://repositorio.unesp.br/server/api/core/bitstreams/e46581bd-a24a-4921-b194-0130f979137f/content#page=187) · [Registro fotográfico da Cotegipe](https://ad.org.br/pastor-jose-wellington-completa-92-anos-nesta-quarta-feira/) |
+| **6 de janeiro de 1980** | **José Wellington Bezerra da Costa** sucedeu Cícero na presidência. A CONFRADESP descreve, naquele momento, cerca de **500 igrejas e 70 mil membros**, já organizados em setores. [Biografia publicada pela sede](https://ad.org.br/pastor-presidente/) · [Retrato histórico da rede, CONFRADESP, p. 16 impressa](https://confradesp.com.br/wp-content/uploads/2019/01/Confradesp-em-Revista-N%C2%BA.-02-Out.-2017.pdf#page=15) |
+| **15 de novembro de 2023** | No aniversário de **96 anos**, membros, pastores e a Banda do Belém caminharam da antiga sede da Cotegipe até a **Rua Dr. Fomm, 140, Belenzinho**, onde houve o culto de inauguração da atual Sede do Ministério. [Relato da inauguração](https://ad.org.br/ad-ministerio-do-belem-inaugura-novo-templo-em-sp/) |
 | **15 de novembro de 2027** | Data anunciada pela sede para a **celebração do centenário**. [Anúncio institucional de 14/10/2026](https://ad.org.br/pastor-jose-wellington-completa-92-anos-nesta-quarta-feira/) |
 
 ### Quem presidiu a igreja em São Paulo
@@ -97,13 +97,13 @@ Fontes: diretório oficial de setores, sites de unidades e de departamentos. [S8
 
 Em 03/12/2026, as **96 fichas** do diretório da sede indicavam endereços em **36 municípios paulistas**. A capital tinha **54 fichas (56,25%)**. As outras 42 estavam em 35 municípios. Embu das Artes e Santana de Parnaíba tinham três cada. Cotia, Guarulhos e Osasco tinham duas cada. Os outros 30 municípios tinham uma ficha cada. A sede ministerial do Belenzinho já integra a contagem como Setor 1. [Apuração por município e números de setor](operacao-ad-belem/coleta/sedes-por-municipio.csv) · [Diretório da sede](https://ad.org.br/locations/)
 
-Cada endereço localiza a igreja que sedia o setor. As congregações atendidas podem ficar em outros municípios. O Setor 35, por exemplo, publica o nome **Cajamar** e um endereço em **Santana de Parnaíba**. A estatística usa o município do endereço. Para o Setor 37 usamos o nome **Itapevi** da ficha e a indicação Jardim Nova Itapevi, pois o endereço omite o campo de município. O diretório inclui também endereços em Atibaia e Igaratá. [Ficha de Cajamar](https://ad.org.br/locations/setor-35-cajamar/) · [Ficha de Itapevi](https://ad.org.br/locations/setor-37-itapevi/) · [Índice das fichas](operacao-ad-belem/coleta/setores.csv)
+Cada endereço localiza a igreja que sedia o setor. As igrejas atendidas podem ficar em outros municípios. O Setor 35, por exemplo, publica o nome **Cajamar** e um endereço em **Santana de Parnaíba**. A estatística usa o município do endereço. Para o Setor 37 usamos o nome **Itapevi** da ficha e a indicação Jardim Nova Itapevi, pois o endereço omite o campo de município. O diretório inclui também endereços em Atibaia e Igaratá. [Ficha de Cajamar](https://ad.org.br/locations/setor-35-cajamar/) · [Ficha de Itapevi](https://ad.org.br/locations/setor-37-itapevi/) · [Índice das fichas](operacao-ad-belem/coleta/setores.csv)
 
 Para entender de onde vêm os participantes, há outra medida. Nos dois primeiros batismos de 2026, a sede registrou **3.048 batizados**, dos quais **1.628 da capital** e **1.420 das demais cidades**. Guarulhos contribuiu com 240 e Osasco com 144. Esses números medem entradas por batismo no período. A permanência no rol, as transferências e as demais formas de ingresso exigem registros próprios. [Segundo batismo de 2026](https://ad.org.br/ministerio-do-belem-realiza-segundo-batismo-em-2026/)
 
 ### Vínculos documentados fora do estado
 
-Em Minas Gerais, a Câmara de Poços de Caldas registrou em 2017 os 60 anos da AD Ministério do Belém na cidade. Em Mato Grosso do Sul, a Lei estadual 123/1980 identificava expressamente a filiação da igreja de Campo Grande ao ministério paulista. A própria compilação legislativa registra a revogação da lei em 1987. São evidências históricas. A CONFRADEMS identifica lideranças em Três Lagoas, Dourados e Naviraí e seu site cita atividade em templo do Ministério do Belém em Nova Andradina. Nos Estados Unidos, a AD Belém mantém uma estrutura sediada na Flórida. [Câmara de Poços de Caldas, 32ª sessão de 2017](https://siave.pocosdecaldas.mg.leg.br/Sessoes/Sessao/617) · [Assembleia Legislativa de MS, p. 984](https://al.ms.gov.br/upload/Consolidacoes/Utilidade_Publica-Consolidado.pdf#page=984) · [S14](#s14) · [S15](#s15) · [S16](#s16)
+Em Minas Gerais, a Câmara de Poços de Caldas registrou em 2017 os 60 anos da AD Ministério do Belém na cidade. Em Mato Grosso do Sul, a Lei estadual 123/1980 identificava expressamente a filiação da igreja de Campo Grande ao ministério paulista. A própria compilação legislativa registra a revogação da lei em 1987. São evidências históricas. A CONFRADEMS identifica lideranças em Três Lagoas, Dourados e Naviraí e seu site cita atividade em uma igreja do Ministério do Belém em Nova Andradina. Nos Estados Unidos, a AD Belém mantém uma estrutura sediada na Flórida. [Câmara de Poços de Caldas, 32ª sessão de 2017](https://siave.pocosdecaldas.mg.leg.br/Sessoes/Sessao/617) · [Assembleia Legislativa de MS, p. 984](https://al.ms.gov.br/upload/Consolidacoes/Utilidade_Publica-Consolidado.pdf#page=984) · [S14](#s14) · [S15](#s15) · [S16](#s16)
 
 **Limite da pesquisa:** não foi produzido um mapa nacional completo de unidades, membros ou vínculos jurídicos. A expansão além de São Paulo exigirá identificar quem administra cada conjunto de igrejas, quais convenções estão envolvidas e quem pode contratar e autorizar o compartilhamento de dados.
 
@@ -113,12 +113,12 @@ Em Minas Gerais, a Câmara de Poços de Caldas registrou em 2017 os 60 anos da A
 
 | Estrutura | Papel observado | Cuidado de interpretação |
 |---|---|---|
-| Congregação local | Comunidade com dirigente, obreiros e atividades próprias | Porte e recursos variam |
-| Sede de setor | Igreja que também coordena várias congregações | É simultaneamente comunidade local e unidade de coordenação |
-| Sede do ministério | Presidência, direção geral e atividades ministeriais | Não presumir acesso irrestrito a qualquer informação pessoal |
+| Igreja local | Igreja com dirigente, obreiros e atividades próprias | Porte e recursos variam |
+| Sede Setorial | Igreja que também coordena várias igrejas | É simultaneamente igreja local e unidade de coordenação |
+| Sede do Ministério | Presidência, direção geral e atividades ministeriais | Não presumir acesso irrestrito a qualquer informação pessoal |
 | Campo | Conjunto de igrejas com pastor-presidente e maior autonomia administrativa | Não tratar como simples sinônimo de setor |
 | Coordenação de departamento | Liderança de mulheres, jovens, adolescentes e outras áreas | Pode abranger igrejas, setores ou polos internos |
-| Convenção | Organização de ministros e vínculos institucionais | Não equivale automaticamente à administração das congregações |
+| Convenção | Organização de ministros e vínculos institucionais | Não equivale automaticamente à administração das igrejas |
 
 A publicação institucional de 2017 descreve setores na Grande São Paulo e campos no interior. O estudo de Fajardo distingue a autonomia dos campos. O estatuto publicado da CONFRADESP estabelece finalidades convencionais e reconhece liberdade de atuação das igrejas. São referências para compreender a estrutura, não substitutos dos documentos atuais de cada unidade. [S3](#s3) [S11](#s11) [S17](#s17)
 
@@ -158,7 +158,7 @@ Não foi encontrada base suficiente para afirmar aplicação uniforme de regras 
 
 ## 7. Departamentos, grupos e frentes de trabalho
 
-O quadro combina exemplos da sede, de setores e de campos. Nem toda congregação possui todas as estruturas ou utiliza as mesmas siglas.
+O quadro combina exemplos da sede, de setores e de campos. Nem toda igreja possui todas as estruturas ou utiliza as mesmas siglas.
 
 | Área | Atividades observadas | Referências |
 |---|---|---|
@@ -198,13 +198,13 @@ O CREIO de Guarulhos, por exemplo, descreve frentes de música, eventos, teatro 
 | Mensal | Ceia, reuniões de obreiros, vigília e culto da UMADEB |
 | Periódica | Batismo em águas, sujeito à confirmação da programação |
 
-Essa é a programação publicada da sede, não uma norma para todas as congregações nem garantia de realização futura sem confirmação. [S23](#s23)
+Essa é a programação publicada da sede, não uma norma para todas as igrejas nem garantia de realização futura sem confirmação. [S23](#s23)
 
 O levantamento das práticas descreve quem dirige ou participa, em que dia a unidade se reúne e como o trabalho ocorre. Inclui o Círculo de Oração organizado pelas irmãs, a vigília que atravessa a madrugada, evangelismo após a EBD, culto ao ar livre na Estação Belém e o uso documentado da expressão “culto de oportunidades” em outro ministério. [Cultos, oração e evangelismo](operacao-ad-belem/cultos-e-praticas.md)
 
 ### 8.2 Variações locais
 
-O quadro de horários das congregações de Jundiaí mostra combinações como domingo, quarta e sexta-feira, além de EBD, círculo de oração e reuniões específicas. Existem diferenças nos dias da Ceia e na distribuição dos cultos com participação dos departamentos. [S24](#s24)
+O quadro de horários das igrejas de Jundiaí mostra combinações como domingo, quarta e sexta-feira, além de EBD, círculo de oração e reuniões específicas. Existem diferenças nos dias da Ceia e na distribuição dos cultos com participação dos departamentos. [S24](#s24)
 
 **Não foi encontrada uma medida representativa de quantas vezes por semana cada membro frequenta a igreja.** A frequência dos eventos na agenda não é a frequência individual dos participantes.
 
@@ -227,13 +227,13 @@ O jornal institucional registra em 2026 os **45 anos da UMADEB**, os **45 anos d
 
 ### 9.2 Exemplos concretos
 
-**UFADEB — Jardim Ângela:** congresso de quatro dias, em maio de 2025, com preletores, cantores, regentes e mobilização de oração entre congregações. [S20](#s20)
+**UFADEB — Jardim Ângela:** congresso de quatro dias, em maio de 2025, com preletores, cantores, regentes e mobilização de oração entre igrejas. [S20](#s20)
 
 **UMADEB geral:** encontro de três dias, em julho de 2024, com várias sessões, coral, caravanas e estrutura de alimentação. [S21](#s21)
 
 **Caieiras:** o calendário consultado, referente a 2025, inclui atividades infantis, EBF, missões, casais e eventos de departamentos. Deve ser usado como exemplo histórico de composição de agenda, não como calendário vigente. [S10](#s10)
 
-Não foi encontrada uma regra pública determinando aniversário anual para todo conjunto de toda congregação.
+Não foi encontrada uma regra pública determinando aniversário anual para todo conjunto de toda igreja.
 
 ### 9.3 Leitura operacional
 
@@ -259,7 +259,7 @@ Não foi encontrado levantamento público recente e representativo do Ministéri
 | Profissões e situação de emprego | Não estabelecidas |
 | Acesso à internet e familiaridade digital | Não estabelecidos |
 | Frequência individual aos cultos | Não estabelecida |
-| Orçamento e capacidade de pagamento das congregações | Não estabelecidos |
+| Orçamento e capacidade de pagamento das igrejas | Não estabelecidos |
 
 A divulgação do Censo 2022 consultada apresenta grandes grupos religiosos, sem identificar denominações específicas. Ela não fornece um perfil estatístico próprio do Ministério do Belém. Esta observação se refere à publicação consultada, não a uma afirmação sobre toda divulgação futura do IBGE. [S25](#s25)
 
@@ -273,9 +273,9 @@ A divulgação do Censo 2022 consultada apresenta grandes grupos religiosos, sem
 
 Essas são hipóteses de descoberta, não conclusões demográficas. Não se deve inferir renda, escolaridade ou habilidade digital de uma pessoa por sua religião, idade ou endereço.
 
-## 11. Vida comunitária, ensino e serviço
+## 11. Vida da igreja, ensino e serviço
 
-A campanha de apoio ao Rio Grande do Sul, em 2024, documenta uma mobilização de congregações, setores, campos, voluntários e sede para coleta, separação e transporte de doações. É evidência de ação coletiva entre diferentes níveis da instituição. [S2](#s2)
+A campanha de apoio ao Rio Grande do Sul, em 2024, documenta uma mobilização de igrejas, setores, campos, voluntários e sede para coleta, separação e transporte de doações. É evidência de ação coletiva entre diferentes níveis da instituição. [S2](#s2)
 
 Jundiaí descreve escola teológica, escola de música e formação bíblica para diferentes públicos. A pesquisa também encontrou estruturas próprias de adolescentes e atividades regulares de preparação de professores. [S12](#s12) [S9](#s9) [S23](#s23)
 
@@ -307,7 +307,7 @@ O levantamento de 03/12/2026 detalha a diretoria, os encargos, as decisões da s
 ### Amostra inicial recomendada
 
 - Uma sede de setor.
-- Três congregações de portes e condições operacionais diferentes.
+- Três igrejas de portes e condições operacionais diferentes.
 - Uma secretaria de campo, para comparar autonomia e processos.
 - Representantes de secretaria, tesouraria, pastorado, departamentos e membros.
 
@@ -326,7 +326,7 @@ Essa amostra serve à descoberta operacional; não deve ser apresentada como pes
 
 ### Roteiro de validação
 
-1. **Piloto:** observar os processos e operar um escopo pequeno em um setor e suas congregações selecionadas.
+1. **Piloto:** observar os processos e operar um escopo pequeno em um setor e suas igrejas selecionadas.
 2. **Validação:** medir tempo gasto, retrabalho, conclusão das tarefas e uso recorrente; registrar diferenças entre unidades.
 3. **Padronização:** homologar regras, materiais de treinamento, importação e suporte com os responsáveis.
 4. **Expansão:** replicar por setores e, depois, adaptar para campos conforme a autonomia efetivamente encontrada.
@@ -351,7 +351,7 @@ Os links abaixo correspondem às fontes da pesquisa consolidada. Datas indicadas
 
 ### S4
 
-[Transição pastoral no Setor de Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/) — sede; 01/04/2026. Setor 05, 70 congregações e mudança de direção.
+[Transição pastoral no Setor de Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/) — sede; 01/04/2026. Setor 05, 70 igrejas e mudança de direção.
 
 ### S5
 
@@ -431,7 +431,7 @@ Os links abaixo correspondem às fontes da pesquisa consolidada. Datas indicadas
 
 ### S24
 
-[Horários dos cultos — AD Jundiaí](https://www.adjundiai.org.br/horarios-de-cultos) — quadro por congregação. Exemplos de variação local.
+[Horários dos cultos — AD Jundiaí](https://www.adjundiai.org.br/horarios-de-cultos) — quadro por igreja. Exemplos de variação local.
 
 ### S25
 

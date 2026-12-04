@@ -2,9 +2,10 @@
 
 > **Camada:** ideação e pesquisa · **Tipo:** pesquisa de mercado e concepção inicial · **Status:** histórico e fonte de referência
 
-**Data da pesquisa:** 1º de dezembro de 2026.  
-**Projeto interno:** Koinonia. O nome interno não deve aparecer no produto destinado às igrejas e aos membros.  
+**Data da pesquisa:** 1º de dezembro de 2026.
+**Projeto interno:** Koinonia. O nome interno não deve aparecer no produto destinado às igrejas e aos membros.
 **Natureza:** pesquisa documental de funcionalidades e proposta de produto; não é auditoria dos fornecedores nem especificação homologada.
+**Revisão de escopo em 03/12/2026:** as capacidades originalmente tratadas como fora do primeiro corte foram reinterpretadas como fora apenas **como produtos completos**; cada uma deve ter presença mínima controlada, discovery, integração ou experimento, conforme PRD §7 e concepção §§10.4–10.5.
 
 ## 1. Objetivo, problema, impacto e esforço
 
@@ -56,13 +57,13 @@ Foram examinadas páginas e documentações públicas de **nove fornecedores**: 
 | Eklesia | Gestão, EBD, infantil, ministérios, app e convenções [S07–S09] | Amplitude de rotinas administrativas e ministeriais | Regras de transferência, acessos sensíveis e implantação na escala pretendida |
 | Atos6 | Pessoas, discipulado, finanças, ensino, eventos e app [S10] | Integração entre operação e relacionamento com membros | Adaptação de grupos e estrutura a departamentos assembleianos |
 | Prover | Ensino, aplicativo, multi-igreja e convenções [S11–S14] | Padronização com administração local e materiais por público | Limites de configurações, acessos e integrações |
-| SIGE Igrejas | Secretaria, financeiro, patrimônio, sede e filiais [S15] | Operação cotidiana e relação sede–congregação | Experiência móvel, escala e fluxos específicos |
+| SIGE Igrejas | Secretaria, financeiro, patrimônio, sede e filiais [S15] | Operação cotidiana e relação Sede Setorial–igreja | Experiência móvel, escala e fluxos específicos |
 | Religio | Membresia, documentos, transferências e finanças em rede [S16] | Conectar movimentação de pessoas e administração | Cobertura do aplicativo, governança e aderência real |
 | Pastorear | Posicionamento voltado a AD e relatórios de movimentação de membros [S17] | Linguagem e categorias próximas ao contexto assembleiano | Regras particulares da AD Belém e cobertura ponta a ponta |
 | Planning Center | Base comum de pessoas, escalas, grupos, inscrições, check-in e Church Center [S18] | Uma pessoa participa de diferentes rotinas sem recadastro; organização de voluntários | Localização brasileira, estrutura institucional e serviços disponíveis no Brasil |
 | ChurchTools | Pessoas, grupos, calendários, eventos, recursos e comunicação [S19] | Compartilhar salas/equipamentos e coordenar equipes | Documentos e processos eclesiásticos brasileiros |
 
-**Referência assembleiana adicional:** IEADC Gestão Local anuncia agendas geral, regional e local, localização de congregações e solicitações de cartas/mudança. Portanto, a experiência hierárquica no aplicativo já tem precedentes dentro das Assembleias de Deus. [S20]
+**Referência assembleiana adicional:** IEADC Gestão Local anuncia agendas geral, regional e local, localização de igrejas e solicitações de cartas/mudança. Portanto, a experiência hierárquica no aplicativo já tem precedentes dentro das Assembleias de Deus. [S20]
 
 **Conclusão competitiva:** app com a marca da igreja, gestão de várias unidades e departamentos não bastam como diferenciação. A hipótese de vantagem está na aderência operacional comprovada, implantação, continuidade dos dados e qualidade de uso.
 
@@ -85,7 +86,7 @@ Foram examinadas páginas e documentações públicas de **nove fornecedores**: 
 
 ## 6. Desenho funcional recomendado
 
-A hierarquia institucional deve ser configurável, mas começar com um modelo homologado. Departamentos formam outra dimensão: uma coordenação de jovens pode abranger várias congregações sem se tornar proprietária de todos os dados delas.
+A hierarquia institucional deve ser configurável, mas começar com um modelo homologado. Departamentos formam outra dimensão: uma coordenação de jovens pode abranger várias igrejas sem se tornar proprietária de todos os dados delas.
 
 Separar conceitualmente:
 
@@ -99,7 +100,7 @@ Separar conceitualmente:
 
 O compartilhamento entre unidades deve acontecer por operações autorizadas e consultas específicas. Um cadastro lógico integrado não significa uma ficha pessoal aberta a todo o ministério.
 
-No contexto das Assembleias de Deus, ministérios como Belém, Santo Amaro, Madureira e Vitória em Cristo são organizações independentes, com liderança e regras próprias. Portanto, um ministério não deve ser modelado como simples congregação de outro. O piloto do Belém deve ter uma instância raiz própria; futuros ministérios podem receber instâncias separadas e pacotes de configuração específicos.
+No contexto das Assembleias de Deus, ministérios como Belém, Santo Amaro, Madureira e Vitória em Cristo são organizações independentes, com liderança e regras próprias. Portanto, um ministério não deve ser modelado como simples igreja de outro. O piloto do Belém deve ter uma instância raiz própria; futuros ministérios podem receber instâncias separadas e pacotes de configuração específicos.
 
 | Experiência | Conteúdo prioritário |
 |---|---|
@@ -110,14 +111,14 @@ No contexto das Assembleias de Deus, ministérios como Belém, Santo Amaro, Madu
 | Membro | Próximos compromissos, avisos, meus grupos, escalas, solicitações e perfil |
 | Visitante | Igrejas, horários, eventos públicos e informações de contato sem login obrigatório |
 
-**App sugerido:** Início / Agenda / Meus grupos / Serviços / Perfil. Uma mesma identidade institucional, com contexto local claro. A marca exibida é da AD Belém ou da unidade conforme aprovação; personalização controlada, sem criar um aplicativo diferente por congregação como padrão.
+**App sugerido:** Início / Agenda / Meus grupos / Serviços / Perfil. Uma mesma identidade institucional, com contexto local claro. A marca exibida é da AD Belém ou da unidade conforme aprovação; personalização controlada, sem criar um aplicativo diferente por igreja como padrão.
 
 **Exemplo de descoberta regional:** um membro vê um congresso público de jovens em outra igreja próxima, filtra por data e público, consulta rota e inscrição. Uma reunião interna de obreiros da mesma igreja permanece invisível. Proximidade nunca substitui autorização.
 
 ## 7. Catálogo de 37 funcionalidades
 
-**P0:** necessário para o recorte inicial proposto. **P1:** próxima onda ou módulo a selecionar pela dor validada. **P2:** evolução.  
-**P/M/G:** esforço relativo da primeira versão útil, incluindo integração, permissões, validação e operação; não são prazos nem devem ser somados linearmente.  
+**P0:** necessário para o recorte inicial proposto. **P1:** próxima onda ou módulo a selecionar pela dor validada. **P2:** evolução.
+**P/M/G:** esforço relativo da primeira versão útil, incluindo integração, permissões, validação e operação; não são prazos nem devem ser somados linearmente.
 A seleção P0 ainda depende do diagnóstico do sistema atual. “MVP” em cada ficha é o mínimo útil daquela funcionalidade, não obrigação de construir todas no primeiro lançamento.
 
 ### F01 — Estrutura de igrejas, setores e campos
@@ -192,7 +193,7 @@ Emite documentos a partir de modelos aprovados pela secretaria.
 - **Risco e mitigação:** PDF não equivale a assinatura aceita; restringir consulta de autenticidade e impedir versões obsoletas.
 - **Esforço / prioridade / classificação:** M / P0 recortado / Especializado.
 
-### F07 — Transferência entre congregações
+### F07 — Transferência entre igrejas
 
 Acompanha solicitação, análise e recebimento de uma mudança de vínculo.
 
@@ -314,12 +315,12 @@ Controla vagas e participantes de eventos locais ou conjuntos.
 
 ### F17 — Caravanas e delegações
 
-Organiza a participação coletiva de congregações em eventos maiores.
+Organiza a participação coletiva de igrejas em eventos maiores.
 
 - **Quem usa e quando:** Líderes de jovens, senhoras e secretaria em congressos e viagens.
 - **Dor e métrica:** Reduzir listas desencontradas; medir ocupação e participantes confirmados.
 - **MVP da funcionalidade:** Responsável, ponto de saída, lista por veículo e confirmação.
-- **Depois:** Hospedagem, parcelas, autorizações e vagas por congregação.
+- **Depois:** Hospedagem, parcelas, autorizações e vagas por igreja.
 - **Dependências:** 16; responsáveis legais quando aplicável.
 - **Risco e mitigação:** Listas com menores e contatos não são públicas; manter cópia operacional com acesso controlado.
 - **Esforço / prioridade / classificação:** M / P2 / Adaptação.
@@ -410,7 +411,7 @@ Facilita ofertas e contribuições destinadas à igreja ou campanha correta.
 
 ### F25 — Repasses e prestação de contas eclesiástica
 
-Controla obrigações entre congregações, setores e sede conforme regras reais.
+Controla obrigações entre igrejas, setores e sede conforme regras reais.
 
 - **Quem usa e quando:** Tesourarias nos fechamentos periódicos.
 - **Dor e métrica:** Evitar diferenças entre devido, pago e recebido; medir pendências e prazo de conferência.
@@ -576,7 +577,7 @@ A recomendação não pressupõe API no fornecedor atual. Sem API, avaliar expor
 
 ## 9. MVP fechado proposto
 
-**Hipótese de partida:** um setor, sua secretaria e 3–5 congregações de perfis diferentes; participação da sede no patrocínio e homologação.
+**Hipótese de partida:** um setor, sua secretaria e 3–5 igrejas de perfis diferentes; participação da sede no patrocínio e homologação.
 
 ### Núcleo obrigatório
 
@@ -588,6 +589,7 @@ A recomendação não pressupõe API no fornecedor atual. Sem API, avaliar expor
 6. Escala simples de um ou dois grupos, com confirmação.
 7. Experiência web móvel do membro com marca institucional.
 8. Auditoria, recuperação de dados, ajuda e treinamento.
+9. Trilha mínima controlada de capacidades adjacentes — notificações/WhatsApp, mídia por integração, offline essencial, pagamentos em sandbox, referências bíblicas licenciadas, interação contextual e experimento de IA — para gerar evidência sem ampliar o compromisso operacional.
 
 ### Uma rotina administrativa ponta a ponta
 
@@ -595,9 +597,11 @@ Selecionar **um** fluxo de alto volume e dor comprovada: documento/transferênci
 
 Limitar documentos a poucos modelos e aprovações fixas. Não criar editor universal de processos.
 
-### Fora desse primeiro corte
+### Fora desse primeiro corte como produto completo
 
-Tesouraria completa, conciliação bancária, repasses eclesiásticos automatizados, entrada/saída infantil, aconselhamento detalhado, chat, marketplace, IA, motor automático de escalas e sincronização offline generalizada.
+Tesouraria completa, conciliação bancária, repasses eclesiásticos automatizados, entrada/saída infantil, aconselhamento detalhado, chat geral, rede social aberta, marketplace público, Bíblia/Harpa próprias, IA pastoral decisória, transmissão própria, contabilidade completa, motor automático de escalas e sincronização offline generalizada.
+
+Essas exclusões limitam profundidade, risco e compromisso operacional; não significam ignorar as capacidades. Cada uma deve entrar por integração, discovery, protótipo ou fatia mínima controlada quando houver hipótese verificável — por exemplo WhatsApp transacional em sandbox/fallback, transmissão incorporada de provedor existente, offline essencial de uma jornada, sandbox de pagamento/exportação contábil, deep links bíblicos licenciados, interação contextual moderada e IA assistiva com dados fictícios e revisão humana.
 
 EBD pode substituir o fluxo administrativo selecionado se for a melhor porta de entrada. EBF com retirada infantil só entra após processo presencial treinado e contingência ensaiada.
 
@@ -606,7 +610,7 @@ EBD pode substituir o fluxo administrativo selecionado se for a melhor porta de 
 | Etapa | Objetivo | Entregas e critério de avanço |
 |---|---|---|
 | Descoberta e patrocínio | Conhecer o ambiente existente e autorizar piloto | Dono institucional, responsáveis operacionais, mapa de sistemas e amostra de processos |
-| Piloto local | Demonstrar uso real e reduzir uma dor | 3–5 congregações, rotina semanal e comparação com linha de base |
+| Piloto local | Demonstrar uso real e reduzir uma dor | 3–5 igrejas, rotina semanal e comparação com linha de base |
 | Validação setorial | Provar coordenação entre unidades | Secretaria do setor e departamentos usando agenda/relatórios sem recadastro |
 | Padronização | Tornar implantação repetível | Modelo de importação, papéis, treinamento, suporte e critérios de homologação |
 | Replicação | Testar diferenças organizacionais | Segundo setor/campo com contexto diferente e ajustes controlados |
@@ -618,7 +622,7 @@ Homologação deve avaliar regras, segurança e uso por voluntários comuns. A a
 
 ### Métricas propostas, a calibrar antes do piloto
 
-- Pelo menos 80% das congregações piloto executam a rotina escolhida semanalmente por quatro semanas.
+- Pelo menos 80% das igrejas piloto executam a rotina escolhida semanalmente por quatro semanas.
 - Redução de pelo menos 30% no tempo mediano da tarefa administrativa selecionada.
 - Pelo menos 90% dos eventos amostrados têm data, local e responsável corretos.
 - Pelo menos 70% dos escalados respondem antes do compromisso.
@@ -668,11 +672,11 @@ Começar com uma aplicação modular e operação simples, sem exigir microservi
 
 Essa simplicidade não significa acoplar o código ao Belém. Separar núcleo, configuração ministerial e deployment: tema/identidade, hierarquia, vocabulário, templates e integrações variam por instância. Um fork deve ser exceção para divergência de produto que não caiba em configuração ou extensão estável.
 
-Usar provedores existentes para vídeo, mapas/rotas, e-mail e pagamentos quando necessário. No início, compartilhar links pelo WhatsApp pode resolver a divulgação; automação oficial deve ser uma integração posterior com custos e regras próprios.
+Usar provedores existentes para vídeo, mapas/rotas, e-mail e pagamentos quando necessário. No início, compartilhar links pelo WhatsApp pode resolver parte da divulgação; em paralelo, um experimento transacional controlado deve medir opt-in, entrega, custo e responsabilidade editorial antes de qualquer automação oficial.
 
 A experiência móvel pode incluir um canal Flutter Web se os testes de uso forem satisfatórios. Publicação nas lojas deve considerar o app existente, propriedade das contas, notificações e manutenção; não é decisão apenas de framework.
 
-Não priorizar Bíblia/Harpa próprias, rede social, marketplace de profissionais, chat interno, IA pastoral, transmissão própria ou contabilidade completa. Podem aparecer em concorrentes, mas ampliam manutenção, moderação, licenciamento ou risco sem provar a principal hipótese do projeto.
+Não construir como produtos completos no início Bíblia/Harpa próprias, rede social, marketplace de profissionais, chat geral, IA pastoral decisória, transmissão própria ou contabilidade completa. Essas capacidades aparecem em concorrentes e ampliam manutenção, moderação, licenciamento ou risco; ainda assim, precisam de presença mínima controlada — integração licenciada, experimento moderado, sandbox ou discovery — para que não virem lacunas invisíveis do desenho nem surpresas tardias de arquitetura.
 
 ## 14. Modelo comercial e governança
 
@@ -701,7 +705,7 @@ Obter, com autorização e preferencialmente anonimizados:
 - Uma escala e um caso de substituição.
 - Um relatório de EBD.
 - Um fechamento/relatório administrativo já exigido.
-- Uma publicação de evento entre congregações.
+- Uma publicação de evento entre igrejas.
 - Uma demonstração do ADBELEMSP e do sistema que o alimenta.
 
 Registrar: quem inicia, quem decide, quem recebe, tempo gasto, exceções, sistema usado, dados sensíveis e origem oficial da informação.
@@ -726,7 +730,7 @@ Fontes públicas consultadas em 1º de dezembro de 2026. Páginas comerciais pod
 - **S12 — [Prover — aplicativo](https://sistemaprover.com.br/solucoes/aplicativo):** Comunicação, grupos e serviços ao membro.
 - **S13 — [Prover — multi-igreja](https://sistemaprover.com.br/solucoes/multi-igreja):** Padronização e painel por filial.
 - **S14 — [Prover — convenções](https://sistemaprover.com.br/solucoes/convencoes):** Gestão de organizações e contribuições.
-- **S15 — [SIGE Igrejas](https://sigeigrejas.com.br/):** Secretaria, finanças, patrimônio, sede e congregações.
+- **S15 — [SIGE Igrejas](https://sigeigrejas.com.br/):** Secretaria, finanças, patrimônio, sede e igrejas.
 - **S16 — [Religio](https://religio.digital/):** Documentos, transferências e operação financeira em rede.
 - **S17 — [Pastorear — relatório de membresia](https://app.pastorear.com.br/blog/relatorio-membresia-convencao):** Posicionamento para AD e movimentações de rol; não prova exigência institucional específica da AD Belém.
 - **S18 — [Planning Center — visão dos produtos](https://help.planningcenter.com/en/179938-what-is-planning-center-.html):** Integração entre base de pessoas, escalas, grupos, check-in e app Church Center.

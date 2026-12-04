@@ -88,7 +88,7 @@ class Fase3AgendaAvisosIT {
     private String criarEvento(UUID unidade, String titulo, String audiencia) throws Exception {
         var resposta = executar("POST", "/api/v1/unidades/" + unidade + "/eventos", Map.of(
                 "titulo", titulo, "inicioEm", Instant.now().plusSeconds(86400 * 7).toString(),
-                "audiencia", audiencia, "local", "Templo fictício"), "dev:secretaria");
+                "audiencia", audiencia, "local", "Igreja fictícia"), "dev:secretaria");
         assertThat(resposta.statusCode()).as("criar evento " + titulo).isEqualTo(201);
         return (String) json.readValue(resposta.body(), Map.class).get("id");
     }

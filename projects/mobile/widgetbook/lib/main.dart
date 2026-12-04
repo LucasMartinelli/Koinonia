@@ -9,7 +9,7 @@ void main() {
 /// Catálogo navegável dos componentes do KDS.
 ///
 /// O addon de tema alterna entre a instância Belém (tokens gerados) e o
-/// ministério fictício "Comunidade Videira" — o teste de adaptabilidade:
+/// ministério fictício "Videira" — o teste de adaptabilidade:
 /// nenhum componente muda, apenas a configuração semântica.
 class KdsWidgetbookApp extends StatelessWidget {
   const KdsWidgetbookApp({super.key});
@@ -24,7 +24,7 @@ class KdsWidgetbookApp extends StatelessWidget {
         ThemeAddon<ThemeData>(
           themes: [
             WidgetbookTheme(name: 'AD Belém', data: kdsBuildTheme(kdsBelemTheme())),
-            WidgetbookTheme(name: 'Comunidade Videira (fictício)', data: kdsBuildTheme(kdsVideiraTheme())),
+            WidgetbookTheme(name: 'Ministério Videira (fictício)', data: kdsBuildTheme(kdsVideiraTheme())),
             WidgetbookTheme(name: 'AD Belém — escuro', data: kdsBuildTheme(kdsBelemDarkTheme())),
           ],
           themeBuilder: (context, theme, child) => Theme(
@@ -55,9 +55,7 @@ class KdsWidgetbookApp extends StatelessWidget {
                     greeting: 'Paz, Ana',
                     eyebrow: 'PRÓXIMO CULTO',
                     title: 'Culto de celebração',
-                    supportLine: 'sábado, 5 de dezembro, 18h30 · Templo central',
-                    monumentalNumber: '5',
-                    monumentalLabel: 'dez · sábado',
+                    supportLine: 'sábado, 5 de dezembro, 18h30 · Sede do Ministério',
                   ),
                 ),
               ],
@@ -149,7 +147,7 @@ class KdsWidgetbookApp extends StatelessWidget {
                       dateLabel: 'domingo, 22 de junho, 18h30',
                       dayNumber: '22',
                       monthAbbrev: 'jun',
-                      locationLabel: 'Templo central',
+                      locationLabel: 'Sede do Ministério',
                       trailing: KdsStatusBadge(label: 'Confirmada', flavor: KdsStatusFlavor.success),
                     ),
                   ),
@@ -196,9 +194,7 @@ class KdsWidgetbookApp extends StatelessWidget {
                   builder: (context) => KdsHero(
                     eyebrow: 'PRÓXIMO CULTO',
                     title: 'Culto de celebração',
-                    supportLine: 'sábado, 18h30 · Templo central',
-                    monumentalNumber: '5',
-                    monumentalLabel: 'dez · sábado',
+                    supportLine: 'sábado, 18h30 · Sede do Ministério',
                     actionLabel: 'Ver detalhes',
                     onAction: () {},
                   ),
@@ -209,9 +205,7 @@ class KdsWidgetbookApp extends StatelessWidget {
                     topClearance: 32,
                     eyebrow: 'CULTO',
                     title: 'Santa Ceia',
-                    supportLine: '18h30 · Templo central',
-                    monumentalNumber: '9',
-                    monumentalLabel: 'dez',
+                    supportLine: '18h30 · Sede do Ministério',
                   ),
                 ),
               ],
@@ -372,7 +366,7 @@ class _NoticesShowcase extends StatelessWidget {
           const KdsNotice(
             flavor: KdsNoticeFlavor.info,
             title: 'Ensaio extraordinário',
-            message: 'Haverá ensaio na quinta-feira às 20h no templo central.',
+            message: 'Haverá ensaio na quinta-feira às 20h na Sede do Ministério.',
           ),
           const SizedBox(height: 12),
           const KdsNotice(
@@ -442,7 +436,7 @@ class _TypeShowcase extends StatelessWidget {
           Text('Culto de celebração', style: roles.title),
           const SizedBox(height: 8),
           Text(
-            'Domingo, 22 de junho, às 18h30 no templo central. '
+            'Domingo, 22 de junho, às 18h30 na Sede do Ministério. '
             'A leitura continuada usa o corpo Nunito para conforto.',
             style: roles.body,
           ),

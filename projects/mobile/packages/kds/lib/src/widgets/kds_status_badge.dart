@@ -29,10 +29,16 @@ class KdsStatusBadge extends StatelessWidget {
     final kds = Kds.of(context);
     final colors = Theme.of(context).colorScheme;
     final (foreground, background) = switch (flavor) {
-      KdsStatusFlavor.success => (kds.statusSuccess, kds.statusSuccess.withValues(alpha: 0.10)),
+      KdsStatusFlavor.success => (
+        kds.statusSuccess,
+        kds.statusSuccess.withValues(alpha: 0.10),
+      ),
       KdsStatusFlavor.pending => (colors.onSurface, kds.surfaceMuted),
       KdsStatusFlavor.warning => (kds.textOnAccent, kds.statusWarning),
-      KdsStatusFlavor.danger => (kds.statusDanger, kds.statusDanger.withValues(alpha: 0.10)),
+      KdsStatusFlavor.danger => (
+        kds.statusDanger,
+        kds.statusDanger.withValues(alpha: 0.10),
+      ),
       KdsStatusFlavor.neutral => (kds.textSecondary, kds.surfaceMuted),
     };
     return Semantics(
@@ -56,7 +62,8 @@ class KdsStatusBadge extends StatelessWidget {
             ExcludeSemantics(
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: foreground),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: foreground),
               ),
             ),
           ],

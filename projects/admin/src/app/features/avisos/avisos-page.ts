@@ -22,17 +22,17 @@ function subtreeIds(rootId: string): Set<string> {
   return visible;
 }
 
-const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Liderança', 'Grupos musicais', 'Toda a instância'];
+const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Liderança', 'Grupos musicais', 'Toda a igreja'];
 
 @Component({
   selector: 'app-avisos-page',
   imports: [DatePipe, PercentPipe, KoButtonComponent, ReactiveFormsModule, Dialog],
   template: `
     <div class="page-header">
-      <div><h1>Avisos</h1><p>Avisos fictícios segmentados por público, com alcance por subárvore e acompanhamento de ciência.</p></div>
+      <div><h1>Avisos</h1><p>Avisos segmentados por público, com alcance por unidade e acompanhamento de ciência.</p></div>
       <ko-button label="Novo aviso" appearance="outlined" (clicked)="newOpen.set(true)" />
     </div>
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
+    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
     <section class="panel table-scroll">
       <table class="dense-table">
         <thead><tr><th>ID</th><th>Título</th><th>Audiência</th><th>Unidade</th><th>Data</th><th class="num">Destinatários</th><th class="num">Ciência</th><th class="num">Ações</th></tr></thead>
@@ -48,29 +48,29 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="8" class="muted">Nenhum aviso fictício no recorte — estado vazio de comunicação institucional.</td></tr>
+            <tr><td colspan="8" class="muted">Nenhum aviso publicado.</td></tr>
           }
         </tbody>
       </table>
     </section>
 
-    <p-dialog header="Detalhe do aviso — simulação" [visible]="selected() !== null" (visibleChange)="selected.set(null)" [modal]="true" [style]="{width: '32rem'}">
+    <p-dialog header="Detalhe do aviso" [visible]="selected() !== null" (visibleChange)="selected.set(null)" [modal]="true" [style]="{width: '32rem'}">
       @if (selected(); as notice) {
         <h3 class="detail-title">{{ notice.titulo }}</h3>
-        <p><strong>Audiência:</strong> {{ notice.audiencia }} · <strong>Alcance:</strong> {{ data.unitName(notice.unidadeId) }} e congregações vinculadas</p>
+        <p><strong>Audiência:</strong> {{ notice.audiencia }} · <strong>Alcance:</strong> {{ data.unitName(notice.unidadeId) }} e igrejas vinculadas</p>
         <div class="ciencia-bar" aria-label="Percentual de ciência"><span [style.width.%]="notice.ciencia"></span></div>
-        <p class="muted">{{ notice.ciencia / 100 | percent:'1.0-0' }} de ciência simulada entre {{ destinatarios(notice) }} destinatários estimados do recorte.</p>
+        <p class="muted">{{ notice.ciencia / 100 | percent:'1.0-0' }} de ciência entre {{ destinatarios(notice) }} destinatários estimados.</p>
         <div class="event-section">
-          <h3>Ciência por unidade (estimativa fictícia)</h3>
+          <h3>Ciência por unidade</h3>
           @for (row of cienciaPorUnidade(notice); track row.unidadeId) {
             <p class="event-line"><strong>{{ data.unitName(row.unidadeId) }}</strong> — {{ row.ciencia / 100 | percent:'1.0-0' }} <span class="muted">({{ row.pessoas }} pessoas)</span></p>
           }
         </div>
-        <p class="muted">No produto real, a ciência é individual e auditável; aqui é uma projeção determinística das fixtures.</p>
+        <p class="muted">A ciência é acompanhada de forma consolidada por unidade.</p>
       }
     </p-dialog>
 
-    <p-dialog header="Novo aviso — simulação" [(visible)]="newOpen" [modal]="true" [style]="{width: '34rem'}">
+    <p-dialog header="Novo aviso" [(visible)]="newOpen" [modal]="true" [style]="{width: '34rem'}">
       <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
         <div class="field form-wide"><label for="av-title">Título do aviso</label><input id="av-title" formControlName="titulo" autocomplete="off" />
           @if (form.controls.titulo.touched && form.controls.titulo.invalid) { <small class="field-error">Informe ao menos 5 caracteres.</small> }
@@ -79,8 +79,8 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
         <div class="field"><label for="av-unit">Unidade de alcance</label><select id="av-unit" formControlName="unidadeId">@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
         <div class="field"><label for="av-dep">Departamento</label><select id="av-dep" formControlName="departamentoId"><option value="">Geral / institucional</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select></div>
         <div class="field"><label for="av-date">Data de publicação</label><input id="av-date" type="date" formControlName="data" /></div>
-        <p class="muted form-wide">O aviso alcança a unidade escolhida e toda a sua subárvore; começa com 0% de ciência fictícia.</p>
-        <div class="form-wide"><ko-button label="Publicar aviso simulado" type="submit" [disabled]="form.invalid" /></div>
+        <p class="muted form-wide">O aviso alcança a unidade escolhida e as igrejas vinculadas; a ciência começa em 0%.</p>
+        <div class="form-wide"><ko-button label="Publicar aviso" type="submit" [disabled]="form.invalid" /></div>
       </form>
     </p-dialog>
   `,

@@ -16,7 +16,7 @@ enum ScaleStatus { rascunho, publicada, cancelada }
 enum InstitutionalAudience { publica, grupo, unidade, subarvore, organizacao }
 
 /// Unidade eclesiástica fictícia. O tipo é texto configurável de propósito:
-/// setor, sede setorial, congregação e ponto de pregação variam por ministério.
+/// setor, Sede Setorial, Igreja e ponto de pregação variam por ministério.
 final class ChurchUnit {
   const ChurchUnit({
     required this.id,
@@ -42,8 +42,8 @@ final class ChurchUnit {
 const mockUnits = <ChurchUnit>[
   ChurchUnit(
     id: 'sede',
-    name: 'Sede Central — Sé',
-    type: 'sede ministerial',
+    name: 'Sede do Ministério',
+    type: 'Sede do Ministério',
     city: 'São Paulo',
     state: 'SP',
     responsible: 'Pr. presidente fictício',
@@ -51,7 +51,7 @@ const mockUnits = <ChurchUnit>[
   ChurchUnit(
     id: 'setor-norte',
     name: 'Sede Setorial Norte',
-    type: 'sede setorial',
+    type: 'Sede Setorial',
     parentId: 'sede',
     neighborhood: 'Santana',
     city: 'São Paulo',
@@ -60,8 +60,8 @@ const mockUnits = <ChurchUnit>[
   ),
   ChurchUnit(
     id: 'cong-esperanca',
-    name: 'Congregação Esperança',
-    type: 'congregação',
+    name: 'Igreja Esperança',
+    type: 'Igreja',
     parentId: 'setor-norte',
     neighborhood: 'Vila Maria',
     city: 'São Paulo',
@@ -70,8 +70,8 @@ const mockUnits = <ChurchUnit>[
   ),
   ChurchUnit(
     id: 'cong-horebe',
-    name: 'Congregação Monte Horebe',
-    type: 'congregação',
+    name: 'Igreja Monte Horebe',
+    type: 'Igreja',
     parentId: 'setor-norte',
     neighborhood: 'Tucuruvi',
     city: 'São Paulo',
@@ -81,7 +81,7 @@ const mockUnits = <ChurchUnit>[
   ChurchUnit(
     id: 'ponto-alvorada',
     name: 'Ponto de Pregação Alvorada',
-    type: 'ponto de pregação',
+    type: 'Ponto de Pregação',
     parentId: 'cong-esperanca',
     neighborhood: 'Jardim Alvorada',
     city: 'São Paulo',
@@ -367,6 +367,8 @@ final class Group {
     this.leaderName,
     this.coordinationScope = 'local',
     this.nextActivity,
+    this.leaderRole,
+    this.coverImagePath,
   });
 
   final String id;
@@ -378,6 +380,15 @@ final class Group {
   final String? leaderName;
   final String coordinationScope;
   final String? nextActivity;
+
+  /// Papel público autorizado da liderança, quando disponível. No protótipo
+  /// ele contextualiza o nome exibido; no produto real passa pelas mesmas
+  /// regras de privacidade da identificação de pessoas.
+  final String? leaderRole;
+
+  /// Fotografia/capa autorizada do grupo. Nula, a interface usa a composição
+  /// gráfica ministerial — nunca uma letra inicial como identidade principal.
+  final String? coverImagePath;
 
   String get unitName => mockUnitName(unitId);
 }
@@ -456,7 +467,7 @@ final mockAgenda = <AgendaItem>[
     start: _at(2, 18, 30),
     end: _at(2, 20, 30),
     kind: 'culto',
-    location: 'Templo da congregação',
+    location: 'Igreja Esperança',
     locationUnitId: 'cong-esperanca',
     organizerUnitId: 'cong-esperanca',
     recurrence: 'domingo',
@@ -475,7 +486,7 @@ final mockAgenda = <AgendaItem>[
     start: _at(4, 19, 30),
     end: _at(4, 21),
     kind: 'culto',
-    location: 'Templo da congregação',
+    location: 'Igreja Esperança',
     locationUnitId: 'cong-esperanca',
     organizerUnitId: 'cong-esperanca',
     recurrence: 'terça-feira',
@@ -516,12 +527,12 @@ final mockAgenda = <AgendaItem>[
     start: _at(9, 18, 30),
     end: _at(9, 20, 30),
     kind: 'culto',
-    location: 'Templo da congregação',
+    location: 'Igreja Esperança',
     locationUnitId: 'cong-esperanca',
     organizerUnitId: 'cong-esperanca',
     description: 'Celebração da ceia do Senhor em comunhão. Um momento de memória, gratidão e renovação — participe com reverência e examine seu coração.',
     program: const [
-      ProgramEntry(time: '18h30', title: 'Louvor congregacional'),
+      ProgramEntry(time: '18h30', title: 'Louvor da igreja'),
       ProgramEntry(time: '19h10', title: 'Meditação e consagração'),
       ProgramEntry(time: '19h40', title: 'Distribuição dos elementos'),
       ProgramEntry(time: '20h20', title: 'Oração de gratidão'),
@@ -545,7 +556,7 @@ final mockAgenda = <AgendaItem>[
     start: _at(6, 8),
     end: _at(6, 11),
     kind: 'evento',
-    location: 'Templo da congregação',
+    location: 'Igreja Esperança',
     locationUnitId: 'cong-esperanca',
     organizerUnitId: 'cong-esperanca',
     audience: InstitutionalAudience.unidade,
@@ -556,7 +567,7 @@ final mockAgenda = <AgendaItem>[
     start: _at(9, 18),
     end: _at(9, 20),
     kind: 'culto',
-    location: 'Templo Monte Horebe',
+    location: 'Igreja Monte Horebe',
     locationUnitId: 'cong-horebe',
     organizerUnitId: 'cong-horebe',
   ),
@@ -654,6 +665,8 @@ final mockGroups = <Group>[
     department: 'Louvor e música',
     unitId: 'cong-esperanca',
     leaderName: 'Marcos Silva',
+    leaderRole: 'Líder do louvor',
+    coverImagePath: 'assets/images/church-hero.jpg',
     nextActivity: 'Ensaio quinta às 20h',
   ),
   const Group(
@@ -663,6 +676,7 @@ final mockGroups = <Group>[
     department: 'Juventude',
     unitId: 'cong-esperanca',
     leaderName: 'Líder fictício',
+    leaderRole: 'Líder de jovens',
     nextActivity: 'Culto jovem no sábado',
   ),
   const Group(
@@ -672,6 +686,7 @@ final mockGroups = <Group>[
     department: 'Intercessão',
     unitId: 'cong-esperanca',
     leaderName: 'Coordenadora fictícia',
+    leaderRole: 'Coordenadora de intercessão',
     nextActivity: 'Reunião de oração terça',
   ),
   const Group(
@@ -682,6 +697,7 @@ final mockGroups = <Group>[
     department: 'Louvor e música',
     unitId: 'setor-norte',
     leaderName: 'Regente setorial fictício',
+    leaderRole: 'Regente setorial',
     coordinationScope: 'setorial',
     nextActivity: 'Ensaio regional sábado às 16h',
   ),
@@ -691,7 +707,7 @@ final mockNotices = <Notice>[
   Notice(
     id: 'nt-001',
     title: 'Ensaio extraordinário',
-    body: 'Haverá ensaio na quinta-feira às 20h na Congregação Esperança, em preparação para a Santa Ceia.',
+    body: 'Haverá ensaio na quinta-feira às 20h na Igreja Esperança, em preparação para a Santa Ceia.',
     publishedAt: _at(-1, 10),
     unitId: 'cong-esperanca',
     audience: InstitutionalAudience.grupo,
@@ -710,7 +726,7 @@ final mockNotices = <Notice>[
   Notice(
     id: 'nt-003',
     title: 'Mutirão de limpeza',
-    body: 'Sábado às 8h, mutirão de limpeza do templo. Traga sua disposição!',
+    body: 'Sábado às 8h, mutirão de limpeza da Igreja Esperança. Traga sua disposição!',
     publishedAt: _at(-3, 9),
     unitId: 'cong-esperanca',
     audience: InstitutionalAudience.unidade,

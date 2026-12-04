@@ -6,7 +6,7 @@ description: Sistema visual em validação para a secretaria, a área do membro 
 colors:
   primary: "#005AAA"
   brand-primary-strong: "#0F2E5A"
-  brand-accent: "#F8C200"
+  brand-accent: "#EB8747"
   brand-action-warm: "#EB8747"
   surface-canvas: "#FFFFFF"
   surface-muted: "#F5F7FA"
@@ -128,7 +128,7 @@ components:
 |---|---|---|
 | Gestão · `/gestao/` | Unidade e papel em uso | Título da rotina, filtros, resultados e ação da secretaria. Para o setor, apresentar os totais e as pendências autorizados. |
 | Membro · `/membro/` | Compromisso, data e resposta atual | Uma coluna com contexto suficiente para decidir pelo celular. Manter a ação junto ao compromisso. |
-| Pública · `/publico/` | Horário, local e congregação | Leitura aberta de conteúdo publicado. Exibir endereço e horários sem exigir conta. |
+| Pública · `/publico/` | Horário, local e igreja | Leitura aberta de conteúdo publicado. Exibir endereço e horários sem exigir conta. |
 
 As três áreas seguem a proposta de frontend do piloto. A especificação funcional da tarefa determina campos, papéis e transições. [Arquitetura do MVP](docs/03-especificacoes/tecnicas/spec-tecnica-arquitetura-alto-nivel-mvp.md) · [Catálogo funcional](docs/02-produto/concepcao-funcional-consolidada.md)
 
@@ -141,7 +141,8 @@ Escolha a cor pelo significado. `primary`, `status-info` e `focus-ring` coincide
 | Intenção | Primitivo de origem | Aplicação |
 |---|---|---|
 | Ação e navegação | `--adb-blue-600`, `--adb-navy-900` | Primária azul com texto inverso. Marinho no cabeçalho e no hover da primária. Links em texto corrido levam sublinhado. |
-| Destaque | `--adb-yellow-500`, `--adb-orange-500` | Amarelo para chamar atenção a uma informação. Laranja para uma ação editorial pontual. Ambos recebem `text-on-accent`. |
+| Destaque quente | `--adb-orange-500` | Laranja para marcadores de marca, iconografia e uma ação editorial pontual. Recebe `text-on-accent`. |
+| Atenção funcional | `--adb-yellow-500` | Amarelo para chamar atenção a uma informação ou aviso. Não usar como acento de marca genérico; na homepage oficial ele é declarado, mas o acento quente visível é o laranja. |
 | Superfície | `--adb-white`, `--adb-neutral-50`, `--adb-navy-900` | `surface-canvas` para leitura e edição, `surface-muted` para agrupar regiões e `surface-inverse` para faixas institucionais. A faixa inversa integra o tema claro. |
 | Leitura e separação | `--adb-neutral-900`, `--adb-neutral-600`, `--adb-neutral-300` | Texto primário em conteúdo, secundário em metadados. `border-subtle` separa linhas já distinguíveis por posição e espaço. |
 | Informação e sucesso | `--adb-blue-600`, `--adb-green-600` | Azul com a informação por escrito. Verde no ícone de confirmação ao lado da resposta legível em `text-primary`. |
@@ -156,7 +157,8 @@ Razões de contraste em sRGB para cores opacas. Para texto comum, adote 4,5:1 co
 | `text-primary` / `surface-canvas` ou `surface-muted` | 12,87:1 / 11,99:1 | Corpo, valores e rótulos. |
 | `text-secondary` / `surface-canvas` ou `surface-muted` | 7,46:1 / 6,95:1 | Ajuda, horários e metadados. |
 | `text-inverse` / `primary` ou `surface-inverse` | 6,90:1 / 13,47:1 | Botão e navegação. O primeiro par atende a AA para texto comum. |
-| `text-on-accent` / `brand-accent` ou `brand-action-warm` | 7,79:1 / 4,96:1 | Rótulos de destaque. Branco nesses fundos cai para 1,65:1 e 2,60:1. |
+| `text-on-accent` / `brand-accent` ou `brand-action-warm` | 4,96:1 | Rótulos de destaque quente. Branco sobre esse laranja cai para 2,60:1. |
+| `text-on-accent` / `status-warning` | 7,79:1 | Avisos em amarelo. Branco sobre esse amarelo cai para 1,65:1. |
 | `status-success` ou `status-danger` / `surface-canvas` | 4,01:1 / 7,77:1 | Verde para ícone com legenda escura. Vermelho também comporta mensagem de erro em texto comum. |
 | `border-subtle` / `surface-canvas` | 1,48:1 | Divisor decorativo. Em campo cuja borda identifica a área editável, use `text-secondary` para o contorno. |
 | `focus-ring` / `surface-canvas` ou `surface-inverse` | 6,90:1 / 1,95:1 | Foco azul em superfície clara. Sobre marinho, use `text-inverse` no anel e deixe um intervalo visível ao redor do controle. |
@@ -171,7 +173,7 @@ Razões de contraste em sRGB para cores opacas. Para texto comum, adote 4,5:1 co
 | Referência para uma identificação de app ou avatar, sujeita à validação de uso | [Brasão moderno com palmeiras](design/referencias-assets/logo-ad-belem-moderno.png) · [Ícone publicado do ADBELEMSP](design/referencias-assets/app-icon-adbelemsp-1024.png) |
 | Reprodução em uma tinta escura | [Versão monocromática](design/referencias-assets/logo-ad-belem-2024-mono.png) |
 
-O cabeçalho institucional segue a família clássica. O app ADBELEMSP usa a família moderna, com outro desenho do templo e outra paleta. Escolha uma família para cada composição. Os primitivos `--adb-modern-*` registram cores medidas no arquivo. Para compor a UI, escolha os aliases semânticos do tema. Preserve o arquivo, a proporção e as cores. Quando a imagem for a única identificação, forneça o nome da instituição como texto alternativo. Se o mesmo nome já estiver ao lado no mesmo link, use `alt=""` na imagem. Confira a legibilidade no tamanho final. A comunicação do ministério ainda precisa confirmar área de proteção, tamanho mínimo e autorização de uso. Rádio, TV, jornal e outras convenções têm identidades próprias. [Inventário e procedência dos arquivos](design/referencias-assets/FONTES.md)
+O cabeçalho institucional segue a família clássica. O app ADBELEMSP usa a família moderna, com outro desenho da fachada e outra paleta. Escolha uma família para cada composição. Os primitivos `--adb-modern-*` registram cores medidas no arquivo. Para compor a UI, escolha os aliases semânticos do tema. Preserve o arquivo, a proporção e as cores. Quando a imagem for a única identificação, forneça o nome da instituição como texto alternativo. Se o mesmo nome já estiver ao lado no mesmo link, use `alt=""` na imagem. Confira a legibilidade no tamanho final. A comunicação do ministério ainda precisa confirmar área de proteção, tamanho mínimo e autorização de uso. Rádio, TV, jornal e outras convenções têm identidades próprias. [Inventário e procedência dos arquivos](design/referencias-assets/FONTES.md)
 
 Os arquivos acima pertencem ao pacote de marca da AD Belém. Componentes do núcleo devem consumir slots configuráveis — logo horizontal, brasão, ícone e nome exibido — não estes caminhos diretamente. Outro ministério deve fornecer assets autorizados e textos alternativos próprios.
 
@@ -179,7 +181,7 @@ Os arquivos acima pertencem ao pacote de marca da AD Belém. Componentes do núc
 
 | Papel | Aplicação |
 |---|---|
-| `display` | Montserrat para abertura institucional curta. Em largura estreita, use `title` quando o nome da congregação ocupar várias linhas. Preserve o nível semântico do título. |
+| `display` | Montserrat para abertura institucional curta. Em largura estreita, use `title` quando o nome da igreja ocupar várias linhas. Preserve o nível semântico do título. |
 | `title` | Montserrat para o nome da rotina, do grupo ou do evento. “Escala do coral” identifica a tarefa melhor que “Visão geral”. |
 | `body` | Nunito para leitura continuada, valores de formulário, datas, mensagens e células de tabela. |
 | `label` | Montserrat para rótulos de campo, navegação e verbos de ação. Permita quebra de linha e herde uma entrelinha legível do contexto. |
@@ -188,7 +190,7 @@ A escala traduz 47, 19 e 15 px da pesquisa em `rem`, usando 16 px como referênc
 
 ## Layout
 
-Use a largura do conteúdo para decidir quando reorganizar a tela. Os limites a seguir vêm do Elementor e servem como pontos de partida para as três áreas.
+Use a largura do conteúdo para decidir quando reorganizar a tela. Os limites a seguir vêm do kit/base Elementor e servem como pontos de partida para as três áreas; blocos da homepage oficial ampliam o conteúdo para 1400 px, mas isso não foi promovido automaticamente ao padrão do produto.
 
 | Referência | Comportamento proposto |
 |---|---|
@@ -211,7 +213,15 @@ Separe o formulário da listagem com espaço, título de seção e mudança entr
 
 ## Shapes
 
-Use `rounded.button` nos botões e `rounded.card` nos blocos de conteúdo, correspondentes a `--radius-button` e `--radius-card`. Reserve `rounded.pill` (`--radius-pill`) para marcadores curtos. Um estado passivo como “Confirmada” permanece legível como texto e fora da ordem de tabulação. Um filtro com a mesma forma recebe semântica de controle, nome e indicação de seleção.
+**Regra universal, inegociável e inexorável: zero arcos.** A linguagem ogival está proibida em qualquer superfície do sistema, sem exceção:
+
+- proibida a silhueta de arco ou túmulo — cantos superiores mais arredondados que os inferiores (ex.: `BorderRadius.vertical(top: X, bottom: Y)` com X > Y, ou equivalente em CSS com raios assimétricos por canto);
+- proibidos padrões, tramas, molduras, clip paths ou ilustrações em formato de arco, ogiva ou arcada gótica;
+- proibidas cápsulas, tiles, cartões ou qualquer contêiner cuja forma remeta a arco.
+
+O permitido: raio uniforme nos quatro cantos, sempre. A única assimetria legítima é funcional, nunca decorativa — a curva exclusiva de base de um painel imersivo que sangra na borda superior da tela. A identidade visual do produto vem de cor, tipografia editorial e composição — nunca de forma geométrica decorativa.
+
+Use `rounded.button` nos botões e `rounded.card` nos blocos de conteúdo, correspondentes a `--radius-button` e `--radius-card`. O raio de 7 px é a baseline derivada do kit; os CTAs visíveis da homepage oficial usam 10 px, mas esse override não foi promovido automaticamente ao produto. Reserve `rounded.pill` (`--radius-pill`) para marcadores curtos. Um estado passivo como “Confirmada” permanece legível como texto e fora da ordem de tabulação. Um filtro com a mesma forma recebe semântica de controle, nome e indicação de seleção.
 
 ## Components
 
@@ -253,6 +263,7 @@ Implemente a confirmação com formulário funcional por teclado e por toque. Se
 
 ### Erros recorrentes a evitar
 
+- Qualquer forma de arco, ogiva ou arcada — silhueta, trama, moldura ou clip path. É proibido sem exceção; veja a regra em Shapes.
 - Extrair cores do brasão, aplicar filtros ao arquivo ou reconstruir a assinatura com fontes de interface.
 - Usar texto branco em amarelo ou laranja, verde de sucesso para texto pequeno ou a borda sutil como único limite de um campo claro.
 - Declarar confirmação local enquanto a resposta do servidor é desconhecida, ou exibir “Nenhum resultado” para uma consulta que falhou.

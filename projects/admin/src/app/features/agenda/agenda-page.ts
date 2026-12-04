@@ -29,11 +29,11 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
   imports: [DatePipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
   template: `
     <div class="page-header">
-      <div><h1>Agenda</h1><p>Calendário fictício da instância: eventos por unidade, visibilidade e escalas vinculadas.</p></div>
+      <div><h1>Agenda</h1><p>Calendário da igreja com eventos por unidade, público e escalas vinculadas.</p></div>
       <div class="header-actions"><ko-button label="Novo evento" appearance="outlined" (clicked)="newOpen.set(true)" /></div>
     </div>
 
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><span class="mono">memória</span></div> }
+    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
 
     <section class="panel calendar-panel">
       <header class="panel__header">
@@ -42,7 +42,7 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
           <h2 class="cal-title">{{ monthLabel() }}</h2>
           <ko-button label="→" appearance="text" size="small" (clicked)="shiftMonth(1)" ariaLabel="Próximo mês" />
         </div>
-        <span class="muted">{{ monthEvents().length }} evento(s) fictício(s) no recorte</span>
+        <span class="muted">{{ monthEvents().length }} evento(s) neste mês</span>
       </header>
 
       <div class="cal-grid cal-grid--head">
@@ -69,15 +69,15 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
             <span class="cal-listitem-unit muted">{{ data.unitName(event.unidadeId) }}</span>
           </button>
         } @empty {
-          <p class="cal-empty muted">Nenhum evento fictício neste mês para o recorte selecionado.</p>
+          <p class="cal-empty muted">Nenhum evento neste mês para a unidade selecionada.</p>
         }
       </div>
       @if (monthEvents().length === 0) {
-        <p class="cal-empty cal-empty--grid muted">Nenhum evento fictício neste mês para o recorte selecionado. Navegue para dezembro/2026 ou crie um evento simulado.</p>
+        <p class="cal-empty cal-empty--grid muted">Nenhum evento neste mês. Navegue para outro período ou cadastre um evento.</p>
       }
     </section>
 
-    <p-dialog header="Evento — detalhe fictício" [visible]="selected() !== null" (visibleChange)="!$event && selected.set(null)" [modal]="true" [style]="{width: '36rem'}">
+    <p-dialog header="Detalhe do evento" [visible]="selected() !== null" (visibleChange)="!$event && selected.set(null)" [modal]="true" [style]="{width: '36rem'}">
       @if (selected(); as event) {
         <div class="form-grid">
           <p><strong>Evento</strong><br>{{ event.titulo }}</p>
@@ -90,14 +90,14 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
         </div>
 
         <section class="event-section">
-          <h3>Escalas vinculadas no recorte</h3>
+          <h3>Escalas vinculadas</h3>
           @for (scale of scalesOf(event); track scale.id) {
             <p class="event-line">
               <span class="mono">{{ scale.id }}</span> {{ scale.funcao }} — {{ scale.pessoa }}
               <ko-tag [value]="scale.status" [severity]="scale.status === 'confirmada' ? 'success' : scale.status === 'substituicao' ? 'danger' : scale.status === 'cancelada' ? 'secondary' : 'warn'" />
             </p>
           } @empty {
-            <p class="muted">Nenhuma escala fictícia vinculada a este evento no recorte.</p>
+            <p class="muted">Nenhuma escala vinculada a este evento.</p>
           }
           <p class="muted"><a routerLink="/gestao/escalas">Abrir escalas</a> para confirmar ou substituir participantes.</p>
           <ko-button label="Cancelar evento" appearance="text" severity="danger" [disabled]="event.status === 'cancelado'" (clicked)="data.cancelEvent(event.id); selected.set(null)" />
@@ -105,9 +105,9 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
       }
     </p-dialog>
 
-    <p-dialog header="Novo evento — simulação" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
+    <p-dialog header="Novo evento" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
       <form [formGroup]="form" (ngSubmit)="submitEvent()" class="form-grid">
-        <div class="field form-wide"><label for="ev-title">Título fictício</label><input id="ev-title" formControlName="titulo" autocomplete="off" />
+        <div class="field form-wide"><label for="ev-title">Título</label><input id="ev-title" formControlName="titulo" autocomplete="off" />
           @if (form.controls.titulo.touched && form.controls.titulo.invalid) { <small class="field-error">Informe um título com ao menos 4 caracteres.</small> }
         </div>
         <div class="field"><label for="ev-date">Data</label><input id="ev-date" type="date" formControlName="data" /></div>
@@ -120,9 +120,9 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
         <div class="field"><label for="ev-host">Anfitrião</label><select id="ev-host" formControlName="anfitriaoUnidadeId"><option value="">Mesmo do organizador</option>@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
         <div class="field"><label for="ev-public">Público</label><select id="ev-public" formControlName="publico"><option value="Geral">Geral</option><option value="Membros">Membros</option><option value="Liderança">Liderança</option><option value="Equipe">Equipe</option></select></div>
         <div class="field"><label for="ev-dept">Departamento</label><select id="ev-dept" formControlName="departamentoId"><option value="">Geral / institucional</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select></div>
-        <div class="field form-wide"><label for="ev-local">Local fictício</label><input id="ev-local" formControlName="local" autocomplete="off" /></div>
-        <p class="muted form-wide">Para vigília ou evento atravessando a meia-noite, informe a data final. Recorrência avançada fica fora do mock; o evento aparece apenas nesta sessão.</p>
-        <div class="form-wide"><ko-button label="Simular evento" type="submit" [disabled]="form.invalid" /></div>
+        <div class="field form-wide"><label for="ev-local">Local</label><input id="ev-local" formControlName="local" autocomplete="off" /></div>
+        <p class="muted form-wide">Para vigílias ou eventos que atravessam a meia-noite, informe a data final.</p>
+        <div class="form-wide"><ko-button label="Cadastrar evento" type="submit" [disabled]="form.invalid" /></div>
       </form>
     </p-dialog>
   `,
@@ -181,7 +181,7 @@ export class AgendaPage {
     horarioFim: new FormControl('21:00', { nonNullable: true }),
     anfitriaoUnidadeId: new FormControl('', { nonNullable: true }),
     departamentoId: new FormControl('', { nonNullable: true }),
-    local: new FormControl('Templo fictício', { nonNullable: true, validators: [Validators.required] }),
+    local: new FormControl('Igreja', { nonNullable: true, validators: [Validators.required] }),
     publico: new FormControl('Geral', { nonNullable: true, validators: [Validators.required] })
   });
 
@@ -276,6 +276,6 @@ export class AgendaPage {
     });
     this.anoMes.set(values.data.slice(0, 7));
     this.newOpen.set(false);
-    this.form.reset({ titulo: '', unidadeId: this.context.unitId(), data: '2026-12-13', dataFim: '', horario: '19:00', horarioFim: '21:00', anfitriaoUnidadeId: '', departamentoId: '', local: 'Templo fictício', publico: 'Geral' });
+    this.form.reset({ titulo: '', unidadeId: this.context.unitId(), data: '2026-12-13', dataFim: '', horario: '19:00', horarioFim: '21:00', anfitriaoUnidadeId: '', departamentoId: '', local: 'Igreja', publico: 'Geral' });
   }
 }

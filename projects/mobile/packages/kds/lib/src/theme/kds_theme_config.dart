@@ -120,7 +120,7 @@ KdsThemeConfig kdsBelemDarkTheme() => const KdsThemeConfig(
       radiusPill: KdsRadiusValues.pill,
     );
 
-/// Ministério fictício "Comunidade Videira" — prova do teste de adaptabilidade.
+/// Ministério fictício "Videira" — prova do teste de adaptabilidade.
 ///
 /// Os mesmos papéis semânticos resolvidos com primitivos inventados:
 /// roxo como ação, verde como destaque, raios mais arredondados e fontes

@@ -28,7 +28,6 @@ export const routes: Routes = [
       { path: 'estrutura/unidades', canActivate: [capabilityGuard], data: { capability: 'estrutura' }, loadComponent: () => import('./features/estrutura/unidades-page').then(m => m.UnidadesPage) },
       { path: 'estrutura/acessos', canActivate: [capabilityGuard], data: { capability: 'acessos' }, loadComponent: () => import('./features/estrutura/acessos-page').then(m => m.AcessosPage) },
       { path: 'relatorios', canActivate: [capabilityGuard], data: { capability: 'relatorios' }, loadComponent: () => import('./features/relatorios/relatorios-page').then(m => m.RelatoriosPage) },
-      { path: 'configuracoes/ministerio', canActivate: [capabilityGuard], data: { capability: 'configuracoes' }, loadComponent: () => import('./features/configuracoes/ministerio-page').then(m => m.MinisterioPage) },
       { path: '**', loadComponent: () => import('./features/nao-encontrada/nao-encontrada-page').then(m => m.NaoEncontradaPage) }
     ]
   },

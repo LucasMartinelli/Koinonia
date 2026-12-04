@@ -24,8 +24,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/bem-vindo',
         builder: (context, state) => const PublicScreen(),
       ),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
         builder: (context, state, shell) => AppScaffold(shell: shell),
+        navigatorContainerBuilder: (context, shell, children) =>
+            KdsAnimatedBranchContainer(
+              currentIndex: shell.currentIndex,
+              children: children,
+            ),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -118,8 +123,8 @@ List<KdsNavItem> _items(AppLocalizations l10n) => [
 ];
 
 /// Estrutura adaptativa das cinco áreas. Sem AppBar administrativa: cada tela
-/// controla seu próprio ritmo editorial, enquanto a navegação flutua sobre o
-/// conteúdo em mobile e vira rail em telas amplas.
+/// controla seu próprio ritmo editorial, enquanto a navegação ocupa um chrome compacto
+/// em mobile e vira rail em telas amplas.
 class AppScaffold extends ConsumerWidget {
   const AppScaffold({super.key, required this.shell});
 
@@ -133,43 +138,8 @@ class AppScaffold extends ConsumerWidget {
     void select(int index) =>
         shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
-    final content = session.persona == Persona.visitor
-        ? const _VisitorGate()
-        : shell;
-    final mockBadge = SafeArea(
-      child: Align(
-        alignment: Alignment.topRight,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 8, right: 12),
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface
-                    .withValues(alpha: 0.78),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: Kds.of(context).borderSubtle.withValues(alpha: 0.55),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                child: Text(
-                  l10n.mockBanner,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Kds.of(context).textSecondary,
-                    fontSize: 10.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
+    final isVisitor = session.persona == Persona.visitor;
+    final content = isVisitor ? const _VisitorGate() : shell;
     return LayoutBuilder(
       builder: (context, constraints) {
         // O ponto de corte vem dos tokens oficiais — nunca um número solto no shell.
@@ -178,22 +148,22 @@ class AppScaffold extends ConsumerWidget {
           return Scaffold(
             body: Row(
               children: [
-                KdsNavigationRail(
-                  items: items,
-                  selectedIndex: shell.currentIndex,
-                  onSelected: select,
-                ),
-                const VerticalDivider(width: 1),
+                // Para o visitante a navegação de membro é uma promessa vazia:
+                // as abas não levam a lugar algum. O shell público se sustenta
+                // sozinho, com a entrada como ação principal do hero.
+                if (!isVisitor) ...[
+                  KdsNavigationRail(
+                    items: items,
+                    selectedIndex: shell.currentIndex,
+                    onSelected: select,
+                  ),
+                  const VerticalDivider(width: 1),
+                ],
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 920),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(child: content),
-                          mockBadge,
-                        ],
-                      ),
+                      child: content,
                     ),
                   ),
                 ),
@@ -201,19 +171,18 @@ class AppScaffold extends ConsumerWidget {
             ),
           );
         }
+        // A navegação de vidro flutua sobre o conteúdo: o corpo se estende
+        // por trás dela — o respiro inferior fica a cargo das listas das abas.
         return Scaffold(
           extendBody: true,
-          body: Stack(
-            children: [
-              Positioned.fill(child: content),
-              mockBadge,
-            ],
-          ),
-          bottomNavigationBar: KdsFloatingNavigation(
-            items: items,
-            selectedIndex: shell.currentIndex,
-            onSelected: select,
-          ),
+          body: content,
+          bottomNavigationBar: isVisitor
+              ? null
+              : KdsFloatingNavigation(
+                  items: items,
+                  selectedIndex: shell.currentIndex,
+                  onSelected: select,
+                ),
         );
       },
     );

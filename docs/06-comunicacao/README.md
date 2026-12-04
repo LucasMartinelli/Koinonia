@@ -1,10 +1,11 @@
 # Comunicação e validação institucional
 
-Esta pasta reúne materiais de comunicação da proposta. Eles devem derivar dos documentos de produto e pesquisa, sem transformar hipóteses em promessas.
+Esta pasta reúne materiais de comunicação da proposta. Eles devem derivar dos documentos de produto e pesquisa, sem transformar hipóteses em promessas. Ao mencionar WhatsApp, transmissão/mídia, offline, pagamentos, conteúdo bíblico licenciado, interações ou IA, distinguir sempre visão, experimento controlado e produto completo homologado.
 
-Documento atual:
+Materiais disponíveis
 
-- [Apresentação institucional da plataforma](./apresentacao/README.md) — fluxo de apresentação, formatos, divisão entre slides/vídeo/protótipo/landing e workflow de produção.
+- [Apresentação de escopo para a Secretaria da sede](./apresentacao/README.md) — primeiro contato de 10 a 15 minutos sobre os 15 módulos da proposta.
+- [Guia de apresentação institucional](./apresentacao/guia-institucional.md) — reunião com a diretoria, workshops e produção de slides, protótipo, vídeo e landing page.
 
 Próximos artefatos recomendados:
 

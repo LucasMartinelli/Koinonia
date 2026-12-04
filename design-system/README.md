@@ -1,6 +1,6 @@
 # Design system do Koinonia
 
-Use este pacote para aplicar a identidade de uma instância ministerial do Koinonia na gestão das congregações, na área do membro e na agenda pública. A AD Belém é a primeira instância e o tema de referência. Ele distribui 69 tokens compartilhados e 17 papéis de cor do tema claro. O CSS funciona diretamente no navegador, inclusive em páginas renderizadas pelo servidor. O módulo TypeScript atende consumidores que precisam dos valores resolvidos. O módulo Dart alimenta o tema do app Flutter de membros.
+Use este pacote para aplicar a identidade de uma instância ministerial do Koinonia na gestão das igrejas, na área do membro e na agenda pública. A AD Belém é a primeira instância e o tema de referência. Ele distribui 69 tokens compartilhados e 17 papéis de cor do tema claro. O CSS funciona diretamente no navegador, inclusive em páginas renderizadas pelo servidor. O módulo TypeScript atende consumidores que precisam dos valores resolvidos. O módulo Dart alimenta o tema do app Flutter de membros.
 
 **Para implementar uma tela**, leia as receitas do componente e importe o CSS gerado. **Para alterar um token**, edite os JSONs em `themes/`, gere os artefatos e execute a verificação. A pesquisa guarda a origem dos valores e as pendências com a instituição. [Receitas de componentes e estados](../DESIGN.md#components) · [Pesquisa visual, seção 8](../design/official-tokens.md)
 
@@ -96,7 +96,8 @@ final duracao = Duration(milliseconds: KdsMotionValues.durationBase);
 | Necessidade | Token ou família | Regra de uso |
 |---|---|---|
 | Identificar uma ação | `--color-brand-primary` | O componente escolhe o papel. O tema resolve esse papel em `--adb-blue-600`. |
-| Destacar um aviso | `--color-status-warning` + `--color-text-on-accent` | Escreva o motivo do aviso e a ação disponível. |
+| Aplicar acento quente de marca | `--color-brand-accent` ou `--color-brand-action-warm` | No tema Belém os dois papéis resolvem em `--adb-orange-500`: o primeiro para marcadores/iconografia, o segundo para CTAs editoriais. O amarelo não é o acento quente principal da interface. |
+| Destacar um aviso | `--color-status-warning` + `--color-text-on-accent` | Escreva o motivo do aviso e a ação disponível. O tema resolve esse papel em `--adb-yellow-500`. |
 | Identificar sucesso | `--color-status-success` | Use no ícone sobre branco. Escreva “Presença confirmada” em `--color-text-primary`. |
 | Separar controles | `--color-border-subtle`, `--color-text-secondary` | O primeiro atende a divisores decorativos. Use o segundo quando a borda identificar o campo. |
 | Organizar conteúdo | `--space-*`, `--layout-*`, `--radius-*` | Use a escala para as distâncias e `--space-widget-gap` entre grupos. Nos media queries use os valores do contrato, pois `var()` não se aplica à condição de largura. |

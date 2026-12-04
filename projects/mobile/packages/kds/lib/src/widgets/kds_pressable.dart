@@ -58,7 +58,10 @@ class _KdsPressableState extends State<KdsPressable> {
     final enabled = widget.onPressed != null;
     final reduceMotion = KdsMotion.reduceMotion(context);
     final focusRingColor = Kds.of(context).focusRing;
-    final radius = widget.focusBorderRadius ?? widget.borderRadius ?? BorderRadius.circular(16);
+    final radius =
+        widget.focusBorderRadius ??
+        widget.borderRadius ??
+        BorderRadius.circular(16);
 
     Widget child = AnimatedScale(
       scale: _pressed && enabled ? widget.scale : 1,
@@ -74,7 +77,9 @@ class _KdsPressableState extends State<KdsPressable> {
       curve: KdsMotion.standardCurve,
       foregroundDecoration: BoxDecoration(
         borderRadius: radius,
-        border: _focusHighlight && enabled ? Border.all(color: focusRingColor, width: 2.5) : null,
+        border: _focusHighlight && enabled
+            ? Border.all(color: focusRingColor, width: 2.5)
+            : null,
       ),
       child: child,
     );
@@ -83,16 +88,25 @@ class _KdsPressableState extends State<KdsPressable> {
       button: true,
       enabled: enabled,
       label: widget.semanticLabel,
+      // Sem exclusão, o leitor de tela anuncia o rótulo seguido do texto
+      // visível interno ("Confirmar presença Confirmar presença"). Quando um
+      // rótulo explícito existe, ele descreve o controle por completo.
+      excludeSemantics: widget.semanticLabel != null,
       child: FocusableActionDetector(
         enabled: enabled,
         autofocus: widget.autofocus,
-        mouseCursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        onShowFocusHighlight: (value) => setState(() => _focusHighlight = value),
+        mouseCursor: enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onShowFocusHighlight: (value) =>
+            setState(() => _focusHighlight = value),
         actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-            if (enabled) _activate();
-            return null;
-          }),
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              if (enabled) _activate();
+              return null;
+            },
+          ),
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,

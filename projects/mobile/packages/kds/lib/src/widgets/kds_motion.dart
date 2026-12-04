@@ -23,10 +23,14 @@ abstract final class KdsMotion {
   static const moderate = Duration(milliseconds: KdsMotionValues.durationSlow);
 
   /// Transições entre telas e elementos compartilhados — 400ms.
-  static const emphasized = Duration(milliseconds: KdsMotionValues.durationEmphasized);
+  static const emphasized = Duration(
+    milliseconds: KdsMotionValues.durationEmphasized,
+  );
 
   /// Experiências especiais e coreografias de primeira entrada — 500ms.
-  static const expressive = Duration(milliseconds: KdsMotionValues.durationExpressive);
+  static const expressive = Duration(
+    milliseconds: KdsMotionValues.durationExpressive,
+  );
 
   static const standardCurve = Cubic(0.2, 0.0, 0.2, 1.0);
 

@@ -2,41 +2,64 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gen/kds_tokens.g.dart';
 import '../theme/kds_theme.dart';
-import 'kds_arch_pattern.dart';
 import 'kds_motion.dart';
+import 'kds_pressable.dart';
 
-/// Hero imersivo editorial. A composição é assimétrica por design: identidade
-/// e saudação no topo, título grande à esquerda, data monumental como grafismo
-/// à direita e metadados compactos. Funciona sem fotografia porque a geometria
-/// de arcos e a cor institucional carregam a atmosfera.
+/// Hero editorial compacto. A peça principal é um painel em camadas — imagem
+/// quando a igreja a fornece, gradiente e luz da instância quando não há
+/// fotografia — e a tipografia ocupa a largura inteira, sem elementos
+/// laterais disputando espaço com o texto.
 class KdsHero extends StatelessWidget {
   const KdsHero({
     super.key,
     this.greeting,
+    this.contextLabel,
     required this.eyebrow,
     required this.title,
     required this.supportLine,
-    required this.monumentalNumber,
-    required this.monumentalLabel,
     this.actionLabel,
     this.onAction,
     this.heroTag,
+    this.topTrailing,
+    this.image,
     this.topClearance = 0,
+    this.immersive = false,
+    this.parallax = 0,
   });
 
   final String? greeting;
+
+  /// Contexto institucional curto ao lado da saudação (ex.: nome da instância).
+  final String? contextLabel;
   final String eyebrow;
   final String title;
   final String supportLine;
-  final String monumentalNumber;
-  final String monumentalLabel;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Object? heroTag;
 
+  /// Controle contextual fora da subárvore do Hero compartilhado. Na home é
+  /// o acesso a avisos; no detalhe, normalmente permanece vazio.
+  final Widget? topTrailing;
+
+  /// Fotografia institucional opcional. Sem ela, o painel permanece completo
+  /// com gradiente e luz derivados dos tokens da instância.
+  final ImageProvider? image;
+
   /// Respiro extra no topo do conteúdo — usado quando navegação flutuante
   /// (ex.: botão de voltar) se sobrepõe ao painel.
   final double topClearance;
+
+  /// Quando verdadeiro, o painel sangra até as bordas da tela e entra na área
+  /// do status bar: sem margens laterais, arredondando apenas a base. É o
+  /// modo editorial imersivo da Home — o contraste com o canvas claro acontece
+  /// na curva inferior, não em uma moldura afastada das bordas.
+  final bool immersive;
+
+  /// Progresso normalizado do afastamento inicial da rolagem. A imagem reage
+  /// com um deslocamento curto dentro do recorte do painel; o conteúdo editorial
+  /// permanece estável para não prejudicar leitura nem desempenho.
+  final double parallax;
 
   @override
   Widget build(BuildContext context) {
@@ -45,173 +68,367 @@ class KdsHero extends StatelessWidget {
     final inverse = colors.onInverseSurface;
     final inverseSecondary = inverse.withValues(alpha: 0.76);
     final size = MediaQuery.sizeOf(context);
-    final compact = size.width < 350;
+    final compact = size.width < 360;
     // Landscape de telefone e janelas baixas: o hero compacta o ritmo vertical
     // em vez de monopolizar a altura útil da tela.
     final short = size.height < 500;
     final hasAction = actionLabel != null && onAction != null;
+    final horizontalInset = compact ? 12.0 : 16.0;
+    final titleSize = short
+        ? KdsTypographyValues.fontSizeDisplaySm
+        : compact
+        ? 27.0
+        : 28.5;
+    final parallaxValue = parallax.clamp(0.0, 1.0).toDouble();
+    final supportLines = supportLine
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .toList(growable: false);
 
-    final panel = ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              kds.surfaceInverse,
-              Color.lerp(kds.surfaceInverse, colors.primary, 0.48)!,
-            ],
-          ),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final first = dark
+        ? Color.lerp(kds.surfaceInverse, colors.surface, 0.22)!
+        : kds.surfaceInverse;
+    final second = Color.lerp(
+      kds.surfaceInverse,
+      colors.primary,
+      dark ? 0.34 : 0.42,
+    )!;
+    final third = Color.lerp(
+      kds.surfaceInverse,
+      colors.primary,
+      dark ? 0.68 : 0.72,
+    )!;
+    final shade = colors.scrim;
+
+    final panel = Container(
+      width: double.infinity,
+      constraints: BoxConstraints(
+        minHeight: immersive
+            ? short
+                  ? 216
+                  : compact
+                  ? 244
+                  : 262
+            : 0,
+      ),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: immersive
+            ? const BorderRadius.vertical(bottom: Radius.circular(28))
+            : BorderRadius.circular(22),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: const [0, 0.56, 1],
+          colors: [first, second, third],
         ),
-        child: Stack(
-          children: [
-            const Positioned.fill(child: IgnorePointer(child: KdsArchPattern(opacity: 0.74))),
-            Positioned(
-              right: -30,
-              top: 72,
-              child: ExcludeSemantics(
-                child: Text(
-                  monumentalNumber,
-                  style: TextStyle(
-                    fontFamily: kds.fontFamilyDisplay,
-                    fontSize: compact ? 118 : 150,
-                    fontWeight: FontWeight.bold,
-                    height: 0.82,
-                    letterSpacing: -8,
-                    color: inverse.withValues(alpha: 0.075),
+        border: Border.all(
+          color: inverse.withValues(alpha: dark ? 0.10 : 0.045),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: kds.surfaceInverse.withValues(alpha: dark ? 0.22 : 0.11),
+            blurRadius: 18,
+            offset: const Offset(0, 9),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          if (image != null) ...[
+            Positioned.fill(
+              child: Transform.translate(
+                offset: Offset(0, 20 * parallaxValue),
+                child: Transform.scale(
+                  scale: 1.075,
+                  child: Image(
+                    image: image!,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerRight,
+                    filterQuality: FilterQuality.medium,
                   ),
                 ),
               ),
             ),
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  KdsSpacingValues.s5,
-                  KdsSpacingValues.s4 + topClearance,
-                  KdsSpacingValues.s5,
-                  short ? KdsSpacingValues.s5 : KdsSpacingValues.s8,
+            // A fotografia conduz o painel. A sombra nasce na área do texto e
+            // abre o terço superior/direito para a luz original da cena; não há
+            // véu azul uniforme cobrindo a imagem inteira.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.78, 0.56),
+                    radius: 1.16,
+                    stops: const [0, 0.48, 1],
+                    colors: [
+                      shade.withValues(alpha: dark ? 0.76 : 0.68),
+                      shade.withValues(alpha: dark ? 0.36 : 0.27),
+                      shade.withValues(alpha: 0.02),
+                    ],
+                  ),
                 ),
-                child: SingleChildScrollView(
-                  // Durante a transição Hero o painel pode receber a geometria
-                  // da origem por alguns frames. O conteúdo não deve estourar
-                  // layout nesse intervalo; depois ele ocupa sua altura normal.
-                  physics: const NeverScrollableScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                    if (greeting != null) ...[
-                      Text(
-                        greeting!,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: inverseSecondary),
-                      ),
-                      SizedBox(height: short ? KdsSpacingValues.s4 : compact ? KdsSpacingValues.s6 : KdsSpacingValues.s8),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, 0.34, 1],
+                    colors: [
+                      shade.withValues(alpha: 0.25),
+                      shade.withValues(alpha: 0.02),
+                      shade.withValues(alpha: dark ? 0.55 : 0.43),
                     ],
-                    Text(
-                      eyebrow,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: kds.brandAccent,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.8,
-                          ),
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            // Sem fotografia: gradiente da instância com uma floração de luz
+            // suave — nunca linhas ou arcos tramados sobre o conteúdo.
+            Positioned(
+              right: -60,
+              top: -70,
+              child: IgnorePointer(
+                child: Container(
+                  width: 220,
+                  height: 220,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        inverse.withValues(alpha: 0.10),
+                        inverse.withValues(alpha: 0.0),
+                      ],
                     ),
-                    const SizedBox(height: KdsSpacingValues.s2),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.72),
-                      child: Text(
-                        title,
-                        style: kdsTypeRolesOf(context).display.copyWith(
-                              fontSize: short ? 30 : compact ? 34 : 40,
-                              height: 1.02,
-                              letterSpacing: -1.1,
-                              color: inverse,
-                            ),
-                      ),
-                    ),
-                    const SizedBox(height: KdsSpacingValues.s4),
-                    Text(
-                      monumentalLabel,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: kds.brandAccent,
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      supportLine,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: inverseSecondary,
-                            height: 1.35,
-                          ),
-                    ),
-                    // Quando há ação, o painel reserva a área dela como espaço
-                    // vazio. O botão real flutua fora da subárvore do Hero —
-                    // durante o voo compartilhado, o conteúdo que viaja é só o
-                    // núcleo editorial idêntico nas duas telas, e espaço vazio
-                    // não estoura layout quando a geometria intermediária é
-                    // menor que a da origem.
-                    if (hasAction) const SizedBox(height: KdsSpacingValues.s5 + 48),
-                    ],
                   ),
                 ),
               ),
             ),
           ],
-        ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              24,
+              15 +
+                  topClearance +
+                  (immersive ? MediaQuery.paddingOf(context).top : 0),
+              24,
+              immersive ? 44 : 16,
+            ),
+            child: SingleChildScrollView(
+              // Durante a transição Hero o painel pode receber a geometria
+              // da origem por alguns frames. O conteúdo não deve estourar
+              // layout nesse intervalo; depois ele ocupa sua altura normal.
+              physics: const NeverScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (greeting != null) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                greeting!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: inverse,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.2,
+                                    ),
+                              ),
+                              if (contextLabel != null) ...[
+                                const SizedBox(height: 1),
+                                Text(
+                                  contextLabel!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: inverseSecondary,
+                                        fontSize: 11.5,
+                                        height: 1.2,
+                                      ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (topTrailing != null) const SizedBox(width: 44),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+                  Text(
+                    eyebrow,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: inverseSecondary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                      height: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: size.width * 0.78),
+                    child: Text(
+                      title,
+                      maxLines: short ? 2 : 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: kdsTypeRolesOf(context).display.copyWith(
+                        fontSize: titleSize,
+                        height: 1.08,
+                        letterSpacing: -0.55,
+                        color: inverse,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (supportLines.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: size.width * 0.82),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            supportLines.first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: inverse.withValues(alpha: 0.93),
+                                  height: 1.32,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          if (supportLines.length > 1) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              supportLines.skip(1).join('\n'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: inverseSecondary,
+                                    height: 1.3,
+                                    fontSize: 13,
+                                  ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  // A ação real flutua fora da subárvore do Hero — durante o
+                  // voo compartilhado viaja só o núcleo editorial comum às telas.
+                  // A reserva cobre a altura do alvo (44) mais o respiro entre
+                  // o texto de apoio e a ação: sem o excedente o texto quase
+                  // encosta na ação, porque ela ocupa a reserva inteira.
+                  if (hasAction) const SizedBox(height: 44 + 12),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
 
     final tagged = heroTag == null ? panel : Hero(tag: heroTag!, child: panel);
-    final composed = !hasAction
-        ? tagged
-        : Stack(
-            children: [
-              tagged,
-              Positioned(
-                left: KdsSpacingValues.s5,
-                bottom: short ? KdsSpacingValues.s5 : KdsSpacingValues.s8,
-                child: Material(
-                  color: inverse.withValues(alpha: 0.12),
-                  borderRadius: kds.pillRadius,
-                  child: InkWell(
-                    borderRadius: kds.pillRadius,
-                    onTap: onAction,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              actionLabel!,
-                              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: inverse),
+
+    final action = !hasAction
+        ? null
+        : KdsPressable(
+            semanticLabel: actionLabel!,
+            focusBorderRadius: BorderRadius.circular(10),
+            onPressed: onAction,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                widthFactor: 1.0,
+                heightFactor: 1.0,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        actionLabel!,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: inverse,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                              decorationColor: inverse.withValues(alpha: 0.46),
+                              decorationThickness: 1,
                             ),
-                            const SizedBox(width: 6),
-                            Icon(Icons.arrow_forward, size: 17, color: inverse),
-                          ],
-                        ),
                       ),
-                    ),
+                      const SizedBox(width: 7),
+                      Icon(
+                        Icons.arrow_forward,
+                        size: 15,
+                        color: inverse.withValues(alpha: 0.88),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           );
-    if (KdsMotion.reduceMotion(context)) return composed;
+
+    final composed = Stack(
+      children: [
+        tagged,
+        if (topTrailing != null)
+          Positioned(
+            top: 11 + (immersive ? MediaQuery.paddingOf(context).top : 0),
+            right: 20,
+            child: topTrailing!,
+          ),
+        if (action != null)
+          Positioned(left: 24, bottom: immersive ? 39 : 16, child: action),
+      ],
+    );
+
+    final inset = immersive
+        ? composed
+        : SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalInset,
+                8,
+                horizontalInset,
+                0,
+              ),
+              child: composed,
+            ),
+          );
+
+    if (KdsMotion.reduceMotion(context)) return inset;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: KdsMotion.emphasized,
       curve: KdsMotion.entrance,
       builder: (context, value, child) => Opacity(
         opacity: value,
-        child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
+        child: Transform.translate(
+          offset: Offset(0, 14 * (1 - value)),
+          child: child,
+        ),
       ),
-      child: composed,
+      child: inset,
     );
   }
 }

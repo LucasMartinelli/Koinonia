@@ -47,7 +47,6 @@ class _KdsCarouselState extends State<KdsCarousel> {
       return SizedBox(height: widget.height, child: widget.children.single);
     }
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -62,7 +61,8 @@ class _KdsCarouselState extends State<KdsCarousel> {
               animation: _controller,
               builder: (context, child) {
                 var delta = 0.0;
-                if (_controller.hasClients && _controller.position.haveDimensions) {
+                if (_controller.hasClients &&
+                    _controller.position.haveDimensions) {
                   delta = ((_controller.page ?? 0) - index).clamp(-1.0, 1.0);
                 }
                 final distance = delta.abs();
@@ -92,14 +92,16 @@ class _KdsCarouselState extends State<KdsCarousel> {
           children: [
             for (var i = 0; i < widget.children.length; i++)
               AnimatedContainer(
-                duration: const Duration(milliseconds: KdsMotionValues.durationBase),
+                duration: const Duration(
+                  milliseconds: KdsMotionValues.durationBase,
+                ),
                 curve: Curves.easeOut,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == _currentPage ? 20 : 7,
                 height: 7,
                 decoration: BoxDecoration(
                   color: i == _currentPage
-                      ? colors.primary
+                      ? Kds.interactiveColor(context)
                       : kds.borderSubtle,
                   borderRadius: kds.pillRadius,
                 ),

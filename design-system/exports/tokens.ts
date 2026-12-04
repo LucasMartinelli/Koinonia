@@ -83,7 +83,7 @@ export const tokens = {
   "light": {
     "--color-brand-primary": "#005AAA",
     "--color-brand-primary-strong": "#0F2E5A",
-    "--color-brand-accent": "#F8C200",
+    "--color-brand-accent": "#EB8747",
     "--color-brand-action-warm": "#EB8747",
     "--color-surface-canvas": "#FFFFFF",
     "--color-surface-muted": "#F5F7FA",
@@ -102,7 +102,7 @@ export const tokens = {
   "dark": {
     "--color-brand-primary": "#005AAA",
     "--color-brand-primary-strong": "#0F2E5A",
-    "--color-brand-accent": "#F8C200",
+    "--color-brand-accent": "#EB8747",
     "--color-brand-action-warm": "#EB8747",
     "--color-surface-canvas": "#101725",
     "--color-surface-muted": "#1B2436",

@@ -2,6 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Capability, PROFILE_PRESETS, UNITS, ProfilePreset, Unit } from '../models';
 
 export interface MenuItem {
+  icon?: string;
   label: string;
   route: string;
   capability: Capability;
@@ -9,21 +10,20 @@ export interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { label: 'Início', route: '/gestao/inicio', capability: 'inicio', group: 'Principal' },
-  { label: 'Pessoas', route: '/gestao/pessoas', capability: 'pessoas', group: 'Secretaria' },
-  { label: 'Solicitações', route: '/gestao/solicitacoes', capability: 'solicitacoes', group: 'Secretaria' },
-  { label: 'Documentos', route: '/gestao/documentos', capability: 'documentos', group: 'Secretaria' },
-  { label: 'Agenda', route: '/gestao/agenda', capability: 'agenda', group: 'Operação' },
-  { label: 'Grupos', route: '/gestao/grupos', capability: 'grupos', group: 'Operação' },
-  { label: 'Escalas', route: '/gestao/escalas', capability: 'escalas', group: 'Operação' },
-  { label: 'Avisos', route: '/gestao/avisos', capability: 'avisos', group: 'Operação' },
-  { label: 'Painel financeiro', route: '/gestao/tesouraria/painel', capability: 'tesouraria', group: 'Tesouraria' },
-  { label: 'Lançamentos', route: '/gestao/tesouraria/lancamentos', capability: 'tesouraria', group: 'Tesouraria' },
-  { label: 'Prestação de contas', route: '/gestao/tesouraria/prestacao-contas', capability: 'tesouraria', group: 'Tesouraria' },
-  { label: 'Unidades', route: '/gestao/estrutura/unidades', capability: 'estrutura', group: 'Administração' },
-  { label: 'Acessos', route: '/gestao/estrutura/acessos', capability: 'acessos', group: 'Administração' },
-  { label: 'Relatórios', route: '/gestao/relatorios', capability: 'relatorios', group: 'Administração' },
-  { label: 'Ministério', route: '/gestao/configuracoes/ministerio', capability: 'configuracoes', group: 'Administração' }
+  { label: 'Início', route: '/gestao/inicio', capability: 'inicio', group: 'Principal', icon: 'pi-home' },
+  { label: 'Pessoas', route: '/gestao/pessoas', capability: 'pessoas', group: 'Secretaria', icon: 'pi-users' },
+  { label: 'Solicitações', route: '/gestao/solicitacoes', capability: 'solicitacoes', group: 'Secretaria', icon: 'pi-inbox' },
+  { label: 'Documentos', route: '/gestao/documentos', capability: 'documentos', group: 'Secretaria', icon: 'pi-file' },
+  { label: 'Agenda', route: '/gestao/agenda', capability: 'agenda', group: 'Operação', icon: 'pi-calendar' },
+  { label: 'Grupos', route: '/gestao/grupos', capability: 'grupos', group: 'Operação', icon: 'pi-sitemap' },
+  { label: 'Escalas', route: '/gestao/escalas', capability: 'escalas', group: 'Operação', icon: 'pi-list-check' },
+  { label: 'Avisos', route: '/gestao/avisos', capability: 'avisos', group: 'Operação', icon: 'pi-megaphone' },
+  { label: 'Painel financeiro', route: '/gestao/tesouraria/painel', capability: 'tesouraria', group: 'Tesouraria', icon: 'pi-chart-line' },
+  { label: 'Lançamentos', route: '/gestao/tesouraria/lancamentos', capability: 'tesouraria', group: 'Tesouraria', icon: 'pi-money-bill' },
+  { label: 'Prestação de contas', route: '/gestao/tesouraria/prestacao-contas', capability: 'tesouraria', group: 'Tesouraria', icon: 'pi-file-check' },
+  { label: 'Unidades', route: '/gestao/estrutura/unidades', capability: 'estrutura', group: 'Administração', icon: 'pi-building' },
+  { label: 'Acessos', route: '/gestao/estrutura/acessos', capability: 'acessos', group: 'Administração', icon: 'pi-shield' },
+  { label: 'Relatórios', route: '/gestao/relatorios', capability: 'relatorios', group: 'Administração', icon: 'pi-chart-bar' }
 ];
 
 @Injectable({ providedIn: 'root' })

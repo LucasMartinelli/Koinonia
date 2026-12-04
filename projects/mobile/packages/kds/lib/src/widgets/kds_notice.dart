@@ -32,10 +32,26 @@ class KdsNotice extends StatelessWidget {
     final kds = Kds.of(context);
     final colors = Theme.of(context).colorScheme;
     final (accent, background, foreground) = switch (flavor) {
-      KdsNoticeFlavor.info => (kds.statusInfo, kds.surfaceMuted, colors.onSurface),
-      KdsNoticeFlavor.success => (kds.statusSuccess, kds.statusSuccess.withValues(alpha: 0.10), colors.onSurface),
-      KdsNoticeFlavor.warning => (kds.textOnAccent, kds.statusWarning, kds.textOnAccent),
-      KdsNoticeFlavor.danger => (kds.statusDanger, kds.statusDanger.withValues(alpha: 0.08), colors.onSurface),
+      KdsNoticeFlavor.info => (
+        kds.statusInfo,
+        kds.surfaceMuted,
+        colors.onSurface,
+      ),
+      KdsNoticeFlavor.success => (
+        kds.statusSuccess,
+        kds.statusSuccess.withValues(alpha: 0.10),
+        colors.onSurface,
+      ),
+      KdsNoticeFlavor.warning => (
+        kds.textOnAccent,
+        kds.statusWarning,
+        kds.textOnAccent,
+      ),
+      KdsNoticeFlavor.danger => (
+        kds.statusDanger,
+        kds.statusDanger.withValues(alpha: 0.08),
+        colors.onSurface,
+      ),
     };
     final icon = switch (flavor) {
       KdsNoticeFlavor.info => Icons.info_outline,
@@ -51,7 +67,9 @@ class KdsNotice extends StatelessWidget {
         decoration: BoxDecoration(
           color: background,
           borderRadius: kds.cardRadius,
-          border: flavor == KdsNoticeFlavor.info ? Border.all(color: kds.borderSubtle) : null,
+          border: flavor == KdsNoticeFlavor.info
+              ? Border.all(color: kds.borderSubtle)
+              : null,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,8 +81,16 @@ class KdsNotice extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null)
-                    Text(title!, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: foreground)),
-                  Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: foreground)),
+                    Text(
+                      title!,
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(color: foreground),
+                    ),
+                  Text(
+                    message,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: foreground),
+                  ),
                   if (actionLabel != null && onAction != null)
                     Padding(
                       padding: const EdgeInsets.only(top: KdsSpacingValues.s2),
@@ -72,8 +98,11 @@ class KdsNotice extends StatelessWidget {
                         onTap: onAction,
                         child: Text(
                           actionLabel!,
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                color: flavor == KdsNoticeFlavor.warning ? foreground : colors.primary,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: flavor == KdsNoticeFlavor.warning
+                                    ? foreground
+                                    : Kds.interactiveColor(context),
                                 decoration: TextDecoration.underline,
                               ),
                         ),

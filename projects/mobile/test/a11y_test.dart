@@ -101,6 +101,26 @@ void main() {
     );
   });
 
+  testWidgets(
+    'home permanece íntegra com texto ampliado em viewport compacto',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
+          child: ProviderScope(child: KoinoniaApp()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Sua próxima escala'), findsOneWidget);
+      expect(find.text('Vida da igreja'), findsOneWidget);
+    },
+  );
+
   testWidgets('redução de movimento monta o conteúdo final sem exceção', (
     tester,
   ) async {
@@ -113,6 +133,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('Dados fictícios'), findsOneWidget);
+    expect(find.text('Início'), findsWidgets);
   });
 }

@@ -9,7 +9,7 @@ Estes arquivos compõem o pacote de marca da instância AD Belém; não são ass
 do núcleo Koinonia. Componentes, slides, vídeo e apps devem referenciá-los por slots ou
 configuração, permitindo substituição por assets autorizados de outro ministério.
 
-## Brasão — versão clássica atual (templo em linhas)
+## Brasão — versão clássica atual (arquitetura em linhas)
 
 | Arquivo | Descrição | Dimensões | Fundo | Fonte |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ configuração, permitindo substituição por assets autorizados de outro minist
 | `logo-ad-belem-negativo-4x.png` | **Negativo (branco)** — para fundos escuros | 647×757 | transparente | [ad.org.br](https://ad.org.br/wp-content/uploads/2023/01/AD-Belem_Logo_negativo@4x-8.png) |
 | `logo-ad-belem-horizontal-site.webp` | **Lockup horizontal** (brasão + texto) do cabeçalho do site — texto escuro, usar em fundo claro | 2500×1052 | transparente | [ad.org.br](https://ad.org.br/wp-content/uploads/2024/03/Logo-AD-Belem-Horizontal-Site_Prancheta-1.webp) |
 
-## Brasão — versão moderna (templo com palmeiras, usada no app)
+## Brasão — versão moderna (igreja com palmeiras, usada no app)
 
 | Arquivo | Descrição | Dimensões | Fundo | Fonte |
 |---|---|---|---|---|
@@ -39,9 +39,18 @@ configuração, permitindo substituição por assets autorizados de outro minist
 
 | Arquivo | Descrição | Dimensões | Fonte |
 |---|---|---|---|
-| `logo-ad-belem-hires-seeklogo.png` | Brasão **antigo** (com foto do templo e faixa amarela) — referência histórica | 600×600, fundo branco | [seeklogo](https://seeklogo.com/vector-logo/12168) |
+| `logo-ad-belem-hires-seeklogo.png` | Brasão **antigo** (com foto da igreja e faixa amarela) — referência histórica | 600×600, fundo branco | [seeklogo](https://seeklogo.com/vector-logo/12168) |
 | `logo-ad-belem-europa.png` | Variante **Europa** (estrelas da UE no escudo) | 185×185, transparente | [seeklogo](https://seeklogo.com/vector-logo/292076) |
 | `logo-umademb.png` | Logo **UMADEMB** (União de Mocidade AD Min. Belém) — única referência encontrada | 185×185, transparente | [seeklogo](https://seeklogo.com/vector-logo/288292/umademb) |
+
+## Derivados em uso no produto
+
+Cópias de uso ficam em `projects/admin/public/brand/` (ver regra em `AGENTS.md`):
+
+- `logo-ad-belem-horizontal.webp` — derivado de `logo-ad-belem-horizontal-site.webp`,
+  recortado na caixa de conteúdo (2404×960) e redimensionado para 1000px de largura.
+  Usado no cabeçalho da sidebar do admin (fundo claro). Regenerar a partir do original
+  se a arte oficial mudar; não editar o derivado diretamente.
 
 ## Eliminados na curadoria (2026-12-02)
 
@@ -67,7 +76,7 @@ pode ser vetorizada com alta fidelidade (Image Trace no Illustrator ou `potrace`
 
 - Avatar/capa do Instagram e Facebook oficiais (bloqueiam scraping — pegar manualmente logado)
 - Logos de departamentos em alta resolução (CIBE, UMADEMB, evangelismo, senhoras, crianças)
-  — cada congregação costuma ter versões próprias; vale pedir o kit oficial à secretaria
+  — cada igreja costuma ter versões próprias; vale pedir o kit oficial à secretaria
 - Manual de identidade visual oficial (cores/tipografia) — não é público; solicitar à sede
 
 ## Paleta extraída do brasão clássico flat 2024
@@ -78,7 +87,7 @@ Valores dominantes medidos nos pixels opacos de `logo-ad-belem-2024-chapado.png`
 - Cinza claro do campo do escudo: `#E6E7E8`
 - Grafite dos quartéis/contornos: `#353535`
 - Laranja da faixa: `#F98026`
-- Azul do quartel do templo: `#038DFF`
+- Azul do quadrante da fachada: `#038DFF`
 - Vermelho do "AD": `#A31721`
 - Verde/amarelo da faixa Brasil: `#008F47` / `#FFC20D`
 - Dourados da espada/detalhes: `#E09E2D` / `#A86402`

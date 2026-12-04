@@ -70,6 +70,21 @@ abstract final class AppIcons {
     fontFamily: 'PhosphorRegular',
     fontPackage: 'phosphor_flutter',
   );
+  static const clock = IconData(
+    0xe19a,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const bell = IconData(
+    0xe0ce,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const arrowUpRight = IconData(
+    0xe092,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
   static const warningFill = IconData(
     0xe4e0,
     fontFamily: 'PhosphorFill',
@@ -105,6 +120,11 @@ abstract final class AppIcons {
     fontFamily: 'PhosphorRegular',
     fontPackage: 'phosphor_flutter',
   );
+  static const funnel = IconData(
+    0xe266,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
   static const wifiSlash = IconData(
     0xe4f2,
     fontFamily: 'PhosphorRegular',
@@ -127,6 +147,61 @@ abstract final class AppIcons {
   );
   static const circleHalf = IconData(
     0xe18c,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const caretDown = IconData(
+    0xe136,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const caretLeft = IconData(
+    0xe138,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const church = IconData(
+    0xecea,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const musicNotes = IconData(
+    0xe340,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const microphoneStage = IconData(
+    0xe75c,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const handsPraying = IconData(
+    0xecc8,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const usersFour = IconData(
+    0xe68c,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const bookOpen = IconData(
+    0xe0e6,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const student = IconData(
+    0xe73e,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const ticket = IconData(
+    0xe490,
+    fontFamily: 'PhosphorRegular',
+    fontPackage: 'phosphor_flutter',
+  );
+  static const bellRinging = IconData(
+    0xe5e8,
     fontFamily: 'PhosphorRegular',
     fontPackage: 'phosphor_flutter',
   );

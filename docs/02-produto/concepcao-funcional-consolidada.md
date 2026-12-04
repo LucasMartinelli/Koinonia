@@ -8,7 +8,7 @@
 >
 > Status: proposta para validação com secretaria, pastoreado, tesouraria e lideranças. Não é um regimento institucional, escopo contratual fechado nem compromisso de desenvolver todas as funcionalidades no primeiro lançamento.
 >
-> Relação com o PRD: o [PRD da plataforma integrada](./prd-plataforma-integrada.md) define o recorte proposto do piloto. Este documento preserva o universo funcional completo e serve de base para extrair specs por fatia.
+> Relação com o PRD: o [PRD da plataforma integrada](./prd-plataforma-integrada.md) define o recorte proposto do piloto. Este documento preserva o universo funcional completo e serve de base para extrair specs por fatia. Capacidades fora do núcleo podem entrar como presença mínima controlada, mas isso não as transforma em produto completo nem altera prioridades sem decisão registrada.
 
 ## 1. Objetivo, problema, impacto e esforço
 
@@ -20,7 +20,7 @@
 
 **Esforço:** grande para a visão completa; controlável por módulos e implantação em ondas. Integração, migração, regras de acesso e suporte são parte do esforço.
 
-**Escopo institucional inicial:** AD Belém, com piloto em um setor e algumas congregações, expansão pela capital e demais unidades mediante homologação. A ambição de expansão para o ministério inteiro não pressupõe que todas as unidades tenham a mesma autonomia, contrato ou rotina.
+**Escopo institucional inicial:** AD Belém, com piloto em um setor e algumas igrejas, expansão pela capital e demais unidades mediante homologação. A ambição de expansão para o ministério inteiro não pressupõe que todas as unidades tenham a mesma autonomia, contrato ou rotina.
 
 **Adaptação multi-ministério:** o público-alvo é o segmento das Assembleias de Deus, composto por ministérios independentes, cada um com liderança, hierarquia, regras e identidade próprias. Belém é a primeira instância; Santo Amaro, Madureira, Vitória em Cristo e outros podem se tornar instâncias futuras. Essa visão não amplia o piloto: ela exige que regras específicas sejam configuráveis e que o núcleo não carregue o Belém como constante.
 
@@ -30,10 +30,10 @@
 
 | Evidência | Fonte institucional | Consequência para o produto |
 |---|---|---|
-| Há um templo sede do ministério e setores identificados por número e localidade | [Diretório oficial de locais](https://ad.org.br/locations/) | Separar administração ministerial, setores e locais de culto |
-| Um setor reúne congregações e possui templo sede e direção setorial | [Notícia sobre o Setor 05 — Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/) | A sede setorial precisa coordenar várias unidades, além de sua operação local |
+| Há uma Sede do Ministério e setores identificados por número e localidade | [Diretório oficial de locais](https://ad.org.br/locations/) | Separar administração ministerial, setores e locais de culto |
+| Um setor reúne igrejas e possui Sede Setorial e direção setorial | [Notícia sobre o Setor 05 — Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/) | A Sede Setorial precisa coordenar várias unidades, além de sua operação local |
 | A comunicação oficial distingue sedes de setores metropolitanos e campos do interior | [Campanha institucional de maio de 2024](https://ad.org.br/participe-da-campanha-sos-rio-grande-do-sul/) | Prever campos na expansão sem impor que sejam idênticos aos setores |
-| Uma sede de setor mantém conjuntos e atividades de igreja local | [Notícia sobre a sede setorial de Vila Carrão](https://ad.org.br/despedida-do-pr-narciso-e-apresentacao-do-pr-dario-jose-na-vila-carrao/) | O mesmo local físico pode servir à congregação e à coordenação regional |
+| Uma Sede Setorial mantém conjuntos e atividades de igreja | [Notícia sobre a Sede Setorial de Vila Carrão](https://ad.org.br/despedida-do-pr-narciso-e-apresentacao-do-pr-dario-jose-na-vila-carrao/) | O mesmo local físico pode servir à igreja e à coordenação regional |
 
 As notícias exemplificam a estrutura; seus números históricos não são usados como total atual de igrejas ou setores. A pesquisa não substitui organograma, regimento ou validação das competências de cada secretaria.
 
@@ -43,38 +43,38 @@ As notícias exemplificam a estrutura; seus números históricos não são usado
 |---|---|
 | **Ministério / administração principal** | Nível de coordenação central dentro de uma instância; no piloto, a administração da AD Belém. Não é sinônimo de ministério cliente |
 | **Ministério cliente / instância** | Organização independente das Assembleias de Deus atendida por uma implantação do produto; no piloto, a AD Belém. Outros ministérios não são unidades dentro da árvore do Belém |
-| **Sede principal** | Pode indicar a administração ministerial ou o templo principal; a interface precisa esclarecer qual contexto está aberto |
-| **Setor** | Agrupamento administrativo regional de congregações, com direção e sede setorial |
-| **Sede do setor** | Igreja/local que abriga a coordenação do setor e também tem membros, departamentos e cultos próprios |
-| **Congregação / igreja local** | Unidade de operação cotidiana: cadastro, grupos, agenda, secretaria e demais rotinas habilitadas |
+| **Sede do Ministério** | Igreja que funciona no endereço da administração ministerial e também tem membros, departamentos e cultos próprios; não se confunde com a administração principal |
+| **Setor** | Agrupamento administrativo regional de igrejas, com direção e Sede Setorial |
+| **Sede Setorial** | Igreja que abriga a coordenação do setor e também tem membros, departamentos e cultos próprios |
+| **Igreja** | Unidade de operação cotidiana: cadastro, grupos, agenda, secretaria e demais rotinas habilitadas |
 | **Campo** | Tipo de organização citado nas fontes; sua estrutura interna, autonomia e relação administrativa serão homologadas para expansão |
 | **Departamento** | Estrutura de atividade ministerial, que pode ter grupos locais e coordenações setoriais/ministeriais |
-| **Entidade jurídica / contratante** | Dimensão distinta da organização ministerial; não presumir um CNPJ ou contrato por congregação |
+| **Entidade jurídica / contratante** | Dimensão distinta da organização ministerial; não presumir um CNPJ ou contrato por igreja |
 | **Convenção** | Relação institucional a mapear separadamente; não inserir automaticamente como um nível acima da sede no software |
 
 ### 2.3 Modelo inicial para o piloto
 
-O modelo operacional inicial é **administração principal → setor → igrejas locais**, incluindo a igreja que serve como sede do setor. A sede setorial é uma unidade local com função adicional de coordenação; não deve gerar dois cadastros da mesma membresia.
+O modelo operacional inicial é **administração principal → setor → igrejas**, incluindo a Sede Setorial. A Sede Setorial é uma igreja com função adicional de coordenação; não deve gerar dois cadastros da mesma membresia.
 
 ```mermaid
 flowchart TD
     M["Administração principal"] --> A["Setor A"]
     M --> B["Setor B"]
-    A --> AS["Igreja sede do setor A"]
-    A --> AC["Demais congregações A"]
-    B --> BS["Igreja sede do setor B"]
-    B --> BC["Demais congregações B"]
+    A --> AS["Sede Setorial A"]
+    A --> AC["Demais igrejas A"]
+    B --> BS["Sede Setorial B"]
+    B --> BC["Demais igrejas B"]
 ```
 
-O diagrama representa o recorte do piloto, não o organograma nacional completo. A congregação que funciona no templo principal e seu eventual vínculo ao Setor 1 também precisam ter operação local identificada, distinta da administração ministerial.
+O diagrama representa o recorte do piloto, não o organograma nacional completo. A igreja que funciona na Sede do Ministério e seu eventual vínculo ao Setor 1 também precisam ter operação local identificada, distinta da administração ministerial.
 
-**Exemplo de interface:** uma pessoa autorizada na sede setorial pode escolher “Igreja local — sede do setor” ou “Gestão do setor”. No primeiro contexto ela vê os membros daquela igreja; no segundo, pendências e consolidados das congregações autorizadas.
+**Exemplo de interface:** uma pessoa autorizada na Sede Setorial pode escolher “Igreja — Sede Setorial” ou “Gestão do setor”. No primeiro contexto ela vê os membros daquela igreja; no segundo, pendências e consolidados das igrejas autorizadas.
 
-**Expansão:** permitir tipos de unidade e vínculos homologados, com vigência. Não impor a todos os campos a sequência campo → setor → congregação. Não criar, por antecipação, um editor irrestrito de hierarquias e regras. A mesma restrição vale entre ministérios: não tratar a árvore da AD Belém como modelo universal nem compartilhar dados apenas por pertencerem ao mesmo segmento denominacional.
+**Expansão:** permitir tipos de unidade e vínculos homologados, com vigência. Não impor a todos os campos a sequência campo → setor → igreja. Não criar, por antecipação, um editor irrestrito de hierarquias e regras. A mesma restrição vale entre ministérios: não tratar a árvore da AD Belém como modelo universal nem compartilhar dados apenas por pertencerem ao mesmo segmento denominacional.
 
 ### 2.4 Duas dimensões que se cruzam
 
-- **Territorial/administrativa:** igreja, setor/campo, sede principal.
+- **Territorial/administrativa:** igreja, setor/campo, administração principal.
 - **Ministerial:** círculo de oração, jovens, adolescentes, EBD, infantil, música, missões e demais departamentos.
 
 Uma coordenação setorial de jovens pode acompanhar os grupos de jovens de várias igrejas. Isso não lhe concede acesso à tesouraria, ao atendimento pastoral ou a todas as fichas pessoais dessas igrejas.
@@ -145,7 +145,7 @@ Navegação base proposta para membros: **Início / Agenda / Meus grupos / Servi
 A decisão considera **papel + escopo institucional + departamento/recurso + operação + sensibilidade**.
 
 - A igreja local é o limite padrão de isolamento operacional, com acesso entre unidades somente por autorização explícita.
-- Setor e sede principal recebem o que é necessário para sua função; agregados não implicam acesso automático a registros individuais.
+- Setor e administração principal recebem o que é necessário para sua função; agregados não implicam acesso automático a registros individuais.
 - Uma igreja não consulta a ficha dos membros de outra por ser vizinha.
 - Transferência compartilha o conjunto mínimo aprovado e mantém a proveniência; não copia indiscriminadamente histórico pastoral.
 - Esboços privados, pedidos reservados, contribuições individuais e dados de crianças têm regras específicas.
@@ -217,7 +217,7 @@ O histórico mínimo de alterações e de vínculo necessário a um processo P0 
 
 **Objetivo do módulo:** Definir unidades, responsáveis e permissões sem confundir posição eclesiástica com acesso ao sistema.
 
-**Responsabilidade entre níveis:** Local administra atribuições delegadas; setor administra seu escopo; sede principal mantém padrões e vínculos homologados.
+**Responsabilidade entre níveis:** Local administra atribuições delegadas; setor administra seu escopo; administração principal mantém padrões e vínculos homologados.
 
 **Regra de desenho:** Um usuário pode atuar na igreja local e no setor. Deve trocar de contexto explicitamente, vendo o alcance de cada ação.
 
@@ -267,9 +267,9 @@ Registra funções eclesiásticas e designações com período e autoridade comp
 
 **Objetivo do módulo:** Resolver cadastros e documentos com histórico consistente e acompanhamento das solicitações.
 
-**Responsabilidade entre níveis:** Secretaria local executa; secretaria setorial analisa as etapas atribuídas; sede principal aprova somente quando a regra institucional exigir.
+**Responsabilidade entre níveis:** Secretaria local executa; secretaria setorial analisa as etapas atribuídas; administração principal aprova somente quando a regra institucional exigir.
 
-**Regra de desenho:** A sede de setor mantém o rol da sua congregação separado das consultas agregadas do setor. Transferência não cria uma segunda pessoa.
+**Regra de desenho:** A sede de setor mantém o rol da sua igreja separado das consultas agregadas do setor. Transferência não cria uma segunda pessoa.
 
 #### F03 — Membros, congregados, visitantes e famílias
 
@@ -327,7 +327,7 @@ Emite documentos a partir de modelos aprovados pela secretaria.
 - **Risco e mitigação:** PDF não equivale a assinatura aceita; restringir consulta de autenticidade e impedir versões obsoletas.
 - **Esforço / prioridade / classificação:** M / P0 recortado / Especializado.
 
-#### F07 — Transferência entre congregações
+#### F07 — Transferência entre igrejas
 
 Acompanha solicitação, análise e recebimento de uma mudança de vínculo.
 
@@ -423,7 +423,7 @@ Organiza tarefas, confirmações e horários de equipes e conjuntos.
 
 **Objetivo do módulo:** Apoiar ensino e atividades infantis com processos adequados a cada modalidade.
 
-**Responsabilidade entre níveis:** Professor opera sua turma; superintendência local coordena; setor e sede principal recebem consolidados autorizados.
+**Responsabilidade entre níveis:** Professor opera sua turma; superintendência local coordena; setor e administração principal recebem consolidados autorizados.
 
 **Regra de desenho:** EBD, EBF e EBO compartilham pessoas e materiais, mas preservam calendário, matrícula e regras próprias. Retirada infantil depende de procedimento presencial.
 
@@ -473,9 +473,9 @@ Acompanha inscrições e etapas de forma adequada a cada modalidade de ensino.
 
 **Objetivo do módulo:** Conectar a programação das igrejas e facilitar participação na rede.
 
-**Responsabilidade entre níveis:** Organizador mantém o evento; setor e sede principal publicam programações no próprio alcance; membro encontra o que pode visualizar.
+**Responsabilidade entre níveis:** Organizador mantém o evento; setor e administração principal publicam programações no próprio alcance; membro encontra o que pode visualizar.
 
-**Regra de desenho:** Separar dono do evento, organizadores colaboradores, lugar físico e público-alvo. Evento do setor realizado numa congregação continua sendo um único evento setorial.
+**Regra de desenho:** Separar dono do evento, organizadores colaboradores, lugar físico e público-alvo. Evento do setor realizado numa igreja continua sendo um único evento setorial.
 
 #### F14 — Agenda integrada de cultos e atividades
 
@@ -521,14 +521,14 @@ Controla vagas e participantes de eventos locais ou conjuntos.
 
 #### F17 — Caravanas e delegações
 
-Organiza a participação coletiva de congregações em eventos maiores.
+Organiza a participação coletiva de igrejas em eventos maiores.
 
 - **Onde acessar:** WEB, APP, SEDE.
 - **Nível e alcance:** Responsável pela caravana, participantes e organizador dentro da necessidade.
 - **Quem usa e quando:** Líderes de jovens, senhoras e secretaria em congressos e viagens.
 - **Dor e métrica:** Reduzir listas desencontradas; medir ocupação e participantes confirmados.
 - **MVP da funcionalidade:** Responsável, ponto de saída, lista por veículo e confirmação.
-- **Depois:** Hospedagem, parcelas, autorizações e vagas por congregação.
+- **Depois:** Hospedagem, parcelas, autorizações e vagas por igreja.
 - **Dependências:** 16; responsáveis legais quando aplicável.
 - **Risco e mitigação:** Listas com menores e contatos não são públicas; manter cópia operacional com acesso controlado.
 - **Esforço / prioridade / classificação:** M / P2 / Adaptação.
@@ -657,7 +657,7 @@ Facilita ofertas e contribuições destinadas à igreja ou campanha correta.
 
 #### F25 — Repasses e prestação de contas eclesiástica
 
-Controla obrigações entre congregações, setores e sede conforme regras reais.
+Controla obrigações entre igrejas, setores e sede conforme regras reais.
 
 - **Onde acessar:** WEB, SEDE; APP para ciência autorizada.
 - **Nível e alcance:** Tesourarias de origem e destino e revisores designados.
@@ -673,7 +673,7 @@ Controla obrigações entre congregações, setores e sede conforme regras reais
 
 **Objetivo do módulo:** Transformar dados dos módulos em pendências e indicadores úteis.
 
-**Responsabilidade entre níveis:** Dirigente vê sua igreja; setor vê seu conjunto; sede principal vê cobertura ministerial dentro dos acordos de acesso.
+**Responsabilidade entre níveis:** Dirigente vê sua igreja; setor vê seu conjunto; administração principal vê cobertura ministerial dentro dos acordos de acesso.
 
 **Regra de desenho:** Consolidação traz origem, período, completude e data de atualização. Expansão para detalhe exige permissão própria.
 
@@ -695,7 +695,7 @@ Consolida dados úteis preservando a qualidade e o escopo de acesso.
 
 **Objetivo do módulo:** Organizar bens e evitar conflitos de utilização.
 
-**Responsabilidade entre níveis:** Responsável local mantém recursos; setor coordena compartilhamento quando autorizado; sede principal consulta inventários previstos.
+**Responsabilidade entre níveis:** Responsável local mantém recursos; setor coordena compartilhamento quando autorizado; administração principal consulta inventários previstos.
 
 **Regra de desenho:** Reservar um recurso não muda sua propriedade. Transferência de bem e empréstimo precisam de registros distintos.
 
@@ -815,7 +815,7 @@ Disponibiliza materiais selecionados por assunto, público e nível de aprofunda
 - **Nível e alcance:** Leitores conforme público; curadores por alcance editorial.
 - **Quem usa e quando:** Membros, professores e líderes ao estudar ou preparar atividades; curadores na seleção.
 - **Dor e métrica:** Facilitar localização de material adequado; medir consultas recorrentes, buscas sem resultado e utilidade percebida.
-- **MVP da funcionalidade:** Documentos e links com autor, fonte, tema, público, descrição, tipo de curadoria, versão e autorização de disponibilização.
+- **MVP da funcionalidade:** Documentos e links com autor, fonte, tema, público, descrição, tipo de curadoria, versão e autorização de disponibilização; referências bíblicas e de hinários entram por fontes licenciadas ou deep links autorizados, sem cópia de obra protegida.
 - **Depois:** Favoritos, trilhas de estudo, conteúdos relacionados e organização avançada; sem exigir um LMS completo.
 - **Dependências:** F02, F18–F19, F34; curadores e política editorial; autorização de distribuição.
 - **Risco e mitigação:** Distinguir posição institucional, recomendação e contribuição autoral; não republicar obras sem autorização. Registrar data de revisão e corrigir ou retirar conteúdo com rastreabilidade.
@@ -823,7 +823,7 @@ Disponibiliza materiais selecionados por assunto, público e nível de aprofunda
 
 #### F42 — Kits e materiais compartilhados entre igrejas
 
-Permite publicar e reutilizar artes, roteiros e orientações de atividades realizadas por congregações.
+Permite publicar e reutilizar artes, roteiros e orientações de atividades realizadas por igrejas.
 
 - **Onde acessar:** WEB, APP; SEDE para revisão e distribuição.
 - **Nível e alcance:** Autores das igrejas; curadores; líderes habilitados a reutilizar.
@@ -844,7 +844,7 @@ Reúne orientações para transmissão, departamento de mídia e outras rotinas 
 - **Quem usa e quando:** Voluntários e líderes ao assumir função, estruturar equipe ou resolver dificuldade.
 - **Dor e métrica:** Reduzir dependência de poucas pessoas; medir tarefas concluídas com os guias e dúvidas recorrentes.
 - **MVP da funcionalidade:** Guias curtos, checklists e vídeos com pré-requisitos, responsável e revisão; alternativas para começar com estrutura simples.
-- **Depois:** Trilhas por função, oficinas, capacitação e encontros entre equipes de congregações.
+- **Depois:** Trilhas por função, oficinas, capacitação e encontros entre equipes de igrejas.
 - **Dependências:** Base de F41; autores experientes e revisão editorial; integração à ajuda quando pertinente.
 - **Risco e mitigação:** Evitar recomendações caras ou desatualizadas; informar estrutura necessária e revisar conteúdo técnico periodicamente. Diferenciar capacitação ministerial de suporte ao software.
 - **Esforço / prioridade / classificação:** P/M na plataforma, mais produção editorial / P1; pequeno experimento opcional no piloto / Capacitação.
@@ -950,17 +950,17 @@ Os fluxos abaixo são propostas de experiência. Etapas e aprovadores precisam s
 | Conclusão | Entregar documento/status e atualizar vínculo na data definida | APP e WEB | Emissor e recebedor conforme regra |
 | Auditoria | Preservar histórico e resolver correções | WEB/SEDE restrito | Revisores autorizados |
 
-Não obrigar toda solicitação a subir até a sede principal. Carta de recomendação, transferência e certificado têm efeitos diferentes. Não publicar documento sensível em link aberto nem transferir notas de aconselhamento junto ao cadastro.
+Não obrigar toda solicitação a subir até a administração principal. Carta de recomendação, transferência e certificado têm efeitos diferentes. Não publicar documento sensível em link aberto nem transferir notas de aconselhamento junto ao cadastro.
 
 ### 7.2 Evento setorial, grupo e descoberta regional
 
 1. Organizador setorial cria uma programação e define igreja anfitriã, público e colaboradores.
-2. A congregação anfitriã confirma espaço e recursos quando necessário.
+2. A igreja anfitriã confirma espaço e recursos quando necessário.
 3. Líderes locais recebem as tarefas ou convites de seus grupos.
 4. Participantes confirmam no app; inscrições e caravanas usam o mesmo evento.
 5. Pessoas de outras igrejas veem a programação somente se estiver liberada para elas.
 6. Alteração de horário ou cancelamento atualiza agendas e informa os afetados.
-7. O setor acompanha execução; a sede principal recebe os indicadores previstos, não listas pessoais irrestritas.
+7. O setor acompanha execução; a administração principal recebe os indicadores previstos, não listas pessoais irrestritas.
 
 ### 7.3 Convite a pregador credenciado
 
@@ -1039,7 +1039,7 @@ Responsabilidades: autor responde pelo envio; revisor decide publicação; mante
 | Adaptação para outros ministérios | Direção informada pelo usuário | Núcleo desacoplado; cada ministério como instância independente com configuração e tema próprios; fork apenas como exceção |
 | Sistema integrado e app dos membros | Direção informada pelo usuário | Compartilhar dados e processos, adaptando telas por papel |
 | Implantação top-down com piloto | Direção informada pelo usuário | Patrocínio central e execução em ondas |
-| Presença de setores, congregações e sede principal | Sustentada por fontes e contexto do usuário | Modelar contextos distintos de administração |
+| Presença de setores, igrejas e administração principal | Sustentada por fontes e contexto do usuário | Modelar contextos distintos de administração |
 | Autonomia e estrutura dos campos | Pendente de validação | Não equiparar automaticamente a setor nem impor subordinação detalhada |
 | Pregadores, convites, sermões e materiais | Ideias solicitadas para o universo de funcionalidades | Incluídas no catálogo; não presumir todas no MVP |
 | Mesma base para acervo, kits e guias | Recomendação de produto | Reutilizar infraestrutura, separar públicos e curadoria |
@@ -1073,7 +1073,7 @@ Recomendação: terceiro caminho, com diagnóstico do ambiente atual antes de de
 
 ### 10.3 Núcleo fechado para o primeiro piloto
 
-Hipótese: **um setor, sua igreja sede e 3–5 congregações piloto no total**, incluindo perfis de diferentes tamanhos e familiaridade digital. O setor coordena o piloto; sua igreja sede também participa como unidade local, sem dupla contagem.
+Hipótese: **um setor com 3–5 igrejas piloto no total, incluindo sua Sede Setorial**, com perfis de diferentes tamanhos e familiaridade digital. O setor coordena o piloto; a Sede Setorial também participa como igreja, sem dupla contagem.
 
 Antes do piloto operacional, um **backoffice navegável 100% mockado** deve validar a experiência dos vários perfis administrativos. Esse mock não amplia o núcleo fechado: tesouraria e demais módulos futuros aparecem apenas para testar navegação, limites de acesso e vocabulário, sem operação real.
 
@@ -1085,27 +1085,37 @@ Antes do piloto operacional, um **backoffice navegável 100% mockado** deve vali
 6. **M09:** pendências e indicadores básicos de uso/completude.
 7. **M14:** auditoria, recuperação, ajuda e treinamento.
 8. **Uma rotina administrativa completa:** documentos/transferência, EBD ou relatório periódico, escolhida após observar a dor real.
+9. **Uma trilha mínima controlada de capacidades adjacentes:** notificações/WhatsApp, mídia/transmissão por integração, offline essencial, sandbox de pagamentos/contabilidade, referências bíblicas licenciadas, interações contextuais, compartilhamento curado e experimento de IA assistiva — sempre como discovery, spike ou fatia pequena, sem virar produto completo.
 
-O fluxo documental é candidato, não escolha irrevogável. Se já funciona bem no sistema atual, integrar ou escolher outro processo.
+O fluxo documental é candidato, não escolha irrevogável. Se já funciona bem no sistema atual, integrar ou escolher outro processo. A trilha adjacente não altera o núcleo fechado: se competir por esforço, cadastro→escala→confirmação→pendência e a rotina administrativa vencem.
 
 ### 10.4 Como entram as novas ideias
 
 | Recurso | Entrada sugerida | Condição |
 |---|---|---|
+| WhatsApp/notificações transacionais | Experimento controlado já no piloto, começando por fallback/sandbox e um aviso crítico | Opt-in, responsável editorial, custo e utilidade medidos; caixa de avisos como referência |
+| Transmissão e mídia | Link/incorporação de provedor existente e catálogo mínimo de conteúdos oficiais | Fonte, licença, audiência e validade explícitas; sem infraestrutura própria de vídeo |
+| Offline essencial | Fatia de uma jornada do membro com cache público, rascunho seguro e retomada | Política de conflito clara; ação crítica só vale após servidor |
+| Pagamentos/exportação contábil | Sandbox e layout validados com tesouraria/contador antes de produção | Webhook idempotente, conciliação simulada e homologação; nada de dinheiro real no experimento |
+| Bíblia/Harpa | Deep links/referências licenciadas e estudo de viabilidade desde o discovery | Licença ou autorização explícita; não copiar obra protegida |
+| Mensagens contextuais/feed | Protótipo restrito a escala ou solicitação e feed institucional curado | Moderação, retenção e utilidade comprovadas antes de abrir interação |
 | Guias e kits | Experimento editorial pequeno; opcional no piloto se a capacidade existente bastar | Uma igreja produz e outra utiliza um material real |
-| Acervo teológico | P1 | Curadoria definida e acervo inicial útil |
+| Acervo teológico | P1 com catálogo inicial e curadoria | Curadoria definida e acervo inicial útil |
 | Catálogo de pregadores | P1 | Autoridade, alcance e vigência do credenciamento definidos |
 | Convites e agenda básica | Após o catálogo | Lideranças e pregadores dispostos a operar pelo fluxo |
-| Preparação de sermões | P2 | Demanda recorrente e privacidade validadas |
-| Agenda avançada/IA | Depois de comprovar uso da versão simples | Benefício superior ao custo de integração e manutenção |
+| Preparação de sermões | P2, com rascunho privado simples antes de recursos avançados | Demanda recorrente e privacidade validadas |
+| IA assistiva | Experimento privado e fictício, depois de preparação de sermões/acervo mínimos | Fontes citadas, revisão humana, bloqueio de dados sensíveis e decisão D-0027 |
+| Marketplace/rede social ampliados | Somente após evidência de interação contextual e catálogo curado | Caso de uso real, moderação e sustentação operacional |
 
-Não expandir o compromisso inicial por haver muitas ideias úteis. A ordem pode mudar se a descoberta mostrar uma dor mais forte.
+Não expandir o compromisso inicial por haver muitas ideias úteis. A ordem pode mudar se a descoberta mostrar uma dor mais forte; nenhuma entrada desta tabela autoriza produto completo sem decisão registrada.
 
-### 10.5 Fora do primeiro corte
+### 10.5 Fora do primeiro corte como produto completo
 
-Tesouraria completa, conciliação automática, repasses automáticos, segurança infantil sem processo treinado, chat, rede social, marketplace, Bíblia/Harpa próprias, IA pastoral, transmissão própria, editor universal de processos e sincronização offline de toda a operação.
+Ficam fora do primeiro corte **como produtos completos**: tesouraria completa, conciliação automática, repasses automáticos, segurança infantil sem processo treinado, chat geral, rede social aberta, marketplace público, Bíblia/Harpa próprias, IA pastoral decisória, transmissão própria, editor universal de processos, contabilidade completa e sincronização offline de toda a operação.
 
-A exclusão é de prioridade inicial, não promessa de nunca avaliar. Recursos já existentes podem ser acessados por link ou integração quando apropriado. Da mesma forma, operação comercial e implantação ativa em outros ministérios ficam fora do piloto; a separação entre núcleo e adaptação ministerial, porém, é uma restrição de desenho desde o início.
+A exclusão é de profundidade e compromisso operacional, **não de presença ou avaliação**. Desde o início, essas capacidades devem ter arquitetura preparada, discovery, experimento controlado ou integração mínima conforme a seção 10.4. Recursos já existentes podem ser acessados por link ou integração quando apropriado; conteúdo licenciado só entra com autorização; dados sensíveis não alimentam IA; dinheiro real só entra após homologação.
+
+Operação comercial e implantação ativa em outros ministérios também ficam fora do piloto. A separação entre núcleo e adaptação ministerial, porém, é uma restrição de desenho desde o início.
 
 ## 11. Implantação, homologação e adoção
 
@@ -1196,13 +1206,13 @@ A pesquisa comparou nove fornecedores. A tabela abaixo preserva o benchmark, sem
 | Eklesia | Gestão, EBD, infantil, ministérios, app e convenções [S07–S09] | Amplitude de rotinas administrativas e ministeriais | Regras de transferência, acessos sensíveis e implantação na escala pretendida |
 | Atos6 | Pessoas, discipulado, finanças, ensino, eventos e app [S10] | Integração entre operação e relacionamento com membros | Adaptação de grupos e estrutura a departamentos assembleianos |
 | Prover | Ensino, aplicativo, multi-igreja e convenções [S11–S14] | Padronização com administração local e materiais por público | Limites de configurações, acessos e integrações |
-| SIGE Igrejas | Secretaria, financeiro, patrimônio, sede e filiais [S15] | Operação cotidiana e relação sede–congregação | Experiência móvel, escala e fluxos específicos |
+| SIGE Igrejas | Secretaria, financeiro, patrimônio, sede e filiais [S15] | Operação cotidiana e relação sede–igreja | Experiência móvel, escala e fluxos específicos |
 | Religio | Membresia, documentos, transferências e finanças em rede [S16] | Conectar movimentação de pessoas e administração | Cobertura do aplicativo, governança e aderência real |
 | Pastorear | Posicionamento voltado a AD e relatórios de movimentação de membros [S17] | Linguagem e categorias próximas ao contexto assembleiano | Regras particulares da AD Belém e cobertura ponta a ponta |
 | Planning Center | Base comum de pessoas, escalas, grupos, inscrições, check-in e Church Center [S18] | Uma pessoa participa de diferentes rotinas sem recadastro; organização de voluntários | Localização brasileira, estrutura institucional e serviços disponíveis no Brasil |
 | ChurchTools | Pessoas, grupos, calendários, eventos, recursos e comunicação [S19] | Compartilhar salas/equipamentos e coordenar equipes | Documentos e processos eclesiásticos brasileiros |
 
-**Referência assembleiana adicional:** IEADC Gestão Local anuncia agendas geral, regional e local, localização de congregações e solicitações de cartas/mudança. Portanto, a experiência hierárquica no aplicativo já tem precedentes dentro das Assembleias de Deus. [S20]
+**Referência assembleiana adicional:** IEADC Gestão Local anuncia agendas geral, regional e local, localização de igrejas e solicitações de cartas/mudança. Portanto, a experiência hierárquica no aplicativo já tem precedentes dentro das Assembleias de Deus. [S20]
 
 **Conclusão competitiva:** app com a marca da igreja, gestão de várias unidades e departamentos não bastam como diferenciação. A hipótese de vantagem está na aderência operacional comprovada, implantação, continuidade dos dados e qualidade de uso.
 
@@ -1210,7 +1220,7 @@ A pesquisa comparou nove fornecedores. A tabela abaixo preserva o benchmark, sem
 
 | Decisão | Quem deve participar | Evidência necessária |
 |---|---|---|
-| Relação entre sede principal, setores, igrejas sede e congregações | Secretaria principal e setorial | Organograma, responsabilidades e exemplos reais |
+| Relação entre administração principal, setores, Sedes Setoriais e demais igrejas | Secretaria principal e setorial | Organograma, responsabilidades e exemplos reais |
 | Estrutura e autonomia dos campos | Liderança e administração dos campos | Regras de gestão, compartilhamento e contratação |
 | Fluxos de documentos e transferência | Secretarias e pastoreado | Modelos, aprovações, exceções e efeitos no cadastro |
 | Cadastros e dados financeiros existentes | Secretaria, tesouraria e TI responsável | Amostras autorizadas, exportação e rotina atual |
@@ -1237,10 +1247,10 @@ A pesquisa comparou nove fornecedores. A tabela abaixo preserva o benchmark, sem
 
 ### Estrutura institucional — complemento pesquisado nesta consolidação
 
-- [H01 — Diretório de setores e sede principal](https://ad.org.br/locations/).
-- [H02 — Transição pastoral no Setor 05, Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/): relação entre setor, direção, templo sede e congregações.
+- [H01 — Diretório de setores e administração principal](https://ad.org.br/locations/).
+- [H02 — Transição pastoral no Setor 05, Osasco](https://ad.org.br/transicao-pastoral-no-setor-de-osasco-sp/): relação entre setor, direção, Sede Setorial e igrejas.
 - [H03 — Campanha SOS Rio Grande do Sul, maio de 2024](https://ad.org.br/participe-da-campanha-sos-rio-grande-do-sul/): distingue sedes setoriais, campos e sede ministerial; números são históricos.
-- [H04 — Vila Carrão, setembro de 2022](https://ad.org.br/despedida-do-pr-narciso-e-apresentacao-do-pr-dario-jose-na-vila-carrao/): sede setorial com atividades e conjuntos locais.
+- [H04 — Vila Carrão, setembro de 2022](https://ad.org.br/despedida-do-pr-narciso-e-apresentacao-do-pr-dario-jose-na-vila-carrao/): Sede Setorial com atividades e conjuntos locais.
 
 ### Pesquisa inicial de mercado e proteção de dados
 
@@ -1260,7 +1270,7 @@ A pesquisa inicial foi realizada em 1º de dezembro de 2026. As fontes comerciai
 - **S12 — [Prover — aplicativo](https://sistemaprover.com.br/solucoes/aplicativo):** Comunicação, grupos e serviços ao membro.
 - **S13 — [Prover — multi-igreja](https://sistemaprover.com.br/solucoes/multi-igreja):** Padronização e painel por filial.
 - **S14 — [Prover — convenções](https://sistemaprover.com.br/solucoes/convencoes):** Gestão de organizações e contribuições.
-- **S15 — [SIGE Igrejas](https://sigeigrejas.com.br/):** Secretaria, finanças, patrimônio, sede e congregações.
+- **S15 — [SIGE Igrejas](https://sigeigrejas.com.br/):** Secretaria, finanças, patrimônio, sede e igrejas.
 - **S16 — [Religio](https://religio.digital/):** Documentos, transferências e operação financeira em rede.
 - **S17 — [Pastorear — relatório de membresia](https://app.pastorear.com.br/blog/relatorio-membresia-convencao):** Posicionamento para AD e movimentações de rol; não prova exigência institucional específica da AD Belém.
 - **S18 — [Planning Center — visão dos produtos](https://help.planningcenter.com/en/179938-what-is-planning-center-.html):** Integração entre base de pessoas, escalas, grupos, check-in e app Church Center.

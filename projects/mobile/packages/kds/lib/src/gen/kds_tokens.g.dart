@@ -9,7 +9,7 @@
 abstract final class KdsColorValues {
   static const brandPrimary = 0xFF005AAA; // --color-brand-primary
   static const brandPrimaryStrong = 0xFF0F2E5A; // --color-brand-primary-strong
-  static const brandAccent = 0xFFF8C200; // --color-brand-accent
+  static const brandAccent = 0xFFEB8747; // --color-brand-accent
   static const brandActionWarm = 0xFFEB8747; // --color-brand-action-warm
   static const surfaceCanvas = 0xFFFFFFFF; // --color-surface-canvas
   static const surfaceMuted = 0xFFF5F7FA; // --color-surface-muted
@@ -30,7 +30,7 @@ abstract final class KdsColorValues {
 abstract final class KdsDarkColorValues {
   static const brandPrimary = 0xFF005AAA; // --color-brand-primary
   static const brandPrimaryStrong = 0xFF0F2E5A; // --color-brand-primary-strong
-  static const brandAccent = 0xFFF8C200; // --color-brand-accent
+  static const brandAccent = 0xFFEB8747; // --color-brand-accent
   static const brandActionWarm = 0xFFEB8747; // --color-brand-action-warm
   static const surfaceCanvas = 0xFF101725; // --color-surface-canvas
   static const surfaceMuted = 0xFF1B2436; // --color-surface-muted

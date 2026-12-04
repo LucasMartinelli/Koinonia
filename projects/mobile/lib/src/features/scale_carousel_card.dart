@@ -8,234 +8,444 @@ import '../mock/scale_confirmation.dart';
 import 'date_format.dart';
 import '../shared/app_icons.dart';
 
-/// Cartão editorial de escala com resposta inline. A data vira um bloco
-/// tipográfico próprio; confirmação, recusa, conflito e atualização têm
-/// tratamentos textualmente distintos — nunca apenas cor.
+/// Cartão compacto de escala com resposta inline. A data vira uma pequena
+/// cápsula de data em destaque e os estados
+/// continuam explícitos em texto, nunca apenas cromáticos.
 class ScaleCarouselCard extends ConsumerWidget {
   const ScaleCarouselCard({
     super.key,
     required this.scale,
     this.compact = false,
+    this.onSettled,
+    this.eyebrow,
   });
 
   final ScaleAssignment scale;
   final bool compact;
 
+  /// Rótulo editorial pequeno no topo do cartão (ex.: "Sua próxima escala").
+  /// Permite que o cartão carregue o contexto da seção, eliminando um título
+  /// externo permanente na composição da Home.
+  final String? eyebrow;
+
+  /// Notifica quando uma resposta termina em confirmação/recusa. A Home usa
+  /// esse sinal para manter o feedback visível por um instante e só então
+  /// revelar a próxima pendência — sem descartar a transição de confirmação.
+  final ValueChanged<ScaleResponse>? onSettled;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(scaleConfirmationProvider(scale.id));
+    ref.listen(scaleConfirmationProvider(scale.id), (previous, next) {
+      final settled = next is ScaleConfirmed && previous is! ScaleConfirmed
+          ? ScaleResponse.confirmada
+          : next is ScaleDeclined && previous is! ScaleDeclined
+          ? ScaleResponse.recusada
+          : null;
+      if (settled != null) onSettled?.call(settled);
+    });
     final shouldFail = ref.watch(simulateFailureProvider);
     final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final kds = Kds.of(context);
     final confirmed = state is ScaleConfirmed || scale.confirmed;
     final declined =
         state is ScaleDeclined || scale.response == ScaleResponse.recusada;
-    final foreground = confirmed ? colors.onInverseSurface : colors.onSurface;
-    final secondary = confirmed
-        ? colors.onInverseSurface.withValues(alpha: 0.72)
-        : kds.textSecondary;
     final notifier = ref.read(scaleConfirmationProvider(scale.id).notifier);
 
     void confirm() => notifier.confirm(shouldFail: shouldFail);
     void decline() => notifier.decline(shouldFail: shouldFail);
 
-    return AnimatedContainer(
-      duration: KdsMotion.moderate,
-      curve: KdsMotion.entrance,
-      decoration: BoxDecoration(
-        color: confirmed ? kds.surfaceInverse : colors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: confirmed
-            ? null
-            : Border.all(color: kds.borderSubtle.withValues(alpha: 0.7)),
-        boxShadow: [
-          BoxShadow(
-            color: kds.surfaceInverse.withValues(
-              alpha: confirmed ? 0.16 : 0.055,
-            ),
-            blurRadius: confirmed ? 28 : 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
+    final footer = switch (state) {
+      ScaleSending(response: final response) => KeyedSubtree(
+        key: ValueKey('sending-${response.name}'),
+        child: KdsPrimaryButton(
+          label: response == ScaleResponse.confirmada
+              ? l10n.servingConfirmPresence
+              : l10n.servingDecline,
+          loadingLabel: l10n.servingSending,
+          loading: true,
+          compact: true,
+          onPressed: null,
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
+      ScaleConfirmed() => KeyedSubtree(
+        key: const ValueKey('confirmed'),
+        child: _StatusFooter(
+          label: l10n.servingConfirmed,
+          icon: AppIcons.checkCircleFill,
+          positive: true,
+        ),
+      ),
+      ScaleDeclined() => KeyedSubtree(
+        key: const ValueKey('declined'),
+        child: _StatusFooter(
+          label: l10n.servingDeclined,
+          icon: AppIcons.calendarX,
+          positive: false,
+        ),
+      ),
+      ScaleConnectionError(afterSend: final afterSend) => KeyedSubtree(
+        key: const ValueKey('connection-error'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 58,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: confirmed
-                        ? colors.onInverseSurface.withValues(alpha: 0.10)
-                        : kds.surfaceMuted,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        formatDayNumber(scale.start),
-                        style: TextStyle(
-                          fontFamily: kds.fontFamilyDisplay,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                          height: 0.95,
-                          color: confirmed ? kds.brandAccent : colors.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Text(
-                        formatMonthAbbrev(scale.start).toUpperCase(),
-                        style: textTheme.labelSmall?.copyWith(
-                          color: secondary,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        scale.serviceTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: foreground,
-                          height: 1.16,
-                          letterSpacing: -0.2,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '${scale.groupName} · ${scale.role}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(color: secondary),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        scale.unitName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: secondary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${formatTime(scale.start)} · ${l10n.servingArrivalTime(formatTime(scale.callTime))}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(color: secondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            KdsNotice(
+              flavor: KdsNoticeFlavor.danger,
+              title: l10n.servingConnectionErrorTitle,
+              message: afterSend
+                  ? l10n.servingAfterSendError
+                  : l10n.servingConnectionError,
             ),
-            if (scale.changedByLeader && !confirmed && !declined) ...[
-              const SizedBox(height: 12),
-              _WarningStrip(message: l10n.servingScaleChanged),
-            ],
-            SizedBox(height: compact ? 12 : 16),
-            switch (state) {
-              ScaleSending(response: final response) => KdsPrimaryButton(
-                label: response == ScaleResponse.confirmada
-                    ? l10n.servingConfirmPresence
-                    : l10n.servingDecline,
-                loadingLabel: l10n.servingSending,
-                loading: true,
-                onPressed: null,
-              ),
-              ScaleConfirmed() => _StatusFooter(
+            const SizedBox(height: 8),
+            KdsPrimaryButton(
+              label: l10n.servingRetry,
+              compact: true,
+              onPressed: confirm,
+            ),
+          ],
+        ),
+      ),
+      ScaleOutdated() => KeyedSubtree(
+        key: const ValueKey('outdated'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _WarningStrip(message: l10n.servingScaleOutdated),
+            const SizedBox(height: 8),
+            KdsPrimaryButton(
+              label: l10n.servingUpdateScale,
+              compact: true,
+              onPressed: notifier.refreshScale,
+            ),
+          ],
+        ),
+      ),
+      ScaleRefreshing() => KeyedSubtree(
+        key: const ValueKey('refreshing'),
+        child: KdsPrimaryButton(
+          label: l10n.servingUpdateScale,
+          loadingLabel: l10n.commonLoading,
+          loading: true,
+          compact: true,
+          onPressed: null,
+        ),
+      ),
+      ScaleAccessDenied() => KeyedSubtree(
+        key: const ValueKey('denied'),
+        child: KdsNotice(
+          flavor: KdsNoticeFlavor.info,
+          message: l10n.servingAccessDenied,
+        ),
+      ),
+      ScaleCancelled() => KeyedSubtree(
+        key: const ValueKey('cancelled'),
+        child: KdsNotice(
+          flavor: KdsNoticeFlavor.warning,
+          message: l10n.servingCancelled,
+        ),
+      ),
+      ScaleIdle() => KeyedSubtree(
+        key: ValueKey(confirmed ? 'idle-confirmed' : 'idle-pending'),
+        child: confirmed
+            ? _StatusFooter(
                 label: l10n.servingConfirmed,
                 icon: AppIcons.checkCircleFill,
                 positive: true,
-              ),
-              ScaleDeclined() => _StatusFooter(
-                label: l10n.servingDeclined,
-                icon: AppIcons.calendarX,
-                positive: false,
-              ),
-              ScaleConnectionError(afterSend: final afterSend) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              )
+            : Row(
                 children: [
-                  KdsNotice(
-                    flavor: KdsNoticeFlavor.danger,
-                    title: l10n.servingConnectionErrorTitle,
-                    message: afterSend
-                        ? l10n.servingAfterSendError
-                        : l10n.servingConnectionError,
+                  Expanded(
+                    flex: 62,
+                    child: KdsPrimaryButton(
+                      label: l10n.servingConfirmPresence,
+                      compact: true,
+                      onPressed: confirm,
+                    ),
                   ),
-                  const SizedBox(height: 10),
-                  KdsPrimaryButton(
-                    label: l10n.servingRetry,
-                    onPressed: confirm,
+                  const SizedBox(width: 6),
+                  Expanded(
+                    flex: 38,
+                    child: KdsTextButton(
+                      label: MediaQuery.sizeOf(context).width < 380
+                          ? l10n.servingDeclineShort
+                          : l10n.servingDecline,
+                      compact: true,
+                      onPressed: decline,
+                    ),
                   ),
                 ],
               ),
-              ScaleOutdated() => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _WarningStrip(message: l10n.servingScaleOutdated),
-                  const SizedBox(height: 10),
-                  KdsPrimaryButton(
-                    label: l10n.servingUpdateScale,
-                    onPressed: notifier.refreshScale,
-                  ),
-                ],
+      ),
+    };
+
+    return AnimatedSize(
+      duration: KdsMotion.duration(context, KdsMotion.moderate),
+      curve: KdsMotion.entrance,
+      alignment: Alignment.topCenter,
+      child: AnimatedContainer(
+        duration: KdsMotion.duration(context, KdsMotion.moderate),
+        curve: KdsMotion.entrance,
+        decoration: BoxDecoration(
+          color: confirmed ? kds.surfaceInverse : Kds.surfaceRaised(context),
+          borderRadius: BorderRadius.circular(18),
+          border: confirmed
+              ? null
+              : Border.all(color: kds.borderSubtle.withValues(alpha: 0.44)),
+          boxShadow: [
+            BoxShadow(
+              color: kds.surfaceInverse.withValues(
+                alpha: confirmed
+                    ? (Theme.of(context).brightness == Brightness.dark
+                          ? 0.18
+                          : 0.11)
+                    : (Theme.of(context).brightness == Brightness.dark
+                          ? 0.05
+                          : 0.045),
               ),
-              ScaleRefreshing() => KdsPrimaryButton(
-                label: l10n.servingUpdateScale,
-                loadingLabel: l10n.commonLoading,
-                loading: true,
-                onPressed: null,
+              blurRadius: confirmed ? 16 : 12,
+              offset: const Offset(0, 6),
+            ),
+            BoxShadow(
+              color: kds.surfaceInverse.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark
+                    ? 0.08
+                    : 0.035,
               ),
-              ScaleAccessDenied() => KdsNotice(
-                flavor: KdsNoticeFlavor.info,
-                message: l10n.servingAccessDenied,
-              ),
-              ScaleCancelled() => KdsNotice(
-                flavor: KdsNoticeFlavor.warning,
-                message: l10n.servingCancelled,
-              ),
-              ScaleIdle() =>
-                confirmed
-                    ? _StatusFooter(
-                        label: l10n.servingConfirmed,
-                        icon: AppIcons.checkCircleFill,
-                        positive: true,
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          KdsPrimaryButton(
-                            label: l10n.servingConfirmPresence,
-                            onPressed: confirm,
-                          ),
-                          const SizedBox(height: 8),
-                          KdsSecondaryButton(
-                            label: l10n.servingDecline,
-                            onPressed: decline,
-                          ),
-                        ],
-                      ),
-            },
+              blurRadius: 2,
+              offset: const Offset(0, 1),
+            ),
           ],
         ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            if (confirmed && compact)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
+                child: _CompactConfirmedContent(scale: scale),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (eyebrow != null) ...[
+                      Text(
+                        eyebrow!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          color: confirmed
+                              ? colors.onInverseSurface.withValues(alpha: 0.76)
+                              : colors.onSurface,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 9),
+                    ],
+                    _ScaleHeader(scale: scale, confirmed: confirmed),
+                    if (scale.changedByLeader && !confirmed && !declined) ...[
+                      const SizedBox(height: 10),
+                      _WarningStrip(message: l10n.servingScaleChanged),
+                    ],
+                    SizedBox(height: compact ? 11 : 14),
+                    AnimatedSwitcher(
+                      duration: KdsMotion.duration(context, KdsMotion.quick),
+                      switchInCurve: KdsMotion.entrance,
+                      switchOutCurve: KdsMotion.exit,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.08),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: footer,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactConfirmedContent extends StatelessWidget {
+  const _CompactConfirmedContent({required this.scale});
+
+  final ScaleAssignment scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final foreground = colors.onInverseSurface;
+    final secondary = foreground.withValues(alpha: 0.74);
+
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 48,
+          decoration: BoxDecoration(
+            color: foreground.withValues(alpha: 0.105),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            AppIcons.checkCircleFill,
+            size: 21,
+            color: foreground,
+          ),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${scale.groupName} · ${scale.role}'.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: secondary,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.8,
+                  fontSize: 9.5,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                scale.serviceTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: foreground, fontSize: 15.5, height: 1.14),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '${l10n.servingConfirmed} · ${formatDayNumber(scale.start)} ${formatMonthAbbrev(scale.start)} · ${formatTime(scale.start)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: secondary, fontSize: 11.5, height: 1.2),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ScaleHeader extends StatelessWidget {
+  const _ScaleHeader({required this.scale, required this.confirmed});
+
+  final ScaleAssignment scale;
+  final bool confirmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final kds = Kds.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final foreground = confirmed ? colors.onInverseSurface : colors.onSurface;
+    final secondary = confirmed
+        ? colors.onInverseSurface.withValues(alpha: 0.74)
+        : kds.textSecondary;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _DateCapsule(scale: scale, confirmed: confirmed),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${scale.groupName} · ${scale.role}'.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: confirmed
+                      ? colors.onInverseSurface.withValues(alpha: 0.72)
+                      : kds.textSecondary,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.65,
+                  fontSize: 10.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                scale.serviceTitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.titleLarge?.copyWith(
+                  color: foreground,
+                  fontSize: 18.5,
+                  height: 1.1,
+                  letterSpacing: -0.35,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                scale.unitName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: secondary,
+                  fontWeight: FontWeight.w700,
+                  height: 1.22,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${formatTime(scale.start)} · ${l10n.servingArrivalTime(formatTime(scale.callTime))}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodySmall?.copyWith(
+                  color: secondary,
+                  height: 1.22,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DateCapsule extends StatelessWidget {
+  const _DateCapsule({required this.scale, required this.confirmed});
+
+  final ScaleAssignment scale;
+  final bool confirmed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: KdsDateMark(
+        day: formatDayNumber(scale.start),
+        month: formatMonthAbbrev(scale.start),
+        tone: confirmed ? KdsDateMarkTone.inverse : KdsDateMarkTone.accent,
       ),
     );
   }
@@ -249,22 +459,30 @@ class _WarningStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
+    // Aviso em tinta clara: duas áreas plenas de ouro no mesmo cartão
+    // competiam entre si. O triângulo
+    // e o texto mantêm a semântica de alerta sem gastar o acento duas vezes.
+    final foreground = Theme.of(context).colorScheme.onSurface;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
-        color: kds.statusWarning,
-        borderRadius: BorderRadius.circular(14),
+        color: kds.statusWarning.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          Icon(AppIcons.warningFill, size: 17, color: kds.textOnAccent),
-          const SizedBox(width: 8),
+          Icon(AppIcons.warningFill, size: 16, color: foreground),
+          const SizedBox(width: 7),
           Expanded(
             child: Text(
               message,
-              maxLines: 3,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: kds.textOnAccent),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w700,
+                height: 1.25,
+              ),
             ),
           ),
         ],
@@ -288,22 +506,39 @@ class _StatusFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final kds = Kds.of(context);
-    final color = positive ? kds.statusSuccess : kds.textSecondary;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(icon, size: 21, color: color),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: positive ? colors.onInverseSurface : colors.onSurface,
+    final foreground = positive ? colors.onInverseSurface : colors.onSurface;
+    return SizedBox(
+      height: 34,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 25,
+            height: 25,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: positive
+                  ? colors.onInverseSurface.withValues(alpha: 0.14)
+                  : kds.textSecondary.withValues(alpha: 0.10),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              icon,
+              size: 16,
+              color: positive ? colors.onInverseSurface : kds.textSecondary,
             ),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: foreground, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

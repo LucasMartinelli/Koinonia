@@ -25,7 +25,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * Fase 4 ponta a ponta: hierarquia de três níveis (sede → setorial → congregação),
+ * Fase 4 ponta a ponta: hierarquia de três níveis (sede → setorial → igreja),
  * fluxo completo de tesouraria — lançamento, trava pós-prestação, aprovação somente
  * pelo superior e consolidação hierárquica —, fila operacional de secretaria e
  * calendário consolidado.
@@ -87,7 +87,7 @@ class Fase4TesourariaHierarquiaIT {
     @Test
     @Order(1)
     void hierarquiaDeTresNiveisPropagaAudiencia() throws Exception {
-        // aviso de subárvore publicado na sede deve alcançar a congregação norte,
+        // aviso de subárvore publicado na sede deve alcançar a igreja norte,
         // mesmo com a setorial no meio do caminho — a travessia é recursiva
         executar("POST", "/api/v1/unidades/" + SEDE + "/avisos", Map.of(
                 "titulo", "Campanha Três Níveis Fictícia", "corpo", "conteúdo fictício",
@@ -95,7 +95,7 @@ class Fase4TesourariaHierarquiaIT {
                 "validadeInicio", "2020-01-01"), "dev:secretaria::mfa");
 
         // membro tem vínculo na sede — a caixa valida a resolução; a prova de 3 níveis
-        // está na agenda: evento de subárvore na sede aparece na congregação norte
+        // está na agenda: evento de subárvore na sede aparece na igreja norte
         executar("POST", "/api/v1/unidades/" + SEDE + "/eventos", Map.of(
                 "titulo", "Evento Três Níveis Fictício", "inicioEm", Instant.now().plusSeconds(86400 * 5).toString(),
                 "audiencia", "SUBARVORE"), "dev:secretaria::mfa");
@@ -107,7 +107,7 @@ class Fase4TesourariaHierarquiaIT {
     @Test
     @Order(2)
     void fluxoCompletoTesourariaComAprovacaoHierarquica() throws Exception {
-        // tesoureiro registra entradas na congregação norte
+        // tesoureiro registra entradas na igreja norte
         var entrada = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/lancamentos", Map.of(
                 "tipo", "ENTRADA", "categoria", "DIZIMO", "valorCentavos", 150000,
                 "dataLancamento", "2026-12-01", "descricao", "Dízimos fictícios da semana"), "dev:tesoureiro::mfa");
@@ -147,7 +147,7 @@ class Fase4TesourariaHierarquiaIT {
     @Test
     @Order(3)
     void aprovacaoExigeSuperiorNaoAPropriaUnidade() throws Exception {
-        // secretaria registra e presta na congregação sul — sem tesoureiro superior com
+        // secretaria registra e presta na igreja sul — sem tesoureiro superior com
         // concessão, a secretaria da própria unidade não pode aprovar: espera-se 403.
         // (secretaria tem concessão sede+norte, não na sul — então nem prestar pode)
         var semEscopo = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/prestacao",
@@ -158,7 +158,7 @@ class Fase4TesourariaHierarquiaIT {
     @Test
     @Order(4)
     void consolidadoHierarquicoAgregaSubarvore() throws Exception {
-        // consolidado da sede enxerga o lançamento da congregação norte (subárvore recursiva)
+        // consolidado da sede enxerga o lançamento da igreja norte (subárvore recursiva)
         var consolidado = chamarMapa("GET",
                 "/api/v1/unidades/" + SEDE + "/tesouraria/consolidado?ano=2026&mes=12", null, "dev:tesoureiro::mfa");
         assertThat(((Number) consolidado.get("entradasCentavos")).longValue()).isEqualTo(150000L);
@@ -214,7 +214,7 @@ class Fase4TesourariaHierarquiaIT {
         var fim = inicio.plusSeconds(86400L * 30);
         var calendario = chamarLista(
                 "/api/v1/unidades/" + NORTE + "/calendario?inicio=" + inicio + "&fim=" + fim, "dev:secretaria::mfa");
-        // o evento de subárvore criado no teste 1 aparece na linha do tempo da congregação
+        // o evento de subárvore criado no teste 1 aparece na linha do tempo da igreja
         var tiposPorTitulo = calendario.stream()
                 .filter(i -> "Evento Três Níveis Fictício".equals(i.get("titulo")))
                 .map(i -> (String) i.get("tipo")).toList();

@@ -3,7 +3,7 @@ SPEC TÉCNICA — ARQUITETURA E STACK INICIAL
 Camada: especificação técnica
 Status: rascunho
 Responsável: a definir
-Última atualização: AAAA-MM-DD
+Última atualização: 2026-12-03
 Documentos relacionados:
 - docs/02-produto/prd-plataforma-integrada.md
 - docs/02-produto/concepcao-funcional-consolidada.md
@@ -250,7 +250,7 @@ Tecnologia proposta:
 - a definir
 
 Observação:
-- WhatsApp oficial deve ser avaliado posteriormente, não assumir integração inicial.
+- WhatsApp oficial não deve ser assumido como canal garantido do piloto. Ainda assim, o contrato de notificações precisa nascer multicanal — caixa de avisos, e-mail, push quando aplicável, fallback de link e WhatsApp em experimento controlado — com opt-in, template, chave de idempotência, preferência de canal, falha rastreável e referência persistente. Isso evita que a eventual homologação do WhatsApp exija reescrita da jornada.
 
 
 4.9 Infraestrutura e deploy
@@ -336,9 +336,12 @@ Integrações potenciais:
 - CSV/PDF para importação e exportação;
 - e-mail transacional;
 - calendário;
-- notificações;
+- notificações multicanal, incluindo fallback de link e experimento controlado de WhatsApp;
+- provedores externos de vídeo/transmissão e conteúdo público incorporável;
+- fontes licenciadas de Bíblia, Harpa e materiais editoriais;
 - mapas/rotas;
-- pagamentos em fase posterior;
+- pagamentos inicialmente em sandbox e exportação contábil validada com tesouraria/contador;
+- serviços de IA assistiva sob feature flag, dados minimizados e revisão humana;
 - ADBELEMSP ou sistemas existentes, se houver API/autorização.
 
 Cada integração deve registrar:
@@ -347,10 +350,20 @@ Cada integração deve registrar:
 - ministério/instância a que pertence;
 - responsável;
 - dados trocados;
+- licença, autorização e restrições de redistribuição quando houver conteúdo;
 - direção do fluxo;
 - frequência;
 - comportamento em falha;
 - quem é a fonte oficial do dado.
+
+Para evitar retrofit, as seguintes costuras conceituais devem ser consideradas desde a arquitetura inicial, ainda que seus adapters permaneçam desativados ou em sandbox:
+
+- `NotificacaoPort` multicanal, com caixa de avisos como referência persistente;
+- `ConteudoLicenciadoPort` ou equivalente, com provedor, fonte, licença, autoria, audiência, validade e restrições de exibição;
+- `PagamentoContribuicaoPort` e `ExportacaoContabilPort`, com valores em centavos, idempotência, conciliação e homologação antes de dinheiro real;
+- `IAAssistivaPort` desabilitada por padrão, com provedor configurável, logs mínimos, citação de fontes e bloqueio de dados sensíveis;
+- política explícita de offline por rotina, com cache público, rascunho seguro, retomada, versão/concorrência e proibição de confirmar localmente ações que exigem consistência imediata;
+- contratos de interação contextual e compartilhamento curado, vinculados a recurso, audiência, autoria, moderação e retenção, antes de qualquer chat geral, rede social ou marketplace.
 
 
 8. SEGURANÇA, PRIVACIDADE E AUDITORIA

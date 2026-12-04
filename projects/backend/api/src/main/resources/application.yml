@@ -2,7 +2,7 @@ spring:
   application:
     name: koinonia-api
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/koinonia}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/koinonia}
     username: ${DATABASE_USER:koinonia}
     password: ${DATABASE_PASSWORD:koinonia}
   jpa:

@@ -24,8 +24,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: mvn -B verify
+      - run: ./mvnw -B test
         working-directory: projects/backend
+
+  backend-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate canonical compose
+        run: docker compose -f projects/backend/docker-compose.yml config --quiet
+      - name: Validate compatibility wrapper
+        run: docker compose -f infra/compose/compose.yaml config --quiet
+      - name: Build and start local stack
+        run: docker compose -f projects/backend/docker-compose.yml up --build --wait
+      - name: Smoke test the journey
+        run: projects/backend/scripts/smoke-jornada.sh http://localhost:18080
+      - name: Stop ephemeral stack
+        if: always()
+        run: docker compose -f projects/backend/docker-compose.yml down -v
 
   admin:
     runs-on: ubuntu-latest

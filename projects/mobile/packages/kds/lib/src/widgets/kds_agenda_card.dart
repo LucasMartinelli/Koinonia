@@ -37,7 +37,6 @@ class KdsAgendaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kds = Kds.of(context);
-    final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Card(
       child: InkWell(
@@ -50,7 +49,9 @@ class KdsAgendaCard extends StatelessWidget {
               ExcludeSemantics(
                 child: Container(
                   width: 52,
-                  padding: const EdgeInsets.symmetric(vertical: KdsSpacingValues.s2),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: KdsSpacingValues.s2,
+                  ),
                   decoration: BoxDecoration(
                     color: kds.surfaceMuted,
                     borderRadius: BorderRadius.circular(KdsRadiusValues.button),
@@ -60,11 +61,15 @@ class KdsAgendaCard extends StatelessWidget {
                     children: [
                       Text(
                         dayNumber,
-                        style: textTheme.titleLarge?.copyWith(color: colors.primary),
+                        style: textTheme.titleLarge?.copyWith(
+                          color: Kds.interactiveColor(context),
+                        ),
                       ),
                       Text(
                         monthAbbrev,
-                        style: textTheme.labelSmall?.copyWith(color: kds.textSecondary),
+                        style: textTheme.labelSmall?.copyWith(
+                          color: kds.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -75,13 +80,20 @@ class KdsAgendaCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: textTheme.titleMedium?.copyWith(color: colors.primary)),
+                    Text(
+                      title,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: Kds.interactiveColor(context),
+                      ),
+                    ),
                     const SizedBox(height: KdsSpacingValues.s1),
                     Text(dateLabel, style: textTheme.bodyMedium),
                     if (locationLabel != null)
                       Text(
                         locationLabel!,
-                        style: textTheme.bodyMedium?.copyWith(color: kds.textSecondary),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: kds.textSecondary,
+                        ),
                       ),
                     if (trailing != null) ...[
                       const SizedBox(height: KdsSpacingValues.s2),

@@ -55,7 +55,8 @@ final class KdsTheme extends ThemeExtension<KdsTheme> {
   KdsTheme copyWith() => this;
 
   @override
-  KdsTheme lerp(ThemeExtension<KdsTheme>? other, double t) => t < 0.5 ? this : other! as KdsTheme;
+  KdsTheme lerp(ThemeExtension<KdsTheme>? other, double t) =>
+      t < 0.5 ? this : other! as KdsTheme;
 }
 
 /// Acesso curto aos tokens semânticos do tema ativo.
@@ -67,7 +68,10 @@ final class KdsTheme extends ThemeExtension<KdsTheme> {
 abstract final class Kds {
   static KdsTheme of(BuildContext context) {
     final theme = Theme.of(context).extension<KdsTheme>();
-    assert(theme != null, 'KdsTheme não registrado — monte o ThemeData com kdsBuildTheme.');
+    assert(
+      theme != null,
+      'KdsTheme não registrado — monte o ThemeData com kdsBuildTheme.',
+    );
     return theme!;
   }
 
@@ -76,14 +80,34 @@ abstract final class Kds {
 
   /// Movimento estrutural compartilhado.
   static const motion = KdsMotionValues;
+
+  /// Cor de ação/leitura interativa. No tema claro é o azul institucional;
+  /// no escuro usa o azul informativo mais claro para manter contraste sobre
+  /// superfícies noturnas sem trocar a cor de preenchimento dos botões primários.
+  static Color interactiveColor(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.brightness == Brightness.dark
+        ? of(context).statusInfo
+        : theme.colorScheme.primary;
+  }
+
+  /// Superfície de componente elevado sobre o canvas. No claro é a própria
+  /// superfície de leitura; no escuro usa a tonalidade muted para separar
+  /// cartões do fundo sem depender de sombra pesada ou borda forte.
+  static Color surfaceRaised(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.brightness == Brightness.dark
+        ? of(context).surfaceMuted
+        : theme.colorScheme.surface;
+  }
 }
 
 FontWeight _weight(int cssWeight) => switch (cssWeight) {
-      >= 700 => FontWeight.bold,
-      >= 600 => FontWeight.w600,
-      >= 500 => FontWeight.w500,
-      _ => FontWeight.normal,
-    };
+  >= 700 => FontWeight.bold,
+  >= 600 => FontWeight.w600,
+  >= 500 => FontWeight.w500,
+  _ => FontWeight.normal,
+};
 
 /// Os quatro papéis tipográficos do design system, fiéis aos tokens.
 ///
@@ -192,20 +216,51 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
   );
 
   final textTheme = TextTheme(
-    displayLarge: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeDisplayLg, height: KdsTypographyValues.lineHeightDisplay),
-    displayMedium: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeDisplayLg, height: KdsTypographyValues.lineHeightDisplay),
-    displaySmall: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeDisplayLg, height: KdsTypographyValues.lineHeightDisplay),
-    headlineLarge: displayBase.copyWith(fontSize: 28, height: KdsTypographyValues.lineHeightTitle),
-    headlineMedium: displayBase.copyWith(fontSize: 24, height: KdsTypographyValues.lineHeightTitle),
-    headlineSmall: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeTitleMd, height: KdsTypographyValues.lineHeightTitle),
-    titleLarge: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeTitleMd, height: KdsTypographyValues.lineHeightTitle),
-    titleMedium: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeTitleMd, height: KdsTypographyValues.lineHeightTitle),
-    titleSmall: displayBase.copyWith(fontSize: KdsTypographyValues.fontSizeBodyMd, height: KdsTypographyValues.lineHeightTitle),
+    displayLarge: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeDisplayLg,
+      height: KdsTypographyValues.lineHeightDisplay,
+    ),
+    displayMedium: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeDisplayLg,
+      height: KdsTypographyValues.lineHeightDisplay,
+    ),
+    displaySmall: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeDisplayLg,
+      height: KdsTypographyValues.lineHeightDisplay,
+    ),
+    headlineLarge: displayBase.copyWith(
+      fontSize: 28,
+      height: KdsTypographyValues.lineHeightTitle,
+    ),
+    headlineMedium: displayBase.copyWith(
+      fontSize: 24,
+      height: KdsTypographyValues.lineHeightTitle,
+    ),
+    headlineSmall: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeTitleMd,
+      height: KdsTypographyValues.lineHeightTitle,
+    ),
+    titleLarge: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeTitleMd,
+      height: KdsTypographyValues.lineHeightTitle,
+    ),
+    titleMedium: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeTitleMd,
+      height: KdsTypographyValues.lineHeightTitle,
+    ),
+    titleSmall: displayBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeBodyMd,
+      height: KdsTypographyValues.lineHeightTitle,
+    ),
     bodyLarge: bodyBase.copyWith(fontSize: KdsTypographyValues.fontSizeBodyMd),
     bodyMedium: bodyBase.copyWith(fontSize: KdsTypographyValues.fontSizeBodyMd),
     bodySmall: bodyBase.copyWith(fontSize: 13, color: config.textSecondary),
-    labelLarge: labelBase.copyWith(fontSize: KdsTypographyValues.fontSizeLabelMd),
-    labelMedium: labelBase.copyWith(fontSize: KdsTypographyValues.fontSizeLabelMd),
+    labelLarge: labelBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeLabelMd,
+    ),
+    labelMedium: labelBase.copyWith(
+      fontSize: KdsTypographyValues.fontSizeLabelMd,
+    ),
     labelSmall: labelBase.copyWith(fontSize: 12),
   );
 
@@ -234,7 +289,9 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
   );
 
   final buttonShape = WidgetStatePropertyAll(
-    RoundedRectangleBorder(borderRadius: BorderRadius.circular(config.radiusButton)),
+    RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(config.radiusButton),
+    ),
   );
 
   return ThemeData(
@@ -268,7 +325,9 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
       style: ButtonStyle(
         shape: buttonShape,
         minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-        textStyle: WidgetStatePropertyAll(labelBase.copyWith(fontSize: KdsTypographyValues.fontSizeLabelMd)),
+        textStyle: WidgetStatePropertyAll(
+          labelBase.copyWith(fontSize: KdsTypographyValues.fontSizeLabelMd),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -320,26 +379,40 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
         (states) => labelBase.copyWith(
           fontSize: 11,
           height: 1.2,
-          color: states.contains(WidgetState.selected) ? config.brandPrimary : config.textSecondary,
+          color: states.contains(WidgetState.selected)
+              ? config.brandPrimary
+              : config.textSecondary,
         ),
       ),
       labelPadding: EdgeInsets.zero,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          color: states.contains(WidgetState.selected) ? config.brandPrimary : config.textSecondary,
+          color: states.contains(WidgetState.selected)
+              ? config.brandPrimary
+              : config.textSecondary,
         ),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: config.surfaceCanvas,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(config.radiusCard)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(config.radiusCard),
+      ),
       titleTextStyle: textTheme.titleLarge,
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(config.radiusButton)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(config.radiusButton),
+      ),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: config.brandPrimary),
-    dividerTheme: DividerThemeData(color: config.borderSubtle, thickness: 1, space: 1),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: config.brandPrimary,
+    ),
+    dividerTheme: DividerThemeData(
+      color: config.borderSubtle,
+      thickness: 1,
+      space: 1,
+    ),
   );
 }

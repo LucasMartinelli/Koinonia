@@ -36,17 +36,17 @@
       },
       "brand-accent": {
         "role": "tertiary",
-        "displayName": "Amarelo de destaque",
-        "canonical": "#F8C200",
+        "displayName": "Laranja de destaque",
+        "canonical": "#EB8747",
         "tonalRamp": [
-          "oklch(15% 0.0778 88.3)",
-          "oklch(26% 0.1250 88.3)",
-          "oklch(38% 0.1594 88.3)",
-          "oklch(49% 0.1713 88.3)",
-          "oklch(61% 0.1613 88.3)",
-          "oklch(72% 0.1321 88.3)",
-          "oklch(84% 0.0826 88.3)",
-          "oklch(95% 0.0268 88.3)"
+          "oklch(15% 0.0659 51.1)",
+          "oklch(26% 0.1059 51.1)",
+          "oklch(38% 0.1350 51.1)",
+          "oklch(49% 0.1452 51.1)",
+          "oklch(61% 0.1366 51.1)",
+          "oklch(72% 0.1119 51.1)",
+          "oklch(84% 0.0700 51.1)",
+          "oklch(95% 0.0227 51.1)"
         ]
       },
       "brand-action-warm": {
@@ -342,7 +342,7 @@
       "kind": "input",
       "refersTo": "field",
       "description": "Campo com rótulo persistente e borda identificável no fundo claro.",
-      "html": "<label class=\"ds-field\">Buscar congregação<input type=\"search\" name=\"congregacao\"></label>",
+      "html": "<label class=\"ds-field\">Buscar igreja<input type=\"search\" name=\"igreja\"></label>",
       "css": ".ds-field { display: grid; gap: .375rem; max-inline-size: 28rem; color: #343132; font: 600 .9375rem/1.5 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-field input { min-inline-size: 0; min-block-size: 44px; padding: .5rem .75rem; border: 1px solid #555555; border-radius: 7px; background: #FFFFFF; color: #343132; font: 500 .9375rem/1.5 Nunito, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-field input:hover { border-color: #0F2E5A; }\n.ds-field input:focus-visible { outline: 2px solid #005AAA; outline-offset: 3px; }"
     },
     {
@@ -350,7 +350,7 @@
       "kind": "nav",
       "refersTo": "navigation",
       "description": "O sublinhado e o estado acessível identificam o destino atual.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Unidade\"><span class=\"ds-unit\">Congregação Exemplo</span><a href=\"#agenda\" aria-current=\"page\">Agenda</a><a href=\"#avisos\">Avisos</a></nav>",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Unidade\"><span class=\"ds-unit\">Igreja Exemplo</span><a href=\"#agenda\" aria-current=\"page\">Agenda</a><a href=\"#avisos\">Avisos</a></nav>",
       "css": ".ds-nav { display: flex; flex-wrap: wrap; gap: .25rem; padding: .375rem; background: #0F2E5A; }\n.ds-nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: .75rem; color: #FFFFFF; font: 600 .9375rem/1.5 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; text-decoration: none; }\n.ds-nav a:is([aria-current=\"page\"], :hover, :active) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }\n.ds-nav a:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }\n.ds-nav .ds-unit { display: inline-flex; align-items: center; padding-inline: .75rem; color: #FFFFFF; font: 600 1.1875rem/1.4 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; overflow-wrap: anywhere; }"
     },
     {
@@ -366,7 +366,7 @@
       "kind": "card",
       "refersTo": "agenda-card",
       "description": "Compromisso fictício da área do membro com local, horário e resposta atual. O destino do link ilustra a página do ensaio.",
-      "html": "<article class=\"ds-agenda\"><h3><a href=\"/membro/agenda/ensaio-do-coral\">Ensaio do coral</a></h3><p>Templo da Congregação Exemplo</p><p><time datetime=\"2026-12-05T19:00\">5 de dezembro de 2026, às 19h</time></p><p>Aguardando resposta</p></article>",
+      "html": "<article class=\"ds-agenda\"><h3><a href=\"/membro/agenda/ensaio-do-coral\">Ensaio do coral</a></h3><p>Igreja Exemplo</p><p><time datetime=\"2026-12-05T19:00\">5 de dezembro de 2026, às 19h</time></p><p>Aguardando resposta</p></article>",
       "css": ".ds-agenda { padding: 1.25rem; border: 1px solid #D3D4D6; border-radius: 10px; background: #FFFFFF; color: #343132; font: 500 .9375rem/1.5 Nunito, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; overflow-wrap: anywhere; }\n.ds-agenda h3 { margin: 0 0 .375rem; color: #0F2E5A; font: 600 1.1875rem/1.4 Montserrat, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; }\n.ds-agenda p { margin: 0; }\n.ds-agenda time { color: #555555; }\n.ds-agenda a { display: inline-flex; align-items: center; min-block-size: 44px; color: #005AAA; text-decoration: underline; text-underline-offset: .18em; }\n.ds-agenda a:is(:hover, :active) { color: #0F2E5A; }\n.ds-agenda a:focus-visible { outline: 2px solid #005AAA; outline-offset: 3px; }"
     }
   ],
