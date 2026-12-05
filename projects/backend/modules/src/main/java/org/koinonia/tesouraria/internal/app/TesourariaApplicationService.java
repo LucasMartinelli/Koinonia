@@ -13,11 +13,13 @@ import org.koinonia.ministerial.api.ConfigMinisterialPort;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.tesouraria.internal.domain.FechamentoMensal;
 import org.koinonia.tesouraria.internal.domain.FechamentoMensalRepository;
 import org.koinonia.tesouraria.internal.domain.Lancamento;
 import org.koinonia.tesouraria.internal.domain.LancamentoRepository;
+import org.koinonia.tesouraria.internal.infra.TravaMesFechamento;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,16 +39,18 @@ public class TesourariaApplicationService {
     private final ConfigMinisterialPort ministerial;
     private final Autorizacao autorizacao;
     private final Auditoria auditoria;
+    private final TravaMesFechamento travaMes;
 
     public TesourariaApplicationService(LancamentoRepository lancamentos, FechamentoMensalRepository fechamentos,
                                         EstruturaOperacoes estrutura, ConfigMinisterialPort ministerial,
-                                        Autorizacao autorizacao, Auditoria auditoria) {
+                                        Autorizacao autorizacao, Auditoria auditoria, TravaMesFechamento travaMes) {
         this.lancamentos = lancamentos;
         this.fechamentos = fechamentos;
         this.estrutura = estrutura;
         this.ministerial = ministerial;
         this.autorizacao = autorizacao;
         this.auditoria = auditoria;
+        this.travaMes = travaMes;
     }
 
     /**
@@ -59,13 +63,22 @@ public class TesourariaApplicationService {
         autorizacao.exigirPapel(unidadeId, Papel.TESOUREIRO, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         validarCategoria(categoria);
         if (!"ENTRADA".equals(tipo) && !"SAIDA".equals(tipo)) {
-            throw ErroDominio.validacao("Tipo deve ser ENTRADA ou SAIDA");
+            throw ErroDominio.validacao("tipo", "tipo deve ser ENTRADA ou SAIDA");
+        }
+        if (valorCentavos <= 0) {
+            throw ErroDominio.validacao("valorCentavos", "valor deve ser positivo, em centavos");
+        }
+        if (data == null) {
+            throw ErroDominio.validacao("dataLancamento", "data do lançamento é obrigatória");
         }
         var unidade = estrutura.consultarUnidade(unidadeId);
+        // trava consultiva antes de qualquer leitura: cobre inclusive a criação
+        // preguiçosa do fechamento, que lock de linha nenhum alcançaria
+        travaMes.travar(unidadeId, data.getYear(), data.getMonthValue());
         var fechamento = fechamentoAberto(unidade, data.getYear(), data.getMonthValue());
         if (!fechamento.aberto()) {
-            throw ErroDominio.conflito("O mês " + fechamento.getMes() + "/" + fechamento.getAno()
-                    + " já foi prestado — lançamentos estão travados");
+            throw ErroDominio.de(CodigoErro.FECHAMENTO_NAO_ABERTO,
+                    "mês " + fechamento.getMes() + "/" + fechamento.getAno() + " já prestado — lançamentos travados");
         }
         var conta = autorizacao.contaAtual();
         var lancamento = new Lancamento(unidade.organizacaoId(), unidadeId, tipo, categoria, valorCentavos,
@@ -84,15 +97,28 @@ public class TesourariaApplicationService {
     private void validarCategoria(String categoria) {
         var configuradas = ministerial.configuracao().categoriasFinanceiras();
         if (configuradas != null && !configuradas.isEmpty() && !configuradas.contains(categoria)) {
-            throw ErroDominio.validacao("Categoria não configurada no pacote ministerial: " + categoria);
+            throw ErroDominio.de(CodigoErro.CATEGORIA_NAO_CONFIGURADA, "categoria: " + categoria)
+                    .comDetalhe("categoria", categoria);
+        }
+    }
+
+    /** Ano/mês chegam como inteiros soltos de path/query — inválidos viram 422, nunca 500. */
+    private static void exigirMesValido(int ano, int mes) {
+        if (mes < 1 || mes > 12) {
+            throw ErroDominio.validacao("mes", "mês deve estar entre 1 e 12");
+        }
+        if (ano < 2000 || ano > 2100) {
+            throw ErroDominio.validacao("ano", "ano fora do intervalo suportado");
         }
     }
 
     /** Presta o mês: trava os lançamentos. Idempotente por estado — represtar é conflito. */
     public FechamentoMensal prestar(UUID unidadeId, int ano, int mes) {
         autorizacao.exigirPapel(unidadeId, Papel.TESOUREIRO, Papel.SECRETARIA, Papel.ADMINISTRACAO);
+        exigirMesValido(ano, mes);
+        travaMes.travar(unidadeId, ano, mes);
         var fechamento = fechamentos.findByUnidadeIdAndAnoAndMes(unidadeId, ano, mes)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Não há fechamento neste mês para a unidade"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.FECHAMENTO_NAO_ENCONTRADO));
         fechamento.prestar();
         fechamentos.save(fechamento);
         var unidade = estrutura.consultarUnidade(unidadeId);
@@ -108,8 +134,10 @@ public class TesourariaApplicationService {
      * própria prestação. Sede (sem ancestrais) é aprovada por ADMINISTRACAO local.
      */
     public FechamentoMensal aprovar(UUID unidadeId, int ano, int mes) {
+        exigirMesValido(ano, mes);
+        travaMes.travar(unidadeId, ano, mes);
         var fechamento = fechamentos.findByUnidadeIdAndAnoAndMes(unidadeId, ano, mes)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Não há fechamento neste mês para a unidade"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.FECHAMENTO_NAO_ENCONTRADO));
         var conta = autorizacao.contaAtual();
         var superiores = estrutura.unidadesSuperiores(unidadeId);
         boolean autorizadoEmSuperior = superiores.stream().anyMatch(sup ->
@@ -117,7 +145,7 @@ public class TesourariaApplicationService {
         boolean sedeSemSuperior = superiores.isEmpty()
                 && conta.temQualquerConcessaoEm(unidadeId, Papel.ADMINISTRACAO);
         if (!autorizadoEmSuperior && !sedeSemSuperior) {
-            throw ErroDominio.naoAutorizado(
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO,
                     "A aprovação exige concessão em unidade superior — a unidade não aprova a própria prestação");
         }
         autorizacao.exigirSegundoFator();
@@ -132,6 +160,7 @@ public class TesourariaApplicationService {
     @Transactional(readOnly = true)
     public List<Lancamento> lancamentosDoMes(UUID unidadeId, int ano, int mes) {
         autorizacao.exigirPapel(unidadeId, Papel.TESOUREIRO, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
+        exigirMesValido(ano, mes);
         var inicio = LocalDate.of(ano, mes, 1);
         return lancamentos.findByUnidadeIdAndDataLancamentoBetween(unidadeId, inicio, inicio.plusMonths(1).minusDays(1));
     }
@@ -144,34 +173,42 @@ public class TesourariaApplicationService {
     @Transactional(readOnly = true)
     public Consolidado consolidado(UUID unidadeId, int ano, int mes) {
         autorizacao.exigirPapel(unidadeId, Papel.TESOUREIRO, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
+        exigirMesValido(ano, mes);
         var escopo = new ArrayList<>(estrutura.unidadesSubordinadas(unidadeId));
         escopo.add(unidadeId);
         var inicio = LocalDate.of(ano, mes, 1);
         var fim = inicio.plusMonths(1).minusDays(1);
-        var todos = lancamentos.findByUnidadeIdInAndDataLancamentoBetween(escopo, inicio, fim);
         var statusFechamentos = fechamentos.findByUnidadeIdInAndAnoAndMes(escopo, ano, mes);
 
+        // agregação no banco: GROUP BY unidade/categoria em vez de varrer lançamentos na memória
         var porUnidade = new LinkedHashMap<UUID, long[]>();
-        var porCategoria = new LinkedHashMap<String, long[]>();
-        for (Lancamento lanc : todos) {
-            acumular(porUnidade, lanc.getUnidadeId(), lanc);
-            acumular(porCategoria, lanc.getCategoria(), lanc);
+        long entradas = 0;
+        long saidas = 0;
+        for (Object[] linha : lancamentos.somarPorUnidadeETipo(escopo, inicio, fim)) {
+            var par = porUnidade.computeIfAbsent((UUID) linha[0], k -> new long[2]);
+            long valor = ((Number) linha[2]).longValue();
+            if ("ENTRADA".equals(linha[1])) {
+                par[0] += valor;
+                entradas += valor;
+            } else {
+                par[1] += valor;
+                saidas += valor;
+            }
         }
-        long entradas = todos.stream().filter(l -> "ENTRADA".equals(l.getTipo())).mapToLong(Lancamento::getValorCentavos).sum();
-        long saidas = todos.stream().filter(l -> "SAIDA".equals(l.getTipo())).mapToLong(Lancamento::getValorCentavos).sum();
+        var porCategoria = new LinkedHashMap<String, long[]>();
+        for (Object[] linha : lancamentos.somarPorCategoriaETipo(escopo, inicio, fim)) {
+            var par = porCategoria.computeIfAbsent((String) linha[0], k -> new long[2]);
+            long valor = ((Number) linha[2]).longValue();
+            if ("ENTRADA".equals(linha[1])) {
+                par[0] += valor;
+            } else {
+                par[1] += valor;
+            }
+        }
         var resumoFechamentos = statusFechamentos.stream()
                 .map(f -> new FechamentoResumo(f.getUnidadeId(), f.getStatus())).toList();
         return new Consolidado(unidadeId, ano, mes, entradas, saidas, entradas - saidas, porUnidade, porCategoria,
                 resumoFechamentos);
-    }
-
-    private static <K> void acumular(Map<K, long[]> mapa, K chave, Lancamento lanc) {
-        var par = mapa.computeIfAbsent(chave, k -> new long[2]);
-        if ("ENTRADA".equals(lanc.getTipo())) {
-            par[0] += lanc.getValorCentavos();
-        } else {
-            par[1] += lanc.getValorCentavos();
-        }
     }
 
     /**

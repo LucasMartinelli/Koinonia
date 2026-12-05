@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import '../shared/app_icons.dart';
+import '../shared/error_copy.dart';
 import 'agenda_filter_sheet.dart';
 import 'agenda_item_card.dart';
 import 'agenda_portal.dart';
@@ -25,14 +26,82 @@ class AgendaScreen extends ConsumerStatefulWidget {
   ConsumerState<AgendaScreen> createState() => _AgendaScreenState();
 }
 
-class _AgendaScreenState extends ConsumerState<AgendaScreen> {
+class _AgendaScreenState extends ConsumerState<AgendaScreen>
+    with SingleTickerProviderStateMixin {
   final _scrollController = ScrollController();
   final _dayKeys = <DateTime, GlobalKey>{};
   late DateTime _selectedDate = agendaDateOnly(DateTime.now());
   var _monthExpanded = false;
 
+  // Derivados memoizados por identidade das entradas. A animação de
+  // expansão do mês reconstrói a tela a cada frame — invariante da
+  // geometria do sliver — então nenhum trabalho O(n) pode acontecer no
+  // build: filtro, foco e índice de escalas recomputam apenas quando os
+  // dados ou filtros realmente mudam.
+  List<AgendaItem>? _memoSourceItems;
+  List<ScaleAssignment>? _memoSourceScales;
+  AgendaScopeSelection? _memoScope;
+  Set<String>? _memoCategories;
+  MockSession? _memoSession;
+  List<AgendaItem> _memoItems = const <AgendaItem>[];
+  (AgendaItem, ScaleAssignment)? _memoFocus;
+  Map<String, ScaleAssignment> _memoScaleByItem = const {};
+
+  void _recomputeDerivados({
+    required List<AgendaItem> allItems,
+    required List<ScaleAssignment> scales,
+    required AgendaScopeSelection scope,
+    required Set<String> categories,
+    required MockSession session,
+  }) {
+    if (identical(_memoSourceItems, allItems) &&
+        identical(_memoSourceScales, scales) &&
+        identical(_memoScope, scope) &&
+        identical(_memoCategories, categories) &&
+        identical(_memoSession, session)) {
+      return;
+    }
+    _memoSourceItems = allItems;
+    _memoSourceScales = scales;
+    _memoScope = scope;
+    _memoCategories = categories;
+    _memoSession = session;
+    _memoItems = _visibleItems(allItems, scope, categories, session);
+    _memoFocus = _nextFocus(_memoItems, scales);
+    final byItem = <String, ScaleAssignment>{};
+    for (final scale in scales) {
+      final item = _itemForScale(_memoItems, scale);
+      if (item != null) byItem[item.id] = scale;
+    }
+    _memoScaleByItem = byItem;
+  }
+
+  // A expansão do mês é dirigida por um único controlador: a altura pintada
+  // da fita e o extent do sliver pinned derivam do mesmo valor frame a
+  // frame, então a geometria do scroll nunca diverge do que está na tela —
+  // invariante que a versão anterior (altura fixa cortada num frame)
+  // sequer precisava garantir, mas que qualquer animação de extent exige.
+  late final _expansion = AnimationController(
+    vsync: this,
+    duration: KdsMotion.moderate,
+  )..addListener(() => setState(() {}));
+
+  void _setMonthExpanded(bool expanded) {
+    if (_monthExpanded == expanded) return;
+    setState(() => _monthExpanded = expanded);
+    final target = expanded ? 1.0 : 0.0;
+    if (KdsMotion.reduceMotion(context)) {
+      _expansion.value = target;
+    } else {
+      // Curva de mola snappy: a fita infla alguns pontos além da altura
+      // final e recolhe — painel que abre com corpo, não corte de layout.
+      _expansion.animateTo(target, curve: KdsMotion.snappyCurve);
+    }
+  }
+
   @override
   void dispose() {
+    _expansion.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -46,8 +115,15 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     final session = ref.watch(sessionProvider);
     final allItems = agenda.value ?? const <AgendaItem>[];
     final scales = scaleAssignments.value ?? const <ScaleAssignment>[];
-    final items = _visibleItems(allItems, scope, categories, session);
-    final focus = _nextFocus(items, scales);
+    _recomputeDerivados(
+      allItems: allItems,
+      scales: scales,
+      scope: scope,
+      categories: categories,
+      session: session,
+    );
+    final items = _memoItems;
+    final focus = _memoFocus;
     final hasFilters = !scope.isDefault || categories.isNotEmpty;
 
     return SafeArea(
@@ -62,6 +138,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             data: (_) => _AgendaDataBody(
               items: items,
               scales: scales,
+              scalesError: scaleAssignments.error,
+              onRetryScales: () => ref.invalidate(myScalesProvider),
+              scaleByItemId: _memoScaleByItem,
               selectedDate: _selectedDate,
               primaryUnitId: session.primaryUnitId,
               focus: focus,
@@ -79,15 +158,22 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
             ),
           );
 
-          final ribbon = AgendaTimeRibbon(
+          Widget ribbonWith(double? height) => AgendaTimeRibbon(
             items: items,
             scales: scales,
             selectedDate: _selectedDate,
             onSelectDate: _selectDate,
             monthExpanded: _monthExpanded,
-            onToggleMonth: () =>
-                setState(() => _monthExpanded = !_monthExpanded),
+            heightOverride: height,
+            onToggleMonth: () => _setMonthExpanded(!_monthExpanded),
           );
+
+          final ribbonHeight =
+              AgendaTimeRibbon.collapsedExtent +
+              (AgendaTimeRibbon.expandedExtent -
+                      AgendaTimeRibbon.collapsedExtent) *
+                  _expansion.value;
+          final ribbon = ribbonWith(ribbonHeight);
 
           if (wide) {
             return Column(
@@ -181,7 +267,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _AgendaCalendarHeaderDelegate(
-                  expanded: _monthExpanded,
+                  height: ribbonHeight,
                   child: ribbon,
                 ),
               ),
@@ -277,8 +363,8 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   void _selectDate(DateTime date) {
     setState(() {
       _selectedDate = agendaDateOnly(date);
-      _monthExpanded = false;
     });
+    _setMonthExpanded(false);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToDay(date));
   }
 
@@ -296,11 +382,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
   void _openScopeSheet(BuildContext context) {
     final current = ref.read(agendaScopeProvider);
-    showModalBottomSheet<void>(
+    showKdsSheet<void>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (sheetContext) => AgendaScopeSheet(
         current: current,
         onSelect: (selection) =>
@@ -312,11 +396,9 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   void _openFilterSheet(BuildContext context) {
     final scope = ref.read(agendaScopeProvider);
     final categories = ref.read(agendaCategoryProvider);
-    showModalBottomSheet<void>(
+    showKdsSheet<void>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
       builder: (sheetContext) => AgendaFilterSheet(
         initialScope: scope,
         initialCategories: categories,
@@ -372,20 +454,20 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
 class _AgendaCalendarHeaderDelegate extends SliverPersistentHeaderDelegate {
   const _AgendaCalendarHeaderDelegate({
-    required this.expanded,
+    required this.height,
     required this.child,
   });
 
-  final bool expanded;
+  final double height;
   final Widget child;
 
+  // Extent vem do valor interpolado da expansão — a geometria do scroll
+  // acompanha frame a frame a altura pintada da fita, sem divergência.
   @override
-  double get minExtent => expanded
-      ? AgendaTimeRibbon.expandedExtent
-      : AgendaTimeRibbon.collapsedExtent;
+  double get minExtent => height;
 
   @override
-  double get maxExtent => minExtent;
+  double get maxExtent => height;
 
   @override
   Widget build(
@@ -396,7 +478,7 @@ class _AgendaCalendarHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_AgendaCalendarHeaderDelegate oldDelegate) =>
-      expanded != oldDelegate.expanded || child != oldDelegate.child;
+      height != oldDelegate.height || child != oldDelegate.child;
 }
 
 class _AgendaHeader extends StatelessWidget {
@@ -465,8 +547,8 @@ class _AgendaHeader extends StatelessWidget {
             focusBorderRadius: BorderRadius.circular(10),
             onPressed: onOpenFilters,
             child: Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 color: hasFilters
                     ? Kds.interactiveColor(context).withValues(alpha: 0.085)
@@ -539,7 +621,7 @@ class _AgendaFilterBar extends StatelessWidget {
       ('ensaio', l10n.agendaFilterRehearsals),
     ];
     return SizedBox(
-      height: 43,
+      height: 49,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(20, 3, 20, 6),
@@ -596,8 +678,8 @@ class _ScopeSelector extends StatelessWidget {
         onPressed: onTap,
         child: AnimatedContainer(
           duration: KdsMotion.quick,
-          constraints: const BoxConstraints(minHeight: 32),
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+          constraints: const BoxConstraints(minHeight: 38),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           decoration: BoxDecoration(
             color: active
                 ? interactive.withValues(alpha: 0.075)
@@ -614,7 +696,7 @@ class _ScopeSelector extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.mapPin,
-                size: 12.5,
+                size: 14,
                 color: active ? interactive : kds.textSecondary,
               ),
               const SizedBox(width: 4),
@@ -668,8 +750,8 @@ class _CategoryChip extends StatelessWidget {
           onPressed: onTap,
           child: AnimatedContainer(
             duration: KdsMotion.quick,
-            constraints: const BoxConstraints(minHeight: 32),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            constraints: const BoxConstraints(minHeight: 38),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
               color: selected
                   ? interactive.withValues(alpha: 0.075)
@@ -741,6 +823,9 @@ class _AgendaDataBody extends StatelessWidget {
   const _AgendaDataBody({
     required this.items,
     required this.scales,
+    required this.scalesError,
+    required this.onRetryScales,
+    required this.scaleByItemId,
     required this.selectedDate,
     required this.primaryUnitId,
     required this.focus,
@@ -755,6 +840,9 @@ class _AgendaDataBody extends StatelessWidget {
 
   final List<AgendaItem> items;
   final List<ScaleAssignment> scales;
+  final Object? scalesError;
+  final VoidCallback onRetryScales;
+  final Map<String, ScaleAssignment> scaleByItemId;
   final DateTime selectedDate;
   final String primaryUnitId;
   final (AgendaItem, ScaleAssignment)? focus;
@@ -773,12 +861,27 @@ class _AgendaDataBody extends StatelessWidget {
       dayKeys.putIfAbsent(group.date, () => GlobalKey());
     }
 
+    final l10n = AppLocalizations.of(context);
     return Column(
-      key: ValueKey(
-        '${items.length}-${selectedDate.millisecondsSinceEpoch}-$hasFilters',
-      ),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Falha parcial explícita: a agenda abre, mas os indicadores de
+        // "você serve" dependem das escalas — melhor avisar com recuperação
+        // do que omitir a responsabilidade do usuário em silêncio.
+        if (scalesError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: KdsNotice(
+              flavor: KdsNoticeFlavor.danger,
+              message: errorMessageFor(
+                l10n,
+                scalesError,
+                l10n.scalesLoadError,
+              ),
+              actionLabel: l10n.commonRetry,
+              onAction: onRetryScales,
+            ),
+          ),
         if (showFocus && focus != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
@@ -804,7 +907,7 @@ class _AgendaDataBody extends StatelessWidget {
               child: _AgendaDaySection(
                 key: dayKeys[groups[index].date],
                 group: groups[index],
-                scales: scales,
+                scaleByItemId: scaleByItemId,
                 primaryUnitId: primaryUnitId,
                 filteredEmpty: items.isEmpty && hasFilters,
                 onResetFilters: onResetFilters,
@@ -847,14 +950,14 @@ class _AgendaDaySection extends StatelessWidget {
   const _AgendaDaySection({
     super.key,
     required this.group,
-    required this.scales,
+    required this.scaleByItemId,
     required this.primaryUnitId,
     required this.filteredEmpty,
     required this.onResetFilters,
   });
 
   final _AgendaDayGroup group;
-  final List<ScaleAssignment> scales;
+  final Map<String, ScaleAssignment> scaleByItemId;
   final String primaryUnitId;
   final bool filteredEmpty;
   final VoidCallback onResetFilters;
@@ -887,7 +990,7 @@ class _AgendaDaySection extends StatelessWidget {
                   _dayMetadataLabel(context, group.date),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: kds.textSecondary,
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.1,
                     fontWeight: FontWeight.w600,
                   ),
@@ -912,7 +1015,7 @@ class _AgendaDaySection extends StatelessWidget {
               Builder(
                 builder: (context) {
                   final item = group.items[index];
-                  final scale = _scaleFor(item, scales);
+                  final scale = scaleByItemId[item.id];
                   final away =
                       (item.locationUnitId ?? item.organizerUnitId) !=
                       primaryUnitId;
@@ -930,19 +1033,6 @@ class _AgendaDaySection extends StatelessWidget {
     );
   }
 
-  ScaleAssignment? _scaleFor(AgendaItem item, List<ScaleAssignment> scales) {
-    for (final scale in scales) {
-      final sameTitle = item.title.toLowerCase().contains(
-        scale.serviceTitle.toLowerCase(),
-      );
-      final sameDay = agendaDateOnly(item.start) == agendaDateOnly(scale.start);
-      final sameHour =
-          item.start.hour == scale.start.hour &&
-          item.start.minute == scale.start.minute;
-      if (sameTitle && sameDay && sameHour) return scale;
-    }
-    return null;
-  }
 }
 
 String _dayMetadataLabel(BuildContext context, DateTime date) {

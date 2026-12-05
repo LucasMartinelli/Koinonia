@@ -22,4 +22,24 @@ public interface IdentityProviderPort {
     record IdentidadeExterna(String projeto, String uid, String email,
                              boolean emailVerificado, boolean segundoFator) {
     }
+
+    /**
+     * Emite a credencial inicial de uma conta ativada presencialmente. Em um
+     * provedor com custom token, o token retornado ainda precisa ser trocado
+     * pelo cliente; no adapter dev ele já é o bearer utilizável.
+     */
+    CredencialPrimeiroAcesso emitirCredencialPrimeiroAcesso(String uid, String email);
+
+    record CredencialPrimeiroAcesso(String projeto, String uid, String token, String tipoToken,
+                                   boolean exigeTrocaNoCliente) {
+    }
+
+    /**
+     * Revoga todos os refresh tokens do usuário no provedor — as sessões existentes
+     * morrem na próxima renovação e, como a verificação checa revogação, os ID tokens
+     * já emitidos também passam a ser recusados. Uso obrigatório na recuperação de
+     * acesso (o aparelho perdido precisa morrer) e na suspensão/encerramento.
+     * Falha do provedor propaga: operação de segurança não completa pela metade.
+     */
+    void revogarSessoes(String projeto, String uid);
 }

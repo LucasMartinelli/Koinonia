@@ -1,10 +1,15 @@
 package org.koinonia.agenda.internal.web;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.koinonia.agenda.api.VisibilidadeAudiencia;
 import org.koinonia.agenda.internal.app.AvisosApplicationService;
 import org.koinonia.agenda.internal.domain.Aviso;
+import org.koinonia.nucleocomum.api.erros.EnumRequisicao;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,8 +28,10 @@ public class AvisosController {
         this.service = service;
     }
 
-    public record PublicarAvisoRequisicao(String titulo, String corpo, String audiencia, boolean exigeCiencia,
-                                          LocalDate validadeInicio, LocalDate validadeFim) {
+    public record PublicarAvisoRequisicao(@NotBlank @Size(max = 200) String titulo,
+                                          @NotBlank @Size(max = 10000) String corpo,
+                                          @NotBlank @Size(max = 20) String audiencia, boolean exigeCiencia,
+                                          @NotNull LocalDate validadeInicio, LocalDate validadeFim) {
     }
 
     public record AvisoResposta(UUID id, String titulo, String corpo, String audiencia, boolean exigeCiencia,
@@ -37,9 +44,9 @@ public class AvisosController {
 
     @PostMapping("/unidades/{unidadeId}/avisos")
     @ResponseStatus(HttpStatus.CREATED)
-    public AvisoResposta publicar(@PathVariable UUID unidadeId, @RequestBody PublicarAvisoRequisicao req) {
+    public AvisoResposta publicar(@PathVariable UUID unidadeId, @Valid @RequestBody PublicarAvisoRequisicao req) {
         var aviso = service.publicarAviso(unidadeId, req.titulo(), req.corpo(),
-                VisibilidadeAudiencia.valueOf(req.audiencia()), req.exigeCiencia(),
+                EnumRequisicao.parse(VisibilidadeAudiencia.class, req.audiencia(), "audiencia"), req.exigeCiencia(),
                 req.validadeInicio(), req.validadeFim());
         return AvisoResposta.de(aviso);
     }

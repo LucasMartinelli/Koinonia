@@ -332,17 +332,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhuma atividade dos seus grupos nos próximos dias.';
 
   @override
-  String groupsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count grupos',
-      one: '1 grupo',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get groupsEmptyVisitor =>
       'Entre como membro para ver seus grupos e ministérios.';
 
@@ -365,13 +354,24 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '1 grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String groupYourRole(Object role) {
-    return 'Você é $role';
+    return 'Você participa como $role';
   }
 
   @override
   String groupLedBy(Object name) {
-    return 'Liderado por $name';
+    return 'Liderança: $name';
   }
 
   @override
@@ -386,7 +386,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Detalhes completos ainda não disponíveis.';
 
   @override
-  String get groupYouParticipate => 'Você participa';
+  String get groupYouParticipate => 'Você participa deste grupo';
 
   @override
   String get groupPendingResponse => 'Há uma escala aguardando sua resposta.';
@@ -596,7 +596,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventShare => 'Compartilhar evento';
 
   @override
-  String get eventShareCopied => 'Link do evento copiado';
+  String get eventShareCopied => 'Informações do evento copiadas';
 
   @override
   String get eventAbout => 'Sobre esta programação';
@@ -722,6 +722,65 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get publicUnitsSubtitle => 'Unidades fictícias do protótipo';
+
+  @override
+  String get commonRetry => 'Tentar novamente';
+
+  @override
+  String get errorOfflineMessage =>
+      'Sem conexão com a internet. Verifique sua rede e tente novamente.';
+
+  @override
+  String get scalesLoadError => 'Não foi possível carregar suas escalas agora.';
+
+  @override
+  String get secretarialUnavailableMessage =>
+      'Não foi possível carregar suas solicitações de secretaria agora.';
+
+  @override
+  String get eventCancelledMessage =>
+      'Esta programação foi cancelada. Confira a agenda para outros horários.';
+
+  @override
+  String get noticeAcknowledgeError =>
+      'Não foi possível registrar sua ciência. Tente novamente.';
+
+  @override
+  String get groupsActivityUnavailable =>
+      'Não foi possível carregar as atividades dos seus grupos.';
+
+  @override
+  String get publicServicesEmpty =>
+      'Nenhum culto aberto programado no momento. Volte em breve.';
+
+  @override
+  String get routeNotFoundTitle => 'Página não encontrada';
+
+  @override
+  String get routeNotFoundMessage => 'Este endereço não existe ou foi movido.';
+
+  @override
+  String get routeBackHome => 'Voltar ao início';
+
+  @override
+  String get profileConcessionsEmpty => 'Nenhum papel atribuído neste perfil.';
+
+  @override
+  String get homeNoticesEmpty => 'Nenhum aviso recente.';
+
+  @override
+  String get homeChurchLifeEmpty => 'Nenhuma outra programação por enquanto.';
+
+  @override
+  String get servingRefreshError =>
+      'Não foi possível atualizar a escala. Tente novamente.';
+
+  @override
+  String get profileSimulateOfflineTitle => 'Simular modo offline';
+
+  @override
+  String get profileSimulateOfflineSubtitle =>
+      'As leituras falham como se não houvesse conexão';
 
   @override
   String get commonCancel => 'Cancelar';

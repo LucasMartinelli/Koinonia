@@ -18,7 +18,7 @@ class StaggeredEntrance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (KdsMotion.reduceMotion(context)) return child;
-    const base = 380;
+    const base = 460;
     final effectiveIndex = index > KdsMotion.staggerMaxItems
         ? KdsMotion.staggerMaxItems
         : index;
@@ -27,12 +27,19 @@ class StaggeredEntrance extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
-      curve: Interval(delayMs / total, 1, curve: Curves.easeOutCubic),
+      // Mola em vez de ease-out mecânico: o bloco sobe, ultrapassa alguns
+      // pontos a posição final e assenta — cascata com cara de física,
+      // não de tween. Opacidade abre rápido no início para a leitura
+      // começar antes do assentamento.
+      curve: Interval(delayMs / total, 1, curve: KdsMotion.bouncyCurve),
       builder: (context, value, child) => Opacity(
-        opacity: value,
+        opacity: (value / 0.45).clamp(0.0, 1.0).toDouble(),
         child: Transform.translate(
-          offset: Offset(0, 18 * (1 - value)),
-          child: child,
+          offset: Offset(0, 26 * (1 - value)),
+          child: Transform.scale(
+            scale: 0.965 + 0.035 * value,
+            child: child,
+          ),
         ),
       ),
       child: child,

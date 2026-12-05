@@ -14,7 +14,6 @@ import org.hibernate.type.SqlTypes;
 @Table(name = "job")
 public class Job {
 
-    private static final int MAX_TENTATIVAS = 8;
     private static final Duration ESPERA_BASE = Duration.ofSeconds(10);
     private static final Duration ESPERA_MAXIMA = Duration.ofMinutes(10);
     private static final Duration PRAZO_BLOQUEIO = Duration.ofSeconds(60);
@@ -79,18 +78,30 @@ public class Job {
     }
 
     /** Registra falha transitória e reagenda com backoff exponencial; esgota em FALHA definitiva. */
-    public void registrarFalha(Instant agora, String erro) {
+    public void registrarFalha(Instant agora, String erro, int maxTentativas) {
         this.tentativas++;
-        this.ultimoErro = erro == null ? null : erro.substring(0, Math.min(erro.length(), 2000));
+        this.ultimoErro = erro == null ? null : sanitizar(erro);
         this.bloqueadoAte = null;
-        if (tentativas >= MAX_TENTATIVAS) {
+        if (tentativas >= maxTentativas) {
             this.status = "FALHA";
+            // estado terminal também carrega o instante de término — é o que
+            // permite a retenção expurgar falhas antigas junto com concluídos
+            this.concluidoEm = agora;
             return;
         }
         this.status = "PENDENTE";
         long fator = 1L << Math.min(tentativas - 1, 8);
         Duration espera = ESPERA_BASE.multipliedBy(fator);
         this.proximaTentativaEm = agora.plus(espera.compareTo(ESPERA_MAXIMA) > 0 ? ESPERA_MAXIMA : espera);
+    }
+
+    /**
+     * Erro persistido nunca carrega PII de mensagens de exceção: e-mails são
+     * mascarados e o texto é truncado — a fila é trilha operacional, não dossier.
+     */
+    private static String sanitizar(String erro) {
+        String mascarado = erro.replaceAll("[\\w.+-]+@[\\w-]+\\.[\\w.]+", "***@***");
+        return mascarado.substring(0, Math.min(mascarado.length(), 2000));
     }
 
     public UUID getId() {

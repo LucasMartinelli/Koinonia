@@ -3,6 +3,7 @@ package org.koinonia.grupos.internal.web;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -55,10 +56,11 @@ public class GruposController {
         return gruposService.participacoesDoGrupo(grupoId).stream().map(ParticipacaoResposta::de).toList();
     }
 
-    public record CriarGrupoRequisicao(@NotNull UUID unidadeId, @NotBlank String tipo, @NotBlank String nome) {
+    public record CriarGrupoRequisicao(@NotNull UUID unidadeId, @NotBlank @Size(max = 60) String tipo,
+                                       @NotBlank @Size(max = 200) String nome) {
     }
 
-    public record NovaParticipacaoRequisicao(@NotNull UUID pessoaId, @NotBlank String funcao,
+    public record NovaParticipacaoRequisicao(@NotNull UUID pessoaId, @NotBlank @Size(max = 20) String funcao,
                                              @NotNull LocalDate inicioVigencia) {
     }
 

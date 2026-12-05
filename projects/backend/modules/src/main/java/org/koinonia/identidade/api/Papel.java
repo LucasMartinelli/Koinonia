@@ -20,5 +20,11 @@ public enum Papel {
     /** Participante comum — ações de autoatendimento não exigem concessão. */
     MEMBRO,
     /** Suporte operacional: concessão individual, temporária e auditável (D-0007). */
-    SUPORTE
+    SUPORTE;
+
+    /** Papéis privilegiados exigem evidência de segundo fator antes do uso operacional. */
+    public boolean privilegiado() {
+        return this == SECRETARIA || this == DIRIGENTE || this == TESOUREIRO
+                || this == ADMINISTRACAO || this == SUPORTE;
+    }
 }

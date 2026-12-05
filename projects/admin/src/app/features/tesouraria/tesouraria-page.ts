@@ -1,31 +1,33 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe, PercentPipe } from '@angular/common';
+import {DatePipe, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
+import { TesourariaRepository } from '../../core/data/tesouraria.repository';
 import { TransactionItem } from '../../core/models';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
 import { StepUpService } from '../../core/stepup/step-up.service';
 import { PrestacaoContas } from '../../core/models';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
+import { StatusSeverityPipe } from '../../shared/pipes/status-severity.pipe';
+import { BrlCentavosPipe } from '../../shared/pipes/brl-centavos.pipe';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
+import { inputValue } from '../../shared/input-value';
 
 @Component({
   selector: 'app-tesouraria-page',
-  imports: [CurrencyPipe, DatePipe, PercentPipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
+  imports: [DatePipe, PercentPipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent, StatusSeverityPipe, BrlCentavosPipe, KoPageHeaderComponent],
   template: `
-    <div class="page-header">
-      <div><h1>{{ title() }}</h1><p>Gestão financeira com lançamentos, conciliação e prestação de contas.</p></div>
+    <ko-page-header [title]="title()" description="Gestão financeira com lançamentos, conciliação e prestação de contas.">
       @if (view() === 'lancamentos') {
-        <div class="header-actions">
-          <ko-button label="Novo repasse" appearance="text" (clicked)="openRepasse()" />
-          <ko-button label="Novo lançamento" appearance="outlined" (clicked)="openCreate()" />
-        </div>
+        <ko-button label="Novo repasse" appearance="text" (clicked)="openRepasse()" />
+        <ko-button label="Novo lançamento" appearance="outlined" (clicked)="openCreate()" />
       }
-    </div>
+    </ko-page-header>
 
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
 
     <div class="filters" aria-label="Seções da tesouraria">
       <a routerLink="/gestao/tesouraria/painel" class="filter-link" [class.filter-link--active]="view() === 'painel'">Painel</a>
@@ -35,9 +37,9 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
 
     @if (view() === 'painel') {
       <section class="metric-grid">
-        <article class="metric-card metric-card--hero"><strong>{{ money(saldo()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saldo consolidado</span><small>sem repasses internos ou estornados</small></article>
-        <article class="metric-card"><strong>{{ money(entradas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Entradas</span><small>sem repasses internos ou estornados</small></article>
-        <article class="metric-card"><strong>{{ money(saidas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saídas</span><small>despesas operacionais</small></article>
+        <article class="metric-card metric-card--hero"><strong>{{ saldo() | brlCentavos }}</strong><span>Saldo consolidado</span><small>sem repasses internos ou estornados</small></article>
+        <article class="metric-card"><strong>{{ entradas() | brlCentavos }}</strong><span>Entradas</span><small>sem repasses internos ou estornados</small></article>
+        <article class="metric-card"><strong>{{ saidas() | brlCentavos }}</strong><span>Saídas</span><small>despesas operacionais</small></article>
         <article class="metric-card"><strong>{{ completude() | percent:'1.0-0' }}</strong><span>Conciliação</span><small>{{ pendentes() }} pendente(s) de {{ elegiveis().length }} lançamento(s)</small></article>
       </section>
       <section class="panel"><header class="panel__header"><h2>O que exige atenção</h2></header><div class="panel__body">
@@ -51,19 +53,19 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
     } @else if (view() === 'lancamentos') {
       <div class="filters" aria-label="Filtros de lançamentos">
         <label class="filter-field">Período
-          <select [value]="period()" (change)="period.set($any($event.target).value)">
+          <select [value]="period()" (change)="period.set(inputValue($event))">
             <option value="todos">Todos</option>
             <option value="2026-12">Dezembro/2026</option>
             <option value="2026-11">Novembro/2026</option>
           </select>
         </label>
         <label class="filter-field">Categoria
-          <select [value]="category()" (change)="category.set($any($event.target).value)">
+          <select [value]="category()" (change)="category.set(inputValue($event))">
             <option value="todas">Todas</option>
             @for (category of categories(); track category) { <option [value]="category">{{ category }}</option> }
           </select>
         </label>
-        <span class="muted">{{ filteredTransactions().length }} de {{ data.transactions().length }} lançamentos</span>
+        <span class="muted">{{ filteredTransactions().length }} de {{ tesouraria.transactions().length }} lançamentos</span>
       </div>
       <section class="panel table-scroll">
         <table class="dense-table">
@@ -71,13 +73,13 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           <tbody>
             @for (tx of filteredTransactions(); track tx.id) {
               <tr>
-                <td class="mono">{{ tx.id }}</td><td class="mono">{{ tx.data | date:'dd/MM/yyyy' }}</td><td><strong>{{ tx.descricao }}</strong></td><td>{{ tx.categoria }}</td><td>{{ data.unitName(tx.unidadeId) }}</td>
-                <td><ko-tag [value]="tx.status" [severity]="tx.status === 'conciliado' ? 'success' : tx.status === 'estornado' ? 'secondary' : 'warn'" /></td>
-                <td class="num" [style.color]="tx.status === 'estornado' ? 'var(--color-text-secondary)' : tx.tipo === 'saida' ? 'var(--color-status-danger)' : 'var(--color-status-success)'">{{ tx.tipo === 'saida' ? '−' : '+' }}{{ money(tx.valorCentavos) | currency:'BRL':'symbol':'1.2-2' }}</td>
+                <td class="mono">{{ tx.id }}</td><td class="mono">{{ tx.data | date:'dd/MM/yyyy' }}</td><td><strong>{{ tx.descricao }}</strong></td><td>{{ tx.categoria }}</td><td>{{ base.unitName(tx.unidadeId) }}</td>
+                <td><ko-tag [value]="tx.status" [severity]="tx.status | statusSeverity" /></td>
+                <td class="num" [style.color]="tx.status === 'estornado' ? 'var(--color-text-secondary)' : tx.tipo === 'saida' ? 'var(--color-status-danger)' : 'var(--color-status-success)'">{{ tx.tipo === 'saida' ? '−' : '+' }}{{ tx.valorCentavos | brlCentavos }}</td>
                 <td class="row-actions">
                   <ko-button label="Editar" size="small" appearance="text" [disabled]="tx.status === 'estornado' || tx.movimentoInterno || !context.can('tesouraria:lancar')" (clicked)="openEdit(tx)" />
-                  <ko-button label="Confirmar" size="small" appearance="text" [disabled]="tx.status !== 'pendente' || !context.can('tesouraria:confirmar')" (clicked)="data.confirmTransaction(tx.id)" />
-                  <ko-button label="Estornar" size="small" appearance="text" severity="danger" [disabled]="tx.status === 'estornado' || !context.can('tesouraria:estornar')" (clicked)="data.reverseTransaction(tx.id)" />
+                  <ko-button label="Confirmar" size="small" appearance="text" [disabled]="tx.status !== 'pendente' || !context.can('tesouraria:confirmar')" (clicked)="tesouraria.confirmTransaction(tx.id)" />
+                  <ko-button label="Estornar" size="small" appearance="text" severity="danger" [disabled]="tx.status === 'estornado' || !context.can('tesouraria:estornar')" (clicked)="tesouraria.reverseTransaction(tx.id)" />
                 </td>
               </tr>
             } @empty {
@@ -88,8 +90,8 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
       </section>
     } @else {
       <section class="metric-grid">
-        <article class="metric-card"><strong>{{ money(entradas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Entradas</span><small>transferências internas separadas</small></article>
-        <article class="metric-card"><strong>{{ money(saidas()) | currency:'BRL':'symbol':'1.2-2' }}</strong><span>Saídas</span><small>competência atual</small></article>
+        <article class="metric-card"><strong>{{ entradas() | brlCentavos }}</strong><span>Entradas</span><small>transferências internas separadas</small></article>
+        <article class="metric-card"><strong>{{ saidas() | brlCentavos }}</strong><span>Saídas</span><small>competência atual</small></article>
         <article class="metric-card"><strong>{{ pendentes() }}</strong><span>Pendências de conciliação</span><small>bloqueiam o fechamento</small></article>
         <article class="metric-card"><strong>{{ completude() | percent:'1.0-0' }}</strong><span>Conciliação</span><small>percentual de lançamentos conciliados</small></article>
       </section>
@@ -100,21 +102,21 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           <tbody>
             @for (row of prestacaoPorUnidade(); track row.unidadeId) {
               <tr>
-                <td><strong>{{ data.unitName(row.unidadeId) }}</strong></td>
+                <td><strong>{{ base.unitName(row.unidadeId) }}</strong></td>
                 <td class="num">{{ row.total }}</td>
                 <td class="num">{{ row.pendentes }}</td>
                 <td class="num">@if (row.total > 0) { {{ row.completude | percent:'1.0-0' }} } @else { — }</td>
                 <td>
                   @if (row.prestacao; as pc) {
-                    <ko-tag [value]="pc.status" [severity]="pc.status === 'homologada' ? 'success' : pc.status === 'enviada' ? 'info' : 'warn'" />
+                    <ko-tag [value]="pc.status" [severity]="pc.status | statusSeverity" />
                   } @else {
                     <ko-tag value="sem lançamentos" severity="secondary" />
                   }
                 </td>
                 <td class="row-actions">
                   @if (row.prestacao; as pc) {
-                    <ko-button label="Fechar" size="small" appearance="text" [disabled]="!['aberta','devolvida','reaberta'].includes(pc.status) || row.pendentes > 0 || !context.can('tesouraria:confirmar')" (clicked)="data.closePrestacao(pc.id)" />
-                    <ko-button label="Reabrir" size="small" appearance="text" [disabled]="pc.status !== 'devolvida' || !context.can('tesouraria:confirmar')" (clicked)="data.reopenPrestacao(pc.id)" />
+                    <ko-button label="Fechar" size="small" appearance="text" [disabled]="!['aberta','devolvida','reaberta'].includes(pc.status) || row.pendentes > 0 || !context.can('tesouraria:confirmar')" (clicked)="tesouraria.closePrestacao(pc.id)" />
+                    <ko-button label="Reabrir" size="small" appearance="text" [disabled]="pc.status !== 'devolvida' || !context.can('tesouraria:confirmar')" (clicked)="tesouraria.reopenPrestacao(pc.id)" />
                     <ko-button label="Homologar" size="small" appearance="text" [disabled]="pc.status !== 'enviada' || !context.can('tesouraria:homologar')" (clicked)="homologarComStepUp(pc)" />
                     <ko-button label="Devolver" size="small" appearance="text" severity="danger" [disabled]="pc.status !== 'enviada' || !context.can('tesouraria:homologar')" (clicked)="devolverPrestacao(pc)" />
                   }
@@ -182,8 +184,10 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TesourariaPage {
+  readonly inputValue = inputValue;
   readonly view = input('painel');
-  readonly data = inject(GestaoDataRepository);
+  readonly base = inject(GestaoBaseRepository);
+  readonly tesouraria = inject(TesourariaRepository);
   private readonly stepup = inject(StepUpService);
   readonly context = inject(AppContextService);
   readonly newOpen = signal(false);
@@ -207,7 +211,7 @@ export class TesourariaPage {
   });
 
   readonly title = computed(() => ({ painel: 'Tesouraria — painel', lancamentos: 'Tesouraria — lançamentos' } as Record<string,string>)[this.view()] ?? 'Tesouraria — prestação de contas');
-  readonly elegiveis = computed(() => this.data.transactions().filter(t => t.status !== 'estornado'));
+  readonly elegiveis = computed(() => this.tesouraria.transactions().filter(t => t.status !== 'estornado'));
   readonly entradas = computed(() => this.elegiveis().filter(t => t.tipo === 'entrada' && !t.movimentoInterno).reduce((s,t) => s + t.valorCentavos, 0));
   readonly saidas = computed(() => this.elegiveis().filter(t => t.tipo === 'saida' && !t.movimentoInterno).reduce((s,t) => s + t.valorCentavos, 0));
   readonly saldo = computed(() => this.entradas() - this.saidas());
@@ -216,8 +220,8 @@ export class TesourariaPage {
     const total = this.elegiveis().length;
     return total === 0 ? 0 : this.elegiveis().filter(t => t.status === 'conciliado').length / total;
   });
-  readonly categories = computed(() => [...new Set(this.data.transactions().map(t => t.categoria))].sort());
-  readonly competenciaPrestacao = computed(() => [...new Set(this.data.prestacoes().map(item => item.competencia ?? item.periodo))].sort().join(', ') || 'sem competência');
+  readonly categories = computed(() => [...new Set(this.tesouraria.transactions().map(t => t.categoria))].sort());
+  readonly competenciaPrestacao = computed(() => [...new Set(this.tesouraria.prestacoes().map(item => item.competencia ?? item.periodo))].sort().join(', ') || 'sem competência');
 
   readonly formTipo = signal<'entrada' | 'saida'>('entrada');
   readonly repasseOrigemId = signal('setor-norte');
@@ -231,7 +235,7 @@ export class TesourariaPage {
   readonly filteredTransactions = computed(() => {
     const period = this.period();
     const category = this.category();
-    return this.data.transactions().filter(tx =>
+    return this.tesouraria.transactions().filter(tx =>
       (period === 'todos' || tx.data.startsWith(period)) &&
       (category === 'todas' || tx.categoria === category)
     );
@@ -247,30 +251,27 @@ export class TesourariaPage {
       if (tx.status === 'conciliado') row.conciliados += 1;
       stats.set(key, row);
     }
-    return this.data.prestacoes().map(pc => {
+    return this.tesouraria.prestacoes().map(pc => {
       const stat = stats.get(`${pc.unidadeId}|${pc.periodo}`) ?? { total: 0, pendentes: 0, conciliados: 0 };
       const completude = stat.total === 0 ? 0 : stat.conciliados / stat.total;
       return { unidadeId: pc.unidadeId, ...stat, completude, prestacao: pc };
     }).sort((a, b) => a.unidadeId.localeCompare(b.unidadeId));
   });
 
-  money(valorCentavos: number): number {
-    return valorCentavos / 100;
-  }
 
   devolverPrestacao(pc: PrestacaoContas): void {
-    this.data.returnPrestacao(pc.id, 'Ajuste solicitado pela homologação.');
+    this.tesouraria.returnPrestacao(pc.id, 'Ajuste solicitado pela homologação.');
   }
 
   constructor() {
-    this.form.controls.tipo.valueChanges.subscribe(tipo => {
+    this.form.controls.tipo.valueChanges.pipe(takeUntilDestroyed()).subscribe(tipo => {
       this.formTipo.set(tipo);
       const list = this.categoriesByType[tipo];
       if (!list.includes(this.form.controls.categoria.value)) {
         this.form.controls.categoria.setValue(list[0]);
       }
     });
-    this.repasseOrigem.valueChanges.subscribe(value => {
+    this.repasseOrigem.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
       this.repasseOrigemId.set(value);
       this.repasseDestino.setValue('');
     });
@@ -291,14 +292,14 @@ export class TesourariaPage {
       this.repasseValor.markAsTouched();
       return;
     }
-    this.data.createRepasse({ origemId: this.repasseOrigem.value, destinoId: this.repasseDestino.value, valorCentavos: Math.round(this.repasseValor.value * 100) });
+    this.tesouraria.createRepasse({ origemId: this.repasseOrigem.value, destinoId: this.repasseDestino.value, valorCentavos: Math.round(this.repasseValor.value * 100) });
     this.repasseOpen.set(false);
   }
 
   homologarComStepUp(pc: PrestacaoContas): void {
     this.stepup.require(
-      `Homologar a prestação de contas de ${this.data.unitName(pc.unidadeId)} (${pc.id})`,
-      () => this.data.homologatePrestacao(pc.id)
+      `Homologar a prestação de contas de ${this.base.unitName(pc.unidadeId)} (${pc.id})`,
+      () => this.tesouraria.homologatePrestacao(pc.id)
     );
   }
 
@@ -326,9 +327,9 @@ export class TesourariaPage {
     }
     const editing = this.editingId();
     if (editing) {
-      this.data.updateTransaction(editing, { descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, valorCentavos: Math.round(this.form.controls.valor.value * 100) });
+      this.tesouraria.updateTransaction(editing, { descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, valorCentavos: Math.round(this.form.controls.valor.value * 100) });
     } else {
-      this.data.createTransaction({ descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, tipo: this.form.controls.tipo.value, valorCentavos: Math.round(this.form.controls.valor.value * 100), unidadeId: this.form.controls.unidadeId.value });
+      this.tesouraria.createTransaction({ descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, tipo: this.form.controls.tipo.value, valorCentavos: Math.round(this.form.controls.valor.value * 100), unidadeId: this.form.controls.unidadeId.value });
     }
     this.editingId.set(null);
     this.newOpen.set(false);

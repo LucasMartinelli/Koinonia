@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../shared/app_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../mock/repositories.dart';
+import '../shared/error_copy.dart';
 import 'scale_carousel_card.dart';
 import 'staggered_entrance.dart';
 
@@ -29,10 +30,12 @@ class ServingScreen extends ConsumerWidget {
             KdsAgendaCardSkeleton(),
           ],
         ),
-        error: (_, _) => KdsEmptyState(
+        error: (error, _) => KdsEmptyState(
           title: l10n.servingUnavailableTitle,
-          message: l10n.servingConnectionError,
+          message: errorMessageFor(l10n, error, l10n.scalesLoadError),
           icon: AppIcons.handHeart,
+          actionLabel: l10n.commonRetry,
+          onAction: () => ref.invalidate(myScalesProvider),
         ),
         data: (items) {
           if (items.isEmpty) {

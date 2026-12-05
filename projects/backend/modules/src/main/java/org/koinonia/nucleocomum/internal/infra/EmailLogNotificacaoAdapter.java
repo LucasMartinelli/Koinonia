@@ -28,6 +28,20 @@ public class EmailLogNotificacaoAdapter implements NotificacaoPort {
         if (falhar) {
             throw new IllegalStateException("Falha de envio simulada (koinonia.notificacao.email.falhar=true)");
         }
-        log.info("e-mail registrado (adapter de log) — destinatário: {}, assunto: {}", destinatario, assunto);
+        // destinatário mascarado: logs são trilha operacional agregada e costumam
+        // ir para serviços de terceiros — PII em claro não pode repousar neles
+        log.info("e-mail registrado (adapter de log) — destinatário: {}, assunto: {}",
+                mascarar(destinatario), assunto);
+    }
+
+    private static String mascarar(String email) {
+        if (email == null) {
+            return "-";
+        }
+        int arroba = email.indexOf('@');
+        if (arroba <= 1) {
+            return "***";
+        }
+        return email.charAt(0) + "***@" + email.substring(arroba + 1);
     }
 }

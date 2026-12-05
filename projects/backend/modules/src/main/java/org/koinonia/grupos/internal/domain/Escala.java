@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 
 /**
@@ -68,14 +69,14 @@ public class Escala {
 
     public void publicar() {
         if (!RASCUNHO.equals(status)) {
-            throw ErroDominio.conflito("Somente escalas em rascunho podem ser publicadas");
+            throw ErroDominio.de(CodigoErro.ESCALA_FORA_DE_RASCUNHO);
         }
         this.status = PUBLICADA;
     }
 
     public void exigirEditavel() {
         if (!RASCUNHO.equals(status)) {
-            throw ErroDominio.conflito("Atribuições só podem mudar com a escala em rascunho");
+            throw ErroDominio.de(CodigoErro.ESCALA_FORA_DE_RASCUNHO);
         }
     }
 

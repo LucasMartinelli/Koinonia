@@ -8,6 +8,7 @@ import '../mock/mock_data.dart';
 import '../../main.dart';
 import '../mock/scale_confirmation.dart';
 import '../mock/repositories.dart';
+import '../shared/error_copy.dart';
 
 /// Perfil pessoal e controles do protótipo. A identidade visual é editorial;
 /// os controles de demonstração ficam agrupados sem parecer configuração de ERP.
@@ -58,6 +59,16 @@ class ProfileScreen extends ConsumerWidget {
                   value: simulateFailure,
                   onChanged: (_) =>
                       ref.read(simulateFailureProvider.notifier).toggle(),
+                ),
+              ),
+              _SettingsRow(
+                icon: AppIcons.wifiSlash,
+                title: l10n.profileSimulateOfflineTitle,
+                subtitle: l10n.profileSimulateOfflineSubtitle,
+                trailing: KdsSwitch(
+                  value: ref.watch(simulateOfflineProvider),
+                  onChanged: (_) =>
+                      ref.read(simulateOfflineProvider.notifier).toggle(),
                 ),
               ),
             ],
@@ -139,9 +150,8 @@ class ProfileScreen extends ConsumerWidget {
     final unitIds = <String>{
       for (final concession in session.activeConcessions) concession.unitId,
     }.toList();
-    showModalBottomSheet<void>(
+    showKdsSheet<void>(
       context: context,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(KdsSpacingValues.s5),
@@ -176,9 +186,8 @@ class ProfileScreen extends ConsumerWidget {
 
   void _showPersonaPicker(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
+    showKdsSheet<void>(
       context: context,
-      showDragHandle: true,
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(KdsSpacingValues.s5),
@@ -232,7 +241,7 @@ class _MembershipCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final inverse = colors.onInverseSurface;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(32),
+      borderRadius: BorderRadius.circular(28),
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -257,8 +266,11 @@ class _MembershipCard extends StatelessWidget {
                         width: 58,
                         height: 72,
                         decoration: BoxDecoration(
-                          color: inverse.withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(20),
+                          color: inverse.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: inverse.withValues(alpha: 0.16),
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
@@ -275,6 +287,15 @@ class _MembershipCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Container(
+                              width: 30,
+                              height: 3,
+                              margin: const EdgeInsets.only(bottom: 8),
+                              decoration: BoxDecoration(
+                                color: kds.brandAccent,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
                             Text(
                               personaLabel.toUpperCase(),
                               style: Theme.of(context).textTheme.labelSmall
@@ -333,12 +354,13 @@ class _ConcessionsGroup extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: kds.surfaceMuted,
-        borderRadius: BorderRadius.circular(24),
+        color: Kds.surfaceRaised(context),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: kds.borderSubtle.withValues(alpha: 0.56)),
       ),
       child: concessions.isEmpty
           ? Text(
-              '—',
+              AppLocalizations.of(context).profileConcessionsEmpty,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: kds.textSecondary),
             )
@@ -397,15 +419,23 @@ class _SecretarialRequestsGroup extends ConsumerWidget {
     final requests = ref.watch(secretarialRequestsProvider);
     return requests.when(
       loading: () => const KdsSkeleton(height: 92),
-      error: (_, _) => KdsNotice(
+      error: (error, _) => KdsNotice(
         flavor: KdsNoticeFlavor.danger,
-        message: l10n.servingConnectionError,
+        message: errorMessageFor(
+          l10n,
+          error,
+          l10n.secretarialUnavailableMessage,
+        ),
+        actionLabel: l10n.commonRetry,
+        onAction: () => ref.invalidate(secretarialRequestsProvider),
       ),
       data: (items) => Container(
         decoration: BoxDecoration(
-          color: kds.surfaceMuted,
-          borderRadius: BorderRadius.circular(24),
+          color: Kds.surfaceRaised(context),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: kds.borderSubtle.withValues(alpha: 0.56)),
         ),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
             _SettingsRow(
@@ -435,12 +465,35 @@ class _SettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kds = Kds.of(context);
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Kds.of(context).surfaceMuted,
-        borderRadius: BorderRadius.circular(24),
+        color: Kds.surfaceRaised(context),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: kds.borderSubtle.withValues(alpha: 0.56)),
+        boxShadow: [
+          BoxShadow(
+            color: kds.surfaceInverse.withValues(alpha: 0.028),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
-      child: Column(children: children),
+      child: Column(
+        children: [
+          for (var index = 0; index < children.length; index++) ...[
+            if (index > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 52,
+                color: kds.borderSubtle.withValues(alpha: 0.44),
+              ),
+            children[index],
+          ],
+        ],
+      ),
     );
   }
 }
@@ -465,40 +518,52 @@ class _SettingsRow extends StatelessWidget {
     final kds = Kds.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(18),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
-            Container(
-              width: 42,
-              height: 50,
-              decoration: BoxDecoration(
-                color: Kds.interactiveColor(context).withValues(alpha: 0.085),
-                borderRadius: BorderRadius.circular(14),
+            SizedBox(
+              width: 34,
+              child: Icon(
+                icon,
+                size: 21,
+                color: Kds.interactiveColor(context),
               ),
-              alignment: Alignment.center,
-              child: Icon(icon, size: 20, color: Kds.interactiveColor(context)),
             ),
-            const SizedBox(width: 13),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontSize: 15.5,
+                      letterSpacing: -0.15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       subtitle!,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: kds.textSecondary),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: kds.textSecondary,
+                        fontSize: 12.8,
+                        height: 1.28,
+                      ),
                     ),
                   ],
                 ],
               ),
             ),
             trailing ??
-                Icon(AppIcons.caretRight, size: 18, color: kds.textSecondary),
+                Icon(
+                  AppIcons.caretRight,
+                  size: 16,
+                  color: kds.textSecondary.withValues(alpha: 0.76),
+                ),
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:heroine/heroine.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,7 @@ import '../mock/repositories.dart';
 import '../tenant/tenant_config.dart';
 import 'date_format.dart';
 import '../shared/app_icons.dart';
+import '../shared/error_copy.dart';
 import 'scale_carousel_card.dart';
 import 'staggered_entrance.dart';
 
@@ -78,11 +80,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           agenda.when(
             loading: () => const KdsHeroSkeleton(),
-            error: (_, _) => Padding(
+            error: (error, _) => Padding(
               padding: EdgeInsets.all(horizontal),
               child: KdsNotice(
                 flavor: KdsNoticeFlavor.danger,
-                message: l10n.homeAgendaError,
+                message: errorMessageFor(l10n, error, l10n.homeAgendaError),
+                actionLabel: l10n.commonRetry,
+                onAction: () => ref.invalidate(agendaProvider),
               ),
             ),
             data: (items) {
@@ -133,9 +137,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         index: 2,
                         child: scales.when(
                           loading: () => const KdsAgendaCardSkeleton(),
-                          error: (_, _) => KdsNotice(
+                          error: (error, _) => KdsNotice(
                             flavor: KdsNoticeFlavor.danger,
-                            message: l10n.servingConnectionError,
+                            message: errorMessageFor(
+                              l10n,
+                              error,
+                              l10n.scalesLoadError,
+                            ),
+                            actionLabel: l10n.commonRetry,
+                            onAction: () => ref.invalidate(myScalesProvider),
                           ),
                           data: (items) {
                             if (items.isEmpty) {
@@ -168,11 +178,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: EdgeInsets.symmetric(horizontal: horizontal),
                       child: const KdsAgendaCardSkeleton(),
                     ),
-                    error: (_, _) => Padding(
+                    error: (error, _) => Padding(
                       padding: EdgeInsets.symmetric(horizontal: horizontal),
                       child: KdsNotice(
                         flavor: KdsNoticeFlavor.danger,
-                        message: l10n.homeAgendaError,
+                        message: errorMessageFor(
+                          l10n,
+                          error,
+                          l10n.homeAgendaError,
+                        ),
+                        actionLabel: l10n.commonRetry,
+                        onAction: () => ref.invalidate(agendaProvider),
                       ),
                     ),
                     data: (items) {
@@ -203,16 +219,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         notices.when(
                           loading: () => const KdsSkeleton(height: 64),
-                          error: (_, _) => KdsNotice(
+                          error: (error, _) => KdsNotice(
                             flavor: KdsNoticeFlavor.danger,
-                            message: l10n.homeNoticesError,
+                            message: errorMessageFor(
+                              l10n,
+                              error,
+                              l10n.homeNoticesError,
+                            ),
+                            actionLabel: l10n.commonRetry,
+                            onAction: () => ref.invalidate(noticesProvider),
                           ),
-                          data: (items) => Column(
-                            children: [
-                              for (final notice in items.take(2))
-                                _NoticeRow(notice: notice),
-                            ],
-                          ),
+                          data: (items) => items.isEmpty
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    l10n.homeNoticesEmpty,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: Kds.of(context).textSecondary,
+                                        ),
+                                  ),
+                                )
+                              : Column(
+                                  children: [
+                                    for (final notice in items.take(2))
+                                      _NoticeRow(notice: notice),
+                                  ],
+                                ),
                         ),
                       ],
                     ),
@@ -355,7 +390,14 @@ class _HomeChurchLife extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
+    if (items.isEmpty) {
+      return Text(
+        AppLocalizations.of(context).homeChurchLifeEmpty,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: Kds.of(context).textSecondary,
+        ),
+      );
+    }
     final featured = items.where((item) => !_isRoutineItem(item)).firstOrNull;
     final compact = items
         .where((item) => item.id != featured?.id)
@@ -407,8 +449,9 @@ class _FeaturedEventCard extends StatelessWidget {
           '${_kindLabel(l10n, item)}, ${item.title}, ${formatDateLong(item.start)}, ${formatTime(item.start)}, ${item.location ?? item.unitLabel}',
       focusBorderRadius: BorderRadius.circular(18),
       onPressed: () => context.push('/evento/${item.id}?hero=discovery'),
-      child: Hero(
+      child: Heroine(
         tag: 'discovery-event-${item.id}',
+        motion: KdsMotion.springSnappy,
         child: Container(
           height: 154 + scaleBoost * 64,
           clipBehavior: Clip.antiAlias,
@@ -476,7 +519,7 @@ class _FeaturedEventCard extends StatelessWidget {
                           _kindLabel(l10n, item),
                           style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
-                                color: foreground.withValues(alpha: 0.68),
+                                color: kds.textSecondary,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -523,7 +566,7 @@ class _FeaturedEventCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: foreground.withValues(alpha: 0.58),
+                        color: kds.textTertiary,
                         fontSize: 12.5,
                         height: 1.2,
                       ),
@@ -601,7 +644,7 @@ class _CompactEventRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurface.withValues(alpha: 0.64),
+                      color: kds.textSecondary,
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                       height: 1.2,
@@ -613,7 +656,7 @@ class _CompactEventRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurface.withValues(alpha: 0.55),
+                      color: kds.textTertiary,
                       fontSize: 12.5,
                       height: 1.2,
                     ),

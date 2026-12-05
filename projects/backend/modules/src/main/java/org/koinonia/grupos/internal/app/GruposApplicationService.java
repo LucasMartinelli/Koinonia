@@ -1,6 +1,7 @@
 package org.koinonia.grupos.internal.app;
 
 import java.util.List;
+import java.util.Set;
 
 import java.time.LocalDate;
 import java.util.UUID;
@@ -11,6 +12,7 @@ import org.koinonia.identidade.api.Papel;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.grupos.internal.domain.Grupo;
 import org.koinonia.grupos.internal.domain.GrupoRepository;
@@ -45,7 +47,7 @@ public class GruposApplicationService {
     public Grupo criarGrupo(UUID unidadeId, String tipo, String nome) {
         autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         if (tipo == null || tipo.isBlank()) {
-            throw ErroDominio.validacao("Tipo de grupo é obrigatório");
+            throw ErroDominio.validacao("tipo", "tipo de grupo é obrigatório");
         }
         Grupo grupo = grupoRepository.save(new Grupo(unidadeId, tipo, nome));
 
@@ -58,20 +60,20 @@ public class GruposApplicationService {
 
     public Participacao adicionarParticipacao(UUID grupoId, UUID pessoaId, String funcao, LocalDate inicioVigencia) {
         Grupo grupo = grupoRepository.findById(grupoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.GRUPO_NAO_ENCONTRADO));
         exigirGestorDoGrupo(grupo);
         if (!"PARTICIPANTE".equals(funcao) && !"LIDER".equals(funcao)) {
-            throw ErroDominio.validacao("Função deve ser PARTICIPANTE ou LIDER");
+            throw ErroDominio.validacao("funcao", "função deve ser PARTICIPANTE ou LIDER");
         }
         if (inicioVigencia == null) {
-            throw ErroDominio.validacao("Início de vigência é obrigatório");
+            throw ErroDominio.validacao("inicioVigencia", "início de vigência é obrigatório");
         }
         pessoas.consultar(pessoaId);
 
         boolean jaParticipa = participacaoRepository.findByGrupoId(grupoId).stream()
                 .anyMatch(p -> p.getPessoaId().equals(pessoaId) && p.vigenteEm(LocalDate.now()));
         if (jaParticipa) {
-            throw ErroDominio.conflito("A pessoa já possui participação vigente neste grupo");
+            throw ErroDominio.de(CodigoErro.PARTICIPACAO_DUPLICADA);
         }
 
         Participacao participacao = participacaoRepository.save(
@@ -94,34 +96,77 @@ public class GruposApplicationService {
         if (conta.temQualquerConcessaoEm(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO)) {
             return;
         }
+        exigirLiderVigenteDoGrupo(conta, grupo, "gerir");
+    }
+
+    /**
+     * Leitura de um grupo: papéis operacionais da unidade (secretaria, administração,
+     * dirigente) leem qualquer grupo da unidade; LIDER lê somente o grupo que
+     * lidera vigente — participações e respostas de outros grupos não são da sua alçada.
+     */
+    void exigirLeituraDoGrupo(Grupo grupo) {
+        ContaAutenticada conta = autorizacao.contaAtual();
+        if (conta.temQualquerConcessaoEm(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO,
+                Papel.DIRIGENTE)) {
+            return;
+        }
+        exigirLiderVigenteDoGrupo(conta, grupo, "ler");
+    }
+
+    private void exigirLiderVigenteDoGrupo(ContaAutenticada conta, Grupo grupo, String operacao) {
         if (!conta.temQualquerConcessaoEm(grupo.getUnidadeId(), Papel.LIDER)) {
-            throw ErroDominio.naoAutorizado("A conta não possui concessão vigente para gerir este grupo");
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO,
+                    "A conta não possui concessão vigente para " + operacao + " este grupo");
         }
         if (conta.pessoaId() == null) {
-            throw ErroDominio.naoAutorizado("A conta não está vinculada a uma pessoa cadastrada");
+            throw ErroDominio.de(CodigoErro.CONTA_SEM_PESSOA);
         }
-        boolean liderDoGrupo = participacaoRepository.findByGrupoId(grupo.getId()).stream()
-                .anyMatch(p -> p.getPessoaId().equals(conta.pessoaId()) && "LIDER".equals(p.getFuncao())
+        if (!ehLiderVigente(grupo.getId(), conta.pessoaId())) {
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO, "A conta não é líder vigente deste grupo");
+        }
+    }
+
+    private boolean ehLiderVigente(UUID grupoId, UUID pessoaId) {
+        return participacaoRepository.findByGrupoId(grupoId).stream()
+                .anyMatch(p -> p.getPessoaId().equals(pessoaId) && "LIDER".equals(p.getFuncao())
                         && p.vigenteEm(LocalDate.now()));
-        if (!liderDoGrupo) {
-            throw ErroDominio.naoAutorizado("A conta não é líder vigente deste grupo");
-        }
     }
 
     // ---------- leituras autorizadas (controllers não tocam repositórios) ----------
 
+    /**
+     * Papéis operacionais veem todos os grupos da unidade. LIDER vê apenas os
+     * grupos que lidera vigente — a listagem nunca expõe estrutura além da alçada.
+     */
     @Transactional(readOnly = true)
     public List<Grupo> listarDaUnidade(UUID unidadeId) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE, Papel.LIDER);
-        return grupoRepository.findByUnidadeIdOrderByNome(unidadeId);
+        ContaAutenticada conta = autorizacao.contaAtual();
+        if (conta.temQualquerConcessaoEm(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE)) {
+            return grupoRepository.findByUnidadeIdOrderByNome(unidadeId);
+        }
+        if (!conta.temQualquerConcessaoEm(unidadeId, Papel.LIDER)) {
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO,
+                    "A conta não possui concessão vigente para listar grupos desta unidade");
+        }
+        if (conta.pessoaId() == null) {
+            return List.of();
+        }
+        LocalDate hoje = LocalDate.now();
+        Set<UUID> gruposLiderados = participacaoRepository.findByPessoaId(conta.pessoaId()).stream()
+                .filter(p -> "LIDER".equals(p.getFuncao()) && p.vigenteEm(hoje))
+                .map(Participacao::getGrupoId)
+                .collect(java.util.stream.Collectors.toSet());
+        return grupoRepository.findAllById(gruposLiderados).stream()
+                .filter(g -> g.getUnidadeId().equals(unidadeId))
+                .sorted(java.util.Comparator.comparing(Grupo::getNome))
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<Participacao> participacoesDoGrupo(UUID grupoId) {
         Grupo grupo = grupoRepository.findById(grupoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
-        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
-                Papel.LIDER);
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.GRUPO_NAO_ENCONTRADO));
+        exigirLeituraDoGrupo(grupo);
         return participacaoRepository.findByGrupoId(grupoId);
     }
 }

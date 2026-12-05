@@ -82,17 +82,17 @@ test.describe('jornadas do backoffice mockado', () => {
 
   test('7.5 — administração concede com prévia de menu e registra trilha', async ({ page }) => {
     await page.goto('/gestao/estrutura/acessos');
-    await page.getByRole('button', { name: 'Conceder acesso' }).click();
+    await page.getByRole('button', { name: 'Conceder papel' }).click();
 
     await page.locator('#grant-person').selectOption('P-0001');
-    await page.locator('#grant-role').selectOption('Tesouraria local');
+    await page.locator('#grant-role').selectOption('TESOUREIRO');
 
     const preview = page.locator('.preview');
     await expect(preview.getByText('Tesouraria', { exact: true })).toBeVisible();
     await expect(preview.getByText(/Cargo eclesiástico declarado:/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Confirmar concessão' }).click();
-    await expect(page.getByText('Verificação adicional')).toBeVisible();
+    await expect(page.getByText('Confirmo minha identidade')).toBeVisible();
     await page.getByText('Confirmo minha identidade').click();
     await page.getByRole('button', { name: 'Confirmar e executar' }).click();
     await expect(page.getByText(/Acesso AC-.* concedido/).first()).toBeVisible();
@@ -100,6 +100,8 @@ test.describe('jornadas do backoffice mockado', () => {
 
     const grantRow = page.locator('tbody tr', { hasText: 'Maria Fernanda Ribeiro' }).first();
     await grantRow.getByRole('button', { name: 'Revogar' }).click();
+    await page.getByText('Confirmo minha identidade').click();
+    await page.getByRole('button', { name: 'Confirmar e executar' }).click();
     await expect(page.locator('.audit-event', { hasText: 'Revogação de acesso' })).toBeVisible();
   });
 });

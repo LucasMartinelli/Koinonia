@@ -12,6 +12,9 @@ public record ContaAutenticada(UUID contaId, UUID pessoaId, String email, boolea
                                List<ConcessaoInfo> concessoes) {
 
     public boolean temConcessao(Papel papel, UUID unidadeId) {
+        if (papel.privilegiado() && !segundoFator) {
+            return false;
+        }
         return concessoes.stream().anyMatch(c -> c.papel() == papel && c.unidadeId().equals(unidadeId));
     }
 

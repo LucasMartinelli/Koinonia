@@ -2,6 +2,35 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'mock_data.dart';
 
+/// Falhas tipadas do contrato de dados. A UI usa o tipo para diferenciar a
+/// copy e a recuperação — nunca descarta o erro original sem classificá-lo.
+sealed class AppFailure implements Exception {
+  const AppFailure();
+}
+
+/// O dispositivo não alcançou o servidor: orientar o usuário a checar a rede.
+final class OfflineFailure extends AppFailure {
+  const OfflineFailure();
+}
+
+/// O servidor respondeu com erro ou a requisição não completou por outra causa.
+final class ServerFailure extends AppFailure {
+  const ServerFailure();
+}
+
+/// Interruptor de demonstração: simula o dispositivo sem conexão. As
+/// leituras e escritas mockadas passam a lançar [OfflineFailure], tornando
+/// todos os estados de erro alcançáveis e testáveis no protótipo.
+final simulateOfflineProvider = NotifierProvider<_SimulateOffline, bool>(
+  _SimulateOffline.new,
+);
+
+class _SimulateOffline extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void toggle() => state = !state;
+}
+
 /// Contratos de leitura/escrita do protótipo. Quando houver backend real, estas
 /// interfaces viram a fronteira — a UI nunca fala com fixtures diretamente.
 abstract interface class AgendaRepository {
@@ -35,8 +64,14 @@ abstract interface class SecretarialRepository {
 
 /// Implementações mockadas com latência artificial para exercitar skeletons.
 class MockAgendaRepository implements AgendaRepository {
+  MockAgendaRepository([this._ref]);
+
+  final Ref? _ref;
+  bool get _offline => _ref?.read(simulateOfflineProvider) ?? false;
+
   @override
   Future<List<AgendaItem>> upcoming({bool publicOnly = false}) async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 500));
     final items = publicOnly
         ? mockAgenda.where((item) => item.isPublic).toList()
@@ -46,8 +81,14 @@ class MockAgendaRepository implements AgendaRepository {
 }
 
 class MockScalesRepository implements ScalesRepository {
+  MockScalesRepository([this._ref]);
+
+  final Ref? _ref;
+  bool get _offline => _ref?.read(simulateOfflineProvider) ?? false;
+
   @override
   Future<List<ScaleAssignment>> mine() async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return List.of(mockScales)..sort((a, b) => a.start.compareTo(b.start));
   }
@@ -58,6 +99,7 @@ class MockScalesRepository implements ScalesRepository {
     required ScaleResponse response,
     required int expectedVersion,
   }) async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     final index = mockScales.indexWhere((item) => item.id == assignmentId);
     if (index < 0) return ScaleResponseResult.accessDenied;
@@ -84,6 +126,7 @@ class MockScalesRepository implements ScalesRepository {
 
   @override
   Future<void> refreshAssignment(String assignmentId) async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 350));
     final index = mockScales.indexWhere((item) => item.id == assignmentId);
     if (index < 0) return;
@@ -93,16 +136,28 @@ class MockScalesRepository implements ScalesRepository {
 }
 
 class MockGroupsRepository implements GroupsRepository {
+  MockGroupsRepository([this._ref]);
+
+  final Ref? _ref;
+  bool get _offline => _ref?.read(simulateOfflineProvider) ?? false;
+
   @override
   Future<List<Group>> mine() async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 400));
     return List.of(mockGroups);
   }
 }
 
 class MockNoticesRepository implements NoticesRepository {
+  MockNoticesRepository([this._ref]);
+
+  final Ref? _ref;
+  bool get _offline => _ref?.read(simulateOfflineProvider) ?? false;
+
   @override
   Future<List<Notice>> latest() async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 450));
     final now = DateTime.now();
     final visible = mockNotices.where((item) {
@@ -116,6 +171,7 @@ class MockNoticesRepository implements NoticesRepository {
 
   @override
   Future<void> acknowledge(String noticeId) async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 500));
     final index = mockNotices.indexWhere((item) => item.id == noticeId);
     if (index >= 0) {
@@ -125,27 +181,38 @@ class MockNoticesRepository implements NoticesRepository {
 }
 
 class MockSecretarialRepository implements SecretarialRepository {
+  MockSecretarialRepository([this._ref]);
+
+  final Ref? _ref;
+  bool get _offline => _ref?.read(simulateOfflineProvider) ?? false;
+
   @override
   Future<List<SecretarialRequest>> mine() async {
+    if (_offline) throw const OfflineFailure();
     await Future<void>.delayed(const Duration(milliseconds: 350));
     return List.of(mockSecretarialRequests);
   }
 }
 
+/// Sem retentativa automática silenciosa: o padrão do Riverpod 3 esconderia
+/// o erro por até ~25s de loading. O erro surge na hora e cada superfície
+/// decide a recuperação — sempre com ação manual explícita neste protótipo.
+Duration? noAutoRetry(int retryCount, Object error) => null;
+
 final agendaRepositoryProvider = Provider<AgendaRepository>(
-  (ref) => MockAgendaRepository(),
+  (ref) => MockAgendaRepository(ref),
 );
 final scalesRepositoryProvider = Provider<ScalesRepository>(
-  (ref) => MockScalesRepository(),
+  (ref) => MockScalesRepository(ref),
 );
 final groupsRepositoryProvider = Provider<GroupsRepository>(
-  (ref) => MockGroupsRepository(),
+  (ref) => MockGroupsRepository(ref),
 );
 final noticesRepositoryProvider = Provider<NoticesRepository>(
-  (ref) => MockNoticesRepository(),
+  (ref) => MockNoticesRepository(ref),
 );
 final secretarialRepositoryProvider = Provider<SecretarialRepository>(
-  (ref) => MockSecretarialRepository(),
+  (ref) => MockSecretarialRepository(ref),
 );
 
 final agendaProvider = FutureProvider.autoDispose<List<AgendaItem>>((
@@ -192,20 +259,27 @@ final agendaProvider = FutureProvider.autoDispose<List<AgendaItem>>((
         return false;
       })
       .toList(growable: false);
-});
+  },
+  retry: noAutoRetry,
+);
 final publicAgendaProvider = FutureProvider.autoDispose<List<AgendaItem>>(
   (ref) => ref.watch(agendaRepositoryProvider).upcoming(publicOnly: true),
+  retry: noAutoRetry,
 );
 final myScalesProvider = FutureProvider.autoDispose<List<ScaleAssignment>>(
   (ref) => ref.watch(scalesRepositoryProvider).mine(),
+  retry: noAutoRetry,
 );
 final myGroupsProvider = FutureProvider.autoDispose<List<Group>>(
   (ref) => ref.watch(groupsRepositoryProvider).mine(),
+  retry: noAutoRetry,
 );
 final noticesProvider = FutureProvider.autoDispose<List<Notice>>(
   (ref) => ref.watch(noticesRepositoryProvider).latest(),
+  retry: noAutoRetry,
 );
 final secretarialRequestsProvider =
     FutureProvider.autoDispose<List<SecretarialRequest>>(
       (ref) => ref.watch(secretarialRepositoryProvider).mine(),
+      retry: noAutoRetry,
     );

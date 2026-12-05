@@ -2,20 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
+import { SolicitacoesRepository } from '../../core/data/solicitacoes.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { RequestItem } from '../../core/models';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
+import { StatusSeverityPipe } from '../../shared/pipes/status-severity.pipe';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 
 type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
 
 @Component({
   selector: 'app-solicitacoes-page',
-  imports: [DatePipe, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
+  imports: [DatePipe, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent, StatusSeverityPipe, KoPageHeaderComponent],
   template: `
-    <div class="page-header"><div><h1>Solicitações</h1><p>Fila de trâmites da secretaria; transferências exigem aprovação da origem e aceite do destino.</p></div></div>
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
+    <ko-page-header title="Solicitações" description="Fila de trâmites da secretaria; transferências exigem aprovação da origem e aceite do destino." />
 
     <div class="filters" aria-label="Filtro por status">
       @for (option of statusOptions; track option.value) {
@@ -34,17 +36,17 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
               <td class="mono">{{ item.id }}</td>
               <td><strong>{{ item.tipo }}</strong></td>
               <td>{{ item.pessoa }}<br><small class="muted mono">{{ item.pessoaId }}</small></td>
-              <td>{{ data.unitName(item.unidadeId) }}@if (item.destinoId) { <br><small class="muted">destino: {{ data.unitName(item.destinoId) }}</small> }</td>
-              <td><ko-tag [value]="item.etapa === 'aceite-destino' ? item.status + ' · aceite destino' : item.status" [severity]="item.status === 'aprovada' ? 'success' : item.status === 'devolvida' ? 'danger' : 'warn'" /></td>
+              <td>{{ base.unitName(item.unidadeId) }}@if (item.destinoId) { <br><small class="muted">destino: {{ base.unitName(item.destinoId) }}</small> }</td>
+              <td><ko-tag [value]="item.etapa === 'aceite-destino' ? item.status + ' · aceite destino' : item.status" [severity]="item.status | statusSeverity" /></td>
               <td class="mono">{{ item.abertura | date:'dd/MM/yyyy' }}</td>
               <td class="muted">
                 {{ item.detalhe }}
-                @if (item.origemAprovadaPor) { <br><small class="muted">Origem: {{ item.origemAprovadaPor }} · {{ data.unitName(item.origemAprovadaUnidadeId ?? item.unidadeId) }}</small> }
-                @if (item.aceitePor) { <br><small class="muted">Aceite: {{ item.aceitePor }} · {{ data.unitName(item.aceiteUnidadeId ?? item.destinoId ?? item.unidadeId) }}</small> }
+                @if (item.origemAprovadaPor) { <br><small class="muted">Origem: {{ item.origemAprovadaPor }} · {{ base.unitName(item.origemAprovadaUnidadeId ?? item.unidadeId) }}</small> }
+                @if (item.aceitePor) { <br><small class="muted">Aceite: {{ item.aceitePor }} · {{ base.unitName(item.aceiteUnidadeId ?? item.destinoId ?? item.unidadeId) }}</small> }
                 @if (item.devolucao) { <br><small class="devolucao">Devolução: {{ item.devolucao }}</small> }
               </td>
               <td class="row-actions">
-                <ko-button [label]="approveLabel(item)" size="small" appearance="text" [disabled]="item.status !== 'pendente' || !canDecide(item)" (clicked)="data.approveRequest(item.id)" />
+                <ko-button [label]="approveLabel(item)" size="small" appearance="text" [disabled]="item.status !== 'pendente' || !canDecide(item)" (clicked)="solicitacoes.approveRequest(item.id)" />
                 <ko-button label="Devolver" size="small" appearance="text" severity="danger" [disabled]="item.status !== 'pendente' || !canDecide(item)" (clicked)="openReturn(item)" />
               </td>
             </tr>
@@ -79,7 +81,8 @@ type StatusFilter = 'todas' | 'pendente' | 'aprovada' | 'devolvida';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SolicitacoesPage {
-  readonly data = inject(GestaoDataRepository);
+    readonly base = inject(GestaoBaseRepository);
+  readonly solicitacoes = inject(SolicitacoesRepository);
   readonly context = inject(AppContextService);
   readonly statusFilter = signal<StatusFilter>('todas');
   readonly returning = signal<RequestItem | null>(null);
@@ -94,14 +97,14 @@ export class SolicitacoesPage {
   readonly filtered = computed(() => {
     const filter = this.statusFilter();
     const order: Record<RequestItem['status'], number> = { pendente: 0, devolvida: 1, aprovada: 2 };
-    return this.data.requests()
+    return this.solicitacoes.requests()
       .filter(item => filter === 'todas' || item.status === filter)
       .slice()
       .sort((a, b) => order[a.status] - order[b.status] || b.abertura.localeCompare(a.abertura));
   });
 
   countBy(filter: StatusFilter): number {
-    return this.data.requests().filter(item => filter === 'todas' || item.status === filter).length;
+    return this.solicitacoes.requests().filter(item => filter === 'todas' || item.status === filter).length;
   }
 
   approveLabel(item: RequestItem): string {
@@ -128,7 +131,7 @@ export class SolicitacoesPage {
       this.reasonControl.markAsTouched();
       return;
     }
-    this.data.returnRequest(item.id, this.reasonControl.value.trim());
+    this.solicitacoes.returnRequest(item.id, this.reasonControl.value.trim());
     this.returning.set(null);
   }
 }

@@ -1,9 +1,6 @@
-import 'dart:ui' show Size;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:kds/kds.dart';
 import 'package:koinonia_mobile/main.dart';
 import 'package:koinonia_mobile/src/mock/mock_data.dart';
 import 'package:koinonia_mobile/src/mock/repositories.dart';
@@ -64,16 +61,14 @@ void main() {
       expect(find.text('Regente setorial fictício'), findsOneWidget);
       expect(find.text('Louvor regional'), findsWidgets);
 
-      final back = find.byWidgetPredicate(
-        (widget) => widget is KdsPressable && widget.semanticLabel == 'Voltar',
-      );
+      final back = find.byKey(const Key('group-detail-back-button'));
       expect(back, findsOneWidget);
-      // debug temporary
-      print('back rect: ${tester.getRect(back)}');
       await tester.tap(back);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
 
-      expect(find.text('Meus grupos'), findsOneWidget);
+      expect(find.text('Louvor regional'), findsOneWidget);
       final after = tester.getTopLeft(find.text('Louvor regional')).dy;
       expect(
         after,

@@ -217,7 +217,7 @@ class GroupActivityRow extends StatelessWidget {
                           ? kds.statusDanger
                           : kds.textSecondary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11.5,
+                      fontSize: 12,
                       height: 1.15,
                     ),
                   ),
@@ -270,7 +270,7 @@ class GroupActivityRow extends StatelessWidget {
                                       .colorScheme
                                       .onSurface,
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   height: 1.2,
                                 ),
                           ),

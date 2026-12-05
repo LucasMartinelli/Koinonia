@@ -22,6 +22,24 @@ public class AuditoriaImpl implements Auditoria {
     @Transactional(propagation = Propagation.REQUIRED)
     public void registrar(UUID atorContaId, ContextoInstitucional contexto, String acao,
                           String referenciaTipo, UUID referenciaId, ResultadoAuditoria resultado) {
+        persistir(atorContaId, contexto, acao, referenciaTipo, referenciaId, resultado);
+    }
+
+    /**
+     * REQUIRES_NEW deliberado: negações de segurança e tentativas inválidas precisam
+     * existir mesmo quando o negócio termina em erro e rollback. A tabela de auditoria
+     * não compartilha linhas com o negócio, então a transação suspensa não trava.
+     */
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void registrarEventoIndependente(UUID atorContaId, ContextoInstitucional contexto, String acao,
+                                            String referenciaTipo, UUID referenciaId,
+                                            ResultadoAuditoria resultado) {
+        persistir(atorContaId, contexto, acao, referenciaTipo, referenciaId, resultado);
+    }
+
+    private void persistir(UUID atorContaId, ContextoInstitucional contexto, String acao,
+                           String referenciaTipo, UUID referenciaId, ResultadoAuditoria resultado) {
         repository.save(new AuditoriaEvento(
                 contexto == null ? null : contexto.organizacaoId(),
                 atorContaId,

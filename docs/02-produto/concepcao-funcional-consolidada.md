@@ -52,6 +52,8 @@ As notícias exemplificam a estrutura; seus números históricos não são usado
 | **Entidade jurídica / contratante** | Dimensão distinta da organização ministerial; não presumir um CNPJ ou contrato por igreja |
 | **Convenção** | Relação institucional a mapear separadamente; não inserir automaticamente como um nível acima da sede no software |
 
+**Princípio estrutural — toda sede é antes uma igreja local.** Toda unidade da hierarquia, seja de qual nível for, opera os fluxos de igreja local: tem seus próprios grupos congregacionais, EBD com salas e superintendência, estrutura de liderança, pastor(es), secretaria, tesouraria, agenda e avisos. A hierarquia é **aditiva, não excludente**: a Sede Setorial é uma igreja local completa **que adicionalmente** administra as igrejas do seu setor; a Sede do Ministério é uma igreja local completa **que adicionalmente** administra as sedes setoriais. Consequência de desenho: as especificações dos fluxos locais (F03, F09, F11, F26 e demais) valem para toda unidade — o que se especifica por nível é apenas a **camada administrativa acrescentada** (consolidação, trâmites, homologações, definições top-down), nunca uma repetição dos fluxos locais.
+
 ### 2.3 Modelo inicial para o piloto
 
 O modelo operacional inicial é **administração principal → setor → igrejas**, incluindo a Sede Setorial. A Sede Setorial é uma igreja com função adicional de coordenação; não deve gerar dois cadastros da mesma membresia.

@@ -42,33 +42,59 @@ class KdsButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final enabled = onPressed != null && !loading;
 
-    final (background, foreground, border) = switch (variant) {
-      KdsButtonVariant.primary => (colors.primary, colors.onPrimary, null),
-      KdsButtonVariant.accent => (kds.brandAccent, kds.textOnAccent, null),
-      KdsButtonVariant.warm => (kds.brandActionWarm, kds.textOnAccent, null),
-      KdsButtonVariant.secondary => (
-        Kds.interactiveColor(context).withValues(alpha: 0.10),
-        Kds.interactiveColor(context),
-        Border.all(
-          color: Kds.interactiveColor(context).withValues(alpha: 0.22),
-        ),
-      ),
-      KdsButtonVariant.text => (
-        null,
-        colors.onSurface.withValues(alpha: 0.76),
-        null,
-      ),
+    final interactive = Kds.interactiveColor(context);
+    final filled = switch (variant) {
+      KdsButtonVariant.primary ||
+      KdsButtonVariant.accent ||
+      KdsButtonVariant.warm => true,
+      _ => false,
     };
+    final baseFill = switch (variant) {
+      KdsButtonVariant.primary => colors.primary,
+      KdsButtonVariant.accent => kds.brandAccent,
+      KdsButtonVariant.warm => kds.brandActionWarm,
+      KdsButtonVariant.secondary => Kds.surfaceRaised(context),
+      KdsButtonVariant.text => null,
+    };
+    final foreground = switch (variant) {
+      KdsButtonVariant.primary => colors.onPrimary,
+      KdsButtonVariant.accent => kds.textOnAccent,
+      KdsButtonVariant.warm => kds.textOnAccent,
+      KdsButtonVariant.secondary => interactive,
+      KdsButtonVariant.text => colors.onSurface.withValues(alpha: 0.76),
+    };
+    final border = switch (variant) {
+      KdsButtonVariant.primary ||
+      KdsButtonVariant.accent ||
+      KdsButtonVariant.warm => Border.all(
+        color: Colors.white.withValues(alpha: 0.10),
+      ),
+      KdsButtonVariant.secondary => Border.all(
+        color: interactive.withValues(alpha: 0.15),
+      ),
+      KdsButtonVariant.text => null,
+    };
+    final gradient = !filled || baseFill == null
+        ? null
+        : LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.lerp(baseFill, Colors.white, 0.045)!,
+              Color.lerp(baseFill, colors.scrim, 0.075)!,
+            ],
+          );
 
     final disabledBackground = variant == KdsButtonVariant.text
         ? null
         : kds.surfaceMuted;
     final disabledForeground = kds.textSecondary.withValues(alpha: 0.62);
-    final radius = BorderRadius.circular(kds.radiusButton + 5);
+    final radius = BorderRadius.circular(compact ? 12 : 14);
     final textStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
       fontSize: compact ? 14 : 15,
       height: 1.1,
-      letterSpacing: -0.1,
+      letterSpacing: -0.12,
+      fontWeight: FontWeight.w800,
       color: enabled ? foreground : disabledForeground,
     );
 
@@ -76,35 +102,37 @@ class KdsButton extends StatelessWidget {
       duration: KdsMotion.fast,
       curve: KdsMotion.standardCurve,
       width: expand ? double.infinity : null,
-      constraints: BoxConstraints(minHeight: compact ? 44 : 52, minWidth: 48),
+      constraints: BoxConstraints(minHeight: compact ? 44 : 54, minWidth: 48),
       padding: EdgeInsets.symmetric(
         horizontal: variant == KdsButtonVariant.text
             ? KdsSpacingValues.s2
             : compact
-            ? 10.0
+            ? 12.0
             : KdsSpacingValues.s5,
         vertical: compact ? KdsSpacingValues.s2 : KdsSpacingValues.s3,
       ),
       decoration: BoxDecoration(
-        color: enabled ? background : disabledBackground,
+        color: enabled && gradient == null ? baseFill : disabledBackground,
+        gradient: enabled ? gradient : null,
         borderRadius: radius,
         border: border,
-        boxShadow:
-            enabled &&
-                (variant == KdsButtonVariant.primary ||
-                    variant == KdsButtonVariant.accent)
-            ? [
+        boxShadow: !enabled || variant == KdsButtonVariant.text
+            ? null
+            : [
+                if (filled)
+                  BoxShadow(
+                    color: baseFill!.withValues(alpha: 0.22),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
                 BoxShadow(
-                  color:
-                      (variant == KdsButtonVariant.primary
-                              ? colors.primary
-                              : kds.brandAccent)
-                          .withValues(alpha: 0.16),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+                  color: kds.surfaceInverse.withValues(
+                    alpha: variant == KdsButtonVariant.secondary ? 0.045 : 0.07,
+                  ),
+                  blurRadius: variant == KdsButtonVariant.secondary ? 10 : 6,
+                  offset: const Offset(0, 2),
                 ),
-              ]
-            : null,
+              ],
       ),
       // Align com fatores 1.0: encolhe para o conteúdo, mas respeita a altura
       // mínima propagada do alvo de toque e centraliza — sem isso o padding
@@ -118,6 +146,21 @@ class KdsButton extends StatelessWidget {
           duration: KdsMotion.quick,
           switchInCurve: KdsMotion.entrance,
           switchOutCurve: KdsMotion.exit,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.12),
+                end: Offset.zero,
+              ).animate(
+                CurvedAnimation(
+                  parent: animation,
+                  curve: KdsMotion.snappyCurve,
+                ),
+              ),
+              child: child,
+            ),
+          ),
           child: Row(
             key: ValueKey(loading),
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,

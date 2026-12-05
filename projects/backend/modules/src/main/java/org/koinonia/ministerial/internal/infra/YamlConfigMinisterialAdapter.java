@@ -1,7 +1,7 @@
 package org.koinonia.ministerial.internal.infra;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
@@ -30,7 +30,7 @@ public class YamlConfigMinisterialAdapter implements ConfigMinisterialPort {
             ResourceLoader resourceLoader) {
         try {
             Resource recurso = resourceLoader.getResource(localizacao);
-            ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
+            ObjectMapper yaml = YAMLMapper.builder().build();
             try (InputStream entrada = recurso.getInputStream()) {
                 ConfiguracaoYaml carregada = yaml.readValue(entrada, ConfiguracaoYaml.class);
                 this.configuracao = new ConfiguracaoMinisterial(carregada.slug, carregada.nomeExibido,

@@ -673,6 +673,158 @@ paths:
       responses:
         '200': {description: Linha do tempo do membro}
 
+  /unidades/{unidadeId}/pre-habilitacoes:
+    post:
+      tags: [gestao]
+      summary: Cadastra/concilia pessoa por CPF e cria conta pendente de ativação
+      parameters:
+        - { name: unidadeId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrehabilitacaoAcesso' }
+      responses:
+        '201':
+          description: Conta pendente criada ou conciliada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrehabilitacaoResultado' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: CPF já vinculado a situação que exige revisão autorizada }
+        '422': { $ref: '#/components/responses/Validacao' }
+  /contas/{contaId}/codigos-ativacao:
+    post:
+      tags: [gestao]
+      summary: Emite código presencial — primeiro acesso (conta pendente) ou recuperação (conta ativa); exige MFA do operador
+      parameters:
+        - { name: contaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '201':
+          description: Código emitido; o valor em claro aparece somente nesta resposta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodigoAtivacaoEmitido' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: 'Conta suspensa/encerrada não emite código (SITUACAO_CONTA_INVALIDA)' }
+  /contas/{contaId}/suspensao:
+    post:
+      tags: [gestao]
+      summary: Suspende temporariamente a conta — sessões revogadas e login bloqueado; exige MFA do operador
+      parameters:
+        - { name: contaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Conta suspensa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituacaoConta' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: 'Conta não está ativa (SITUACAO_CONTA_INVALIDA)' }
+  /contas/{contaId}/reativacao:
+    post:
+      tags: [gestao]
+      summary: Reativa conta suspensa; não emite credencial — se preciso, emita código de recuperação depois
+      parameters:
+        - { name: contaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Conta reativada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituacaoConta' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: 'Conta não está suspensa — encerrada é irreversível (SITUACAO_CONTA_INVALIDA)' }
+  /contas/{contaId}/encerramento:
+    post:
+      tags: [gestao]
+      summary: Encerra definitivamente a conta — irreversível pela API; sessões revogadas; exige MFA do operador
+      parameters:
+        - { name: contaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Conta encerrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SituacaoConta' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: 'Conta já encerrada ou pendente (SITUACAO_CONTA_INVALIDA)' }
+  /publico/ativacoes:
+    post:
+      tags: [me]
+      summary: Consome código presencial — primeiro acesso ou recuperação de sessão; em produção retorna Firebase custom token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtivacaoAcesso' }
+      responses:
+        '201':
+          description: Ativação concluída e credencial inicial emitida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtivacaoConcluida' }
+        '401': { description: Par CPF+código inválido, expirado, consumido ou bloqueado; resposta neutra }
+        '429': { description: Muitas tentativas de ativação }
+  /contas/{contaId}/concessoes:
+    post:
+      tags: [gestao]
+      summary: Concede papel por unidade, abrangência e vigência; exige MFA do operador
+      parameters:
+        - { name: contaId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConcederPapel' }
+      responses:
+        '201':
+          description: Concessão criada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Concessao' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: Concessão vigente equivalente já existe }
+        '422': { $ref: '#/components/responses/Validacao' }
+  /concessoes/{concessaoId}/renovacao:
+    post:
+      tags: [gestao]
+      summary: Renova vigência de concessão; exige MFA e mesma delegação da concessão
+      parameters:
+        - { name: concessaoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RenovarConcessao' }
+      responses:
+        '200':
+          description: Concessão renovada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Concessao' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '409': { description: Concessão revogada não pode ser renovada }
+        '422': { $ref: '#/components/responses/Validacao' }
+  /concessoes/{concessaoId}/revogacao:
+    post:
+      tags: [gestao]
+      summary: Revoga concessão; exige MFA e mesma delegação da concessão
+      parameters:
+        - { name: concessaoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RevogarConcessao' }
+      responses:
+        '200':
+          description: Concessão revogada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Concessao' }
+        '403': { $ref: '#/components/responses/NaoAutorizado' }
+        '422': { $ref: '#/components/responses/Validacao' }
 components:
   securitySchemes:
     bearerAuth:
@@ -697,15 +849,44 @@ components:
   schemas:
     Erro:
       type: object
+      description: >
+        Envelope único de erro da plataforma — qualquer falha, em qualquer camada
+        (validação, domínio, autenticação, falha interna), sai neste formato.
+        A mensagem é sempre amigável e em PT-BR, vinda do catálogo central de
+        códigos; texto técnico nunca é exposto. O idRequisicao correlaciona o
+        erro com os logs da plataforma (também vai no header X-Request-ID).
       properties:
         erro:
           type: object
           properties:
-            codigo: { type: string, description: código estável para o cliente }
-            mensagem: { type: string }
+            codigo:
+              type: string
+              description: >
+                código estável para reação programática do cliente — enumeração
+                fechada do catálogo (ex.: VALIDACAO, NAO_AUTORIZADO,
+                SEGUNDO_FATOR_EXIGIDO, CPF_JA_CADASTRADO, FECHAMENTO_NAO_ABERTO).
+                Nunca é renomeado dentro da mesma versão da API.
+              example: VALIDACAO
+            mensagem:
+              type: string
+              description: "mensagem amigável PT-BR do catálogo central — pronta para exibição direta"
+              example: Algumas informações precisam ser revistas. Verifique os campos destacados.
             campos:
               type: object
+              description: "erros de validação campo a campo, com os nomes do contrato — para exibição inline no formulário"
               additionalProperties: { type: string }
+              example: { "nome": "nome é obrigatório" }
+            detalhes:
+              type: object
+              description: "dados estruturados de contexto do erro (não copy) — ex.: statusAtual em conflitos de estado"
+              additionalProperties: { type: string }
+              example: { "statusAtual": "PRESTADO" }
+            idRequisicao:
+              type: string
+              description: "identificador da requisição para correlação com logs — igual ao header X-Request-ID"
+            instante:
+              type: string
+              format: date-time
     Capabilities:
       type: object
       properties:
@@ -719,11 +900,87 @@ components:
             type: object
             properties:
               id: { type: string, format: uuid }
-              papel: { type: string, enum: [ADMINISTRACAO, SECRETARIA, DIRIGENTE, LIDER, MEMBRO, SUPORTE] }
+              papel: { type: string, enum: [ADMINISTRACAO, SECRETARIA, DIRIGENTE, LIDER, TESOUREIRO, MEMBRO, SUPORTE] }
               unidadeId: { type: string, format: uuid }
               departamento: { type: string, nullable: true }
+              abrangencia: { type: string, enum: [SOMENTE_UNIDADE, UNIDADE_E_SUBORDINADAS] }
               inicioVigencia: { type: string, format: date }
               fimVigencia: { type: string, format: date, nullable: true }
+    PrehabilitacaoAcesso:
+      type: object
+      required: [cpf]
+      properties:
+        pessoaId: { type: string, format: uuid, nullable: true, description: cadastro existente selecionado pela secretaria }
+        cpf: { type: string, description: usado para localizar/conciliar e ativar; nunca é senha }
+        nome: { type: string, nullable: true }
+        categoria: { type: string, nullable: true }
+        inicioVigencia: { type: string, format: date, nullable: true }
+        dataNascimento: { type: string, format: date, nullable: true }
+        email: { type: string, nullable: true }
+        telefone: { type: string, nullable: true }
+    PrehabilitacaoResultado:
+      type: object
+      properties:
+        pessoaId: { type: string, format: uuid }
+        contaId: { type: string, format: uuid }
+        situacaoConta: { type: string, enum: [PENDENTE_ATIVACAO, ATIVA, SUSPENSA, ENCERRADA] }
+        pessoaConciliada: { type: boolean }
+    SituacaoConta:
+      type: object
+      properties:
+        contaId: { type: string, format: uuid }
+        situacao: { type: string, enum: [ATIVA, SUSPENSA, ENCERRADA] }
+    CodigoAtivacaoEmitido:
+      type: object
+      properties:
+        codigoId: { type: string, format: uuid }
+        contaId: { type: string, format: uuid }
+        codigo: { type: string, description: exibido uma única vez para entrega presencial }
+        expiraEm: { type: string, format: date-time }
+    AtivacaoAcesso:
+      type: object
+      required: [cpf, codigo]
+      properties:
+        cpf: { type: string }
+        codigo: { type: string }
+    AtivacaoConcluida:
+      type: object
+      properties:
+        contaId: { type: string, format: uuid }
+        pessoaId: { type: string, format: uuid }
+        credencialPrimeiroAcesso: { type: string, description: bearer dev ou Firebase custom token — nunca é um Firebase ID token }
+        tipoCredencial: { type: string, enum: [BEARER_DEV, FIREBASE_CUSTOM_TOKEN], description: FIREBASE_CUSTOM_TOKEN exige signInWithCustomToken no cliente }
+        exigeTrocaNoCliente: { type: boolean }
+    Concessao:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        contaId: { type: string, format: uuid }
+        papel: { type: string, enum: [ADMINISTRACAO, SECRETARIA, DIRIGENTE, LIDER, TESOUREIRO, MEMBRO, SUPORTE] }
+        unidadeId: { type: string, format: uuid }
+        departamento: { type: string, nullable: true }
+        abrangencia: { type: string, enum: [SOMENTE_UNIDADE, UNIDADE_E_SUBORDINADAS] }
+        inicioVigencia: { type: string, format: date }
+        fimVigencia: { type: string, format: date, nullable: true }
+    RenovarConcessao:
+      type: object
+      required: [fimVigencia]
+      properties:
+        fimVigencia: { type: string, format: date }
+    RevogarConcessao:
+      type: object
+      properties:
+        fimVigencia: { type: string, format: date, nullable: true, description: omitido significa revogação imediata na data atual }
+    ConcederPapel:
+      type: object
+      required: [papel, unidadeId, inicioVigencia]
+      properties:
+        papel: { type: string, enum: [ADMINISTRACAO, SECRETARIA, DIRIGENTE, LIDER, TESOUREIRO, SUPORTE] }
+        unidadeId: { type: string, format: uuid }
+        departamento: { type: string, nullable: true }
+        abrangencia: { type: string, enum: [SOMENTE_UNIDADE, UNIDADE_E_SUBORDINADAS], default: SOMENTE_UNIDADE }
+        inicioVigencia: { type: string, format: date }
+        fimVigencia: { type: string, format: date, nullable: true }
     CadastrarPessoa:
       type: object
       required: [unidadeId, nome, categoria, inicioVigencia]

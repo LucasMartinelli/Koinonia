@@ -88,7 +88,7 @@ class Fase3AgendaAvisosIT {
     private String criarEvento(UUID unidade, String titulo, String audiencia) throws Exception {
         var resposta = executar("POST", "/api/v1/unidades/" + unidade + "/eventos", Map.of(
                 "titulo", titulo, "inicioEm", Instant.now().plusSeconds(86400 * 7).toString(),
-                "audiencia", audiencia, "local", "Igreja fictícia"), "dev:secretaria");
+                "audiencia", audiencia, "local", "Igreja fictícia"), "dev:secretaria::mfa");
         assertThat(resposta.statusCode()).as("criar evento " + titulo).isEqualTo(201);
         return (String) json.readValue(resposta.body(), Map.class).get("id");
     }
@@ -102,13 +102,13 @@ class Fase3AgendaAvisosIT {
         eventoSubarvoreId = UUID.fromString(criarEvento(SEDE, "Campanha Ministerial Fictícia", "SUBARVORE"));
 
         // agenda da norte: vê o público, o próprio restrito e o de subárvore da sede (ancestral)
-        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria");
+        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria::mfa");
         var titulosNorte = agendaNorte.stream().map(e -> (String) e.get("titulo")).toList();
         assertThat(titulosNorte).contains("Culto Público Fictício", "Reunião Interna Norte Fictícia",
                 "Campanha Ministerial Fictícia");
 
         // agenda da sede: vê o público e o de subárvore, mas NÃO o restrito da norte
-        var agendaSede = chamarLista("GET", "/api/v1/unidades/" + SEDE + "/agenda", "dev:secretaria");
+        var agendaSede = chamarLista("GET", "/api/v1/unidades/" + SEDE + "/agenda", "dev:secretaria::mfa");
         var titulosSede = agendaSede.stream().map(e -> (String) e.get("titulo")).toList();
         assertThat(titulosSede).contains("Culto Público Fictício", "Campanha Ministerial Fictícia");
         assertThat(titulosSede).doesNotContain("Reunião Interna Norte Fictícia");
@@ -117,11 +117,11 @@ class Fase3AgendaAvisosIT {
     @Test
     @Order(2)
     void cancelamentoPropagaEstruturalmente() throws Exception {
-        var resposta = executar("POST", "/api/v1/eventos/" + eventoSubarvoreId + "/cancelamento", null, "dev:secretaria");
+        var resposta = executar("POST", "/api/v1/eventos/" + eventoSubarvoreId + "/cancelamento", null, "dev:secretaria::mfa");
         assertThat(resposta.statusCode()).isEqualTo(200);
 
         // some da agenda da norte sem nenhuma sincronização — a mesma linha era referenciada
-        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria");
+        var agendaNorte = chamarLista("GET", "/api/v1/unidades/" + NORTE + "/agenda", "dev:secretaria::mfa");
         assertThat(agendaNorte.stream().map(e -> (String) e.get("titulo")))
                 .doesNotContain("Campanha Ministerial Fictícia");
     }
@@ -149,7 +149,7 @@ class Fase3AgendaAvisosIT {
         var publicado = chamarMapa("POST", "/api/v1/unidades/" + SEDE + "/avisos", Map.of(
                 "titulo", "Aviso Ministerial Fictício", "corpo", "Conteúdo fictício do aviso",
                 "audiencia", "ORGANIZACAO", "exigeCiencia", true,
-                "validadeInicio", "2020-01-01"), "dev:secretaria");
+                "validadeInicio", "2020-01-01"), "dev:secretaria::mfa");
         avisoId = UUID.fromString((String) publicado.get("id"));
 
         // membro vê na caixa com ciência pendente
@@ -174,7 +174,7 @@ class Fase3AgendaAvisosIT {
     @Test
     @Order(5)
     void avisoRevogadoSomeDaCaixa() throws Exception {
-        assertThat(executar("POST", "/api/v1/avisos/" + avisoId + "/revogacao", null, "dev:secretaria").statusCode())
+        assertThat(executar("POST", "/api/v1/avisos/" + avisoId + "/revogacao", null, "dev:secretaria::mfa").statusCode())
                 .isEqualTo(200);
         var caixa = chamarLista("GET", "/api/v1/me/avisos", "dev:membro");
         assertThat(caixa.stream().map(a -> (String) a.get("id")))

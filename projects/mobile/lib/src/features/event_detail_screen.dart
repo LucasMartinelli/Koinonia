@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kds/kds.dart';
@@ -7,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import '../tenant/tenant_config.dart';
+import '../shared/error_copy.dart';
 import 'date_format.dart';
 import '../shared/app_icons.dart';
 
@@ -35,13 +37,33 @@ class EventDetailScreen extends ConsumerWidget {
     return Scaffold(
       body: agenda.when(
         loading: () => const _EventDetailSkeleton(),
-        error: (_, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(KdsSpacingValues.s5),
-            child: KdsNotice(
-              flavor: KdsNoticeFlavor.danger,
-              message: l10n.eventLoadError,
-            ),
+        error: (error, _) => SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(
+                    left: KdsSpacingValues.s3,
+                    top: KdsSpacingValues.s2,
+                  ),
+                  child: KdsBackButton(
+                    semanticLabel: l10n.commonBack,
+                    onPressed: () => context.canPop()
+                        ? context.pop()
+                        : context.go('/agenda'),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: KdsEmptyState(
+                  message: errorMessageFor(l10n, error, l10n.eventLoadError),
+                  icon: AppIcons.calendarX,
+                  actionLabel: l10n.commonRetry,
+                  onAction: () => ref.invalidate(agendaProvider),
+                ),
+              ),
+            ],
           ),
         ),
         data: (items) {
@@ -128,7 +150,7 @@ class _EventDetailBody extends StatelessWidget {
             KdsNotice(
               flavor: KdsNoticeFlavor.warning,
               title: l10n.eventCancelled,
-              message: l10n.eventNotFoundMessage,
+              message: l10n.eventCancelledMessage,
             ),
             const SizedBox(height: 14),
           ],
@@ -143,6 +165,12 @@ class _EventDetailBody extends StatelessWidget {
                   semanticLabel: l10n.eventShare,
                   focusBorderRadius: BorderRadius.circular(26),
                   onPressed: () {
+                    final details = [
+                      event.title,
+                      '${formatWeekdayDayMonth(event.start)} · ${formatTime(event.start)}',
+                      event.location ?? event.unitLabel,
+                    ].join('\n');
+                    Clipboard.setData(ClipboardData(text: details));
                     ScaffoldMessenger.of(context)
                       ..hideCurrentSnackBar()
                       ..showSnackBar(
@@ -191,8 +219,9 @@ class _EventDetailBody extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: kds.surfaceMuted.withValues(alpha: 0.62),
-              borderRadius: BorderRadius.circular(20),
+              color: Kds.surfaceRaised(context),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: kds.borderSubtle.withValues(alpha: 0.52)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +232,15 @@ class _EventDetailBody extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${l10n.eventAudience}: ${event.audience.name}',
+                  '${l10n.eventAudience}: ${switch (event.audience) {
+                    InstitutionalAudience.publica => l10n.noticeAudiencePublic,
+                    InstitutionalAudience.grupo => l10n.noticeAudienceGroup,
+                    InstitutionalAudience.unidade => l10n.noticeAudienceUnit,
+                    InstitutionalAudience.subarvore =>
+                      l10n.noticeAudienceSubtree,
+                    InstitutionalAudience.organizacao =>
+                      l10n.noticeAudienceOrganization,
+                  }}',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: kds.textSecondary),
                 ),
@@ -222,8 +259,9 @@ class _EventDetailBody extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: kds.surfaceMuted,
-              borderRadius: BorderRadius.circular(22),
+              color: Kds.surfaceRaised(context),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: kds.borderSubtle.withValues(alpha: 0.52)),
             ),
             child: Row(
               children: [
@@ -356,10 +394,13 @@ class _AddToCalendarButtonState extends State<_AddToCalendarButton> {
         icon: AppIcons.calendarPlus,
         onPressed: null,
       ),
-      _ActionState.done => KdsSecondaryButton(
-        label: l10n.eventAddedToCalendar,
-        icon: AppIcons.checkCircleFill,
-        onPressed: () {},
+      _ActionState.done => KdsPopIn(
+        initialScale: 0.8,
+        child: KdsSecondaryButton(
+          label: l10n.eventAddedToCalendar,
+          icon: AppIcons.checkCircleFill,
+          onPressed: () {},
+        ),
       ),
     };
   }

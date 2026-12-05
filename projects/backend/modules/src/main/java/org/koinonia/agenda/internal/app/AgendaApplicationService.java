@@ -15,6 +15,7 @@ import org.koinonia.identidade.api.Papel;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.pessoas.api.PessoasOperacoes;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class AgendaApplicationService {
+
+    /** Limite defensivo de eventos por consulta — agenda é recorte operacional, não exportação. */
+    private static final org.springframework.data.domain.Pageable LIMITE_AGENDA =
+            org.springframework.data.domain.PageRequest.of(0, 200);
 
     private final EventoRepository eventos;
     private final EstruturaOperacoes estrutura;
@@ -52,7 +57,7 @@ public class AgendaApplicationService {
         autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
         var unidade = estrutura.consultarUnidade(unidadeId);
         if (audiencia == VisibilidadeAudiencia.GRUPO && grupoId == null) {
-            throw ErroDominio.validacao("Audiência de grupo exige o grupo vinculado");
+            throw ErroDominio.validacao("grupoId", "audiência de grupo exige o grupo vinculado");
         }
         var evento = new Evento(unidade.organizacaoId(), unidadeId, grupoId, titulo, descricao, local,
                 inicioEm, fimEm, recorrencia, audiencia.name());
@@ -69,7 +74,7 @@ public class AgendaApplicationService {
      */
     public Evento cancelarEvento(UUID eventoId) {
         var evento = eventos.findById(eventoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Evento não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.EVENTO_NAO_ENCONTRADO));
         autorizacao.exigirPapel(evento.getUnidadeOrigemId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
         evento.cancelar();
         eventos.save(evento);
@@ -87,36 +92,19 @@ public class AgendaApplicationService {
      */
     @Transactional(readOnly = true)
     public List<Evento> agendaDaUnidade(UUID unidadeId) {
-        exigirVinculoOuConcessao(unidadeId);
-        var unidade = estrutura.consultarUnidade(unidadeId);
+        // política centralizada no módulo de pessoas — nunca reimplementada por concessões cruas
+        pessoas.exigirVinculoOuConcessaoEm(unidadeId);
+        estrutura.consultarUnidade(unidadeId);
         var superiores = estrutura.unidadesSuperiores(unidadeId);
-        var organizacaoInteira = estrutura.unidadesDaOrganizacao(unidade.organizacaoId()).stream()
-                .map(EstruturaOperacoes.UnidadeInfo::id).toList();
+        var escopo = new ArrayList<UUID>();
+        escopo.add(unidadeId);
+        escopo.addAll(superiores);
 
-        var candidatos = eventos.findByUnidadeOrigemIdInAndInicioEmAfterOrderByInicioEm(
-                organizacaoInteira, Instant.now().minusSeconds(86400));
-        return candidatos.stream()
-                .filter(e -> !"CANCELADO".equals(e.getStatus()))
+        // cancelados, janela e escopo resolvidos no banco; aqui só o refinamento de
+        // audiência que depende da hierarquia — sobre poucas linhas, não a organização inteira
+        return eventos.visiveisEmEscopo(escopo, Instant.now().minusSeconds(86400), LIMITE_AGENDA).stream()
                 .filter(e -> visivelParaUnidade(e, unidadeId, superiores))
                 .toList();
-    }
-
-    /**
-     * Primitivo de leitura unitária: vínculo vigente ou qualquer concessão na unidade.
-     * Não pode morar no módulo de identidade — vínculos são do módulo de pessoas e a
-     * dependência seria circular; a composição das duas portas fica no consumidor.
-     */
-    private void exigirVinculoOuConcessao(UUID unidadeId) {
-        var conta = autorizacao.contaAtual();
-        boolean concessionado = conta.concessoes().stream().anyMatch(c -> c.unidadeId().equals(unidadeId));
-        if (concessionado) {
-            return;
-        }
-        boolean vinculado = conta.pessoaId() != null
-                && pessoas.unidadesVinculadas(conta.pessoaId()).contains(unidadeId);
-        if (!vinculado) {
-            throw ErroDominio.naoAutorizado("A leitura da agenda exige vínculo ou concessão na unidade");
-        }
     }
 
     private boolean visivelParaUnidade(Evento evento, UUID unidadeId, List<UUID> superiores) {
@@ -134,7 +122,7 @@ public class AgendaApplicationService {
      */
     @Transactional(readOnly = true)
     public List<Evento> agendaPublica() {
-        return eventos.findByAudienciaAndStatusAndInicioEmAfterOrderByInicioEm("PUBLICA", "PUBLICADO", Instant.now());
+        return eventos.publicosFuturos(Instant.now(), LIMITE_AGENDA);
     }
 
 }

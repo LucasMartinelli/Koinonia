@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gen/kds_tokens.g.dart';
 import '../theme/kds_theme.dart';
+import 'kds_pressable.dart';
 
 /// Um atalho da grade de links rápidos.
 final class KdsQuickLink {
@@ -33,9 +34,11 @@ class KdsQuickLinks extends StatelessWidget {
         for (var i = 0; i < links.length; i++) ...[
           if (i > 0) const SizedBox(width: KdsSpacingValues.s3),
           Expanded(
-            child: Semantics(
-              button: true,
-              label: links[i].label,
+            child: KdsPressable(
+              semanticLabel: links[i].label,
+              scale: 0.93,
+              focusBorderRadius: kds.cardRadius,
+              onPressed: links[i].onTap,
               child: Container(
                 decoration: BoxDecoration(
                   color: colors.surface,
@@ -48,45 +51,37 @@ class KdsQuickLinks extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: kds.cardRadius,
-                  child: InkWell(
-                    onTap: links[i].onTap,
-                    borderRadius: kds.cardRadius,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: KdsSpacingValues.s3,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ExcludeSemantics(
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: Kds.interactiveColor(context)
-                                    .withValues(alpha: 0.10),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                links[i].icon,
-                                color: Kds.interactiveColor(context),
-                                size: 22,
-                              ),
-                            ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: KdsSpacingValues.s3,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ExcludeSemantics(
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Kds.interactiveColor(context)
+                                .withValues(alpha: 0.10),
+                            shape: BoxShape.circle,
                           ),
-                          const SizedBox(height: KdsSpacingValues.s2),
-                          Text(
-                            links[i].label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.labelSmall,
+                          child: Icon(
+                            links[i].icon,
+                            color: Kds.interactiveColor(context),
+                            size: 22,
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: KdsSpacingValues.s2),
+                      Text(
+                        links[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ],
                   ),
                 ),
               ),

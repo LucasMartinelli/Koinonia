@@ -129,8 +129,8 @@ class _TimelineAgendaItem extends StatelessWidget {
                       endText,
                       textAlign: TextAlign.right,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: kds.textSecondary.withValues(alpha: 0.78),
-                        fontSize: 9.5,
+                        color: kds.textTertiary,
+                        fontSize: 12,
                         height: 1.1,
                         fontWeight: FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -189,7 +189,7 @@ class _TimelineAgendaItem extends StatelessWidget {
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(
                                         color: kds.textSecondary,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         height: 1,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -207,7 +207,7 @@ class _TimelineAgendaItem extends StatelessWidget {
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(
                                         color: kds.statusDanger,
-                                        fontSize: 10.5,
+                                        fontSize: 12,
                                         height: 1,
                                         fontWeight: FontWeight.w800,
                                       ),
@@ -286,7 +286,7 @@ class _TimelineAgendaItem extends StatelessWidget {
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(
                                         color: colors.onSurface,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         height: 1,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -474,7 +474,7 @@ class _InlineServeBadge extends StatelessWidget {
         label,
         maxLines: 1,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontSize: 9.5,
+          fontSize: 12,
           height: 1,
           fontWeight: FontWeight.w800,
           color: Theme.of(context).colorScheme.onSurface,

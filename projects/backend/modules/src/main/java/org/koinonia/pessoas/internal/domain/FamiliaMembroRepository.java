@@ -9,4 +9,6 @@ public interface FamiliaMembroRepository extends JpaRepository<FamiliaMembro, UU
     List<FamiliaMembro> findByFamiliaId(UUID familiaId);
 
     List<FamiliaMembro> findByPessoaId(UUID pessoaId);
+
+    List<FamiliaMembro> findByPessoaIdIn(java.util.Collection<UUID> pessoaIds);
 }

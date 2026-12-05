@@ -106,18 +106,30 @@ class _PhotoArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inverse = Kds.of(context).surfaceInverse;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image(
-          image: image,
-          fit: BoxFit.cover,
-          filterQuality: FilterQuality.medium,
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(color: inverse.withValues(alpha: 0.10)),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Decodificação dimensionada à exibição: a miniatura de 44px na
+        // listagem e a capa cheia do detalhe não devem pagar o custo do
+        // asset em resolução integral.
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final width = constraints.maxWidth;
+        final cacheWidth = width.isFinite && width > 0
+            ? (width * dpr).round()
+            : null;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Image(
+              image: ResizeImage.resizeIfNeeded(cacheWidth, null, image),
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(color: inverse.withValues(alpha: 0.10)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

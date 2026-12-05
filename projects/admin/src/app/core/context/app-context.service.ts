@@ -1,5 +1,20 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Capability, PROFILE_PRESETS, UNITS, ProfilePreset, Unit } from '../models';
+import { subtreeIds } from '../estrutura/unit-hierarchy';
+import {
+  Capability,
+  CHURCH_LEVELS,
+  ChurchLevel,
+  ContaAcesso,
+  DEFAULT_PROFILE_ID,
+  MOCK_ROLES,
+  MockRole,
+  ProfilePreset,
+  UNITS,
+  Unit,
+  composeProfilePreset,
+  mockProfileId,
+  resolveProfilePreset
+} from '../models';
 
 export interface MenuItem {
   icon?: string;
@@ -10,36 +25,48 @@ export interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { label: 'Início', route: '/gestao/inicio', capability: 'inicio', group: 'Principal', icon: 'pi-home' },
-  { label: 'Pessoas', route: '/gestao/pessoas', capability: 'pessoas', group: 'Secretaria', icon: 'pi-users' },
-  { label: 'Solicitações', route: '/gestao/solicitacoes', capability: 'solicitacoes', group: 'Secretaria', icon: 'pi-inbox' },
-  { label: 'Documentos', route: '/gestao/documentos', capability: 'documentos', group: 'Secretaria', icon: 'pi-file' },
-  { label: 'Agenda', route: '/gestao/agenda', capability: 'agenda', group: 'Operação', icon: 'pi-calendar' },
-  { label: 'Grupos', route: '/gestao/grupos', capability: 'grupos', group: 'Operação', icon: 'pi-sitemap' },
-  { label: 'Escalas', route: '/gestao/escalas', capability: 'escalas', group: 'Operação', icon: 'pi-list-check' },
-  { label: 'Avisos', route: '/gestao/avisos', capability: 'avisos', group: 'Operação', icon: 'pi-megaphone' },
-  { label: 'Painel financeiro', route: '/gestao/tesouraria/painel', capability: 'tesouraria', group: 'Tesouraria', icon: 'pi-chart-line' },
-  { label: 'Lançamentos', route: '/gestao/tesouraria/lancamentos', capability: 'tesouraria', group: 'Tesouraria', icon: 'pi-money-bill' },
-  { label: 'Prestação de contas', route: '/gestao/tesouraria/prestacao-contas', capability: 'tesouraria', group: 'Tesouraria', icon: 'pi-file-check' },
-  { label: 'Unidades', route: '/gestao/estrutura/unidades', capability: 'estrutura', group: 'Administração', icon: 'pi-building' },
-  { label: 'Acessos', route: '/gestao/estrutura/acessos', capability: 'acessos', group: 'Administração', icon: 'pi-shield' },
-  { label: 'Relatórios', route: '/gestao/relatorios', capability: 'relatorios', group: 'Administração', icon: 'pi-chart-bar' }
+  { label: 'Início', route: '/gestao/inicio', capability: 'inicio', group: 'Principal', icon: 'home' },
+  { label: 'Pessoas', route: '/gestao/pessoas', capability: 'pessoas', group: 'Secretaria', icon: 'users' },
+  { label: 'Solicitações', route: '/gestao/solicitacoes', capability: 'solicitacoes', group: 'Secretaria', icon: 'inbox' },
+  { label: 'Documentos', route: '/gestao/documentos', capability: 'documentos', group: 'Secretaria', icon: 'file' },
+  { label: 'Agenda', route: '/gestao/agenda', capability: 'agenda', group: 'Operação', icon: 'calendar' },
+  { label: 'Grupos', route: '/gestao/grupos', capability: 'grupos', group: 'Operação', icon: 'sitemap' },
+  { label: 'Escalas', route: '/gestao/escalas', capability: 'escalas', group: 'Operação', icon: 'list-check' },
+  { label: 'Avisos', route: '/gestao/avisos', capability: 'avisos', group: 'Operação', icon: 'megaphone' },
+  { label: 'Painel financeiro', route: '/gestao/tesouraria/painel', capability: 'tesouraria', group: 'Tesouraria', icon: 'chart-line' },
+  { label: 'Lançamentos', route: '/gestao/tesouraria/lancamentos', capability: 'tesouraria', group: 'Tesouraria', icon: 'money-bill' },
+  { label: 'Prestação de contas', route: '/gestao/tesouraria/prestacao-contas', capability: 'tesouraria', group: 'Tesouraria', icon: 'file-check' },
+  { label: 'Unidades', route: '/gestao/estrutura/unidades', capability: 'estrutura', group: 'Administração', icon: 'building' },
+  { label: 'Acessos', route: '/gestao/estrutura/acessos', capability: 'acessos', group: 'Administração', icon: 'shield' },
+  { label: 'Relatórios', route: '/gestao/relatorios', capability: 'relatorios', group: 'Administração', icon: 'chart-bar' }
 ];
 
 @Injectable({ providedIn: 'root' })
 export class AppContextService {
-  readonly profiles = PROFILE_PRESETS;
   readonly units: Unit[] = UNITS;
   readonly profileId = signal(this.readProfile());
-  readonly unitId = signal(this.initialHomeUnit());
+  readonly unitId = signal(this.initialScopeUnit());
   readonly session = signal<'autenticado' | 'expirada' | 'anon'>(this.readSession());
+  /** Conta de acesso vinculada à sessão quando a entrada foi por CPF (não pelo atalho de demonstração). */
+  readonly conta = signal<ContaAcesso | null>(null);
+  readonly mfaPendente = computed(() => {
+    const conta = this.conta();
+    return Boolean(conta && conta.privilegiada && !conta.mfaConfigurado);
+  });
 
   readonly profile = computed<ProfilePreset>(() =>
-    this.profiles.find(p => p.id === this.profileId()) ?? this.profiles[0]
+    resolveProfilePreset(this.profileId()) ?? resolveProfilePreset(DEFAULT_PROFILE_ID)!
   );
+
+  readonly roleId = computed<MockRole>(() => this.profile().role);
+  readonly levelId = computed<ChurchLevel>(() => this.profile().nivel);
 
   readonly unit = computed<Unit>(() =>
     this.units.find(u => u.id === this.unitId()) ?? this.units[0]
+  );
+
+  readonly homeUnit = computed<Unit>(() =>
+    this.units.find(u => u.id === this.profile().homeUnitId) ?? this.unit()
   );
 
   readonly menu = computed(() =>
@@ -62,20 +89,58 @@ export class AppContextService {
     return this.units.filter(unit => ids.has(unit.id));
   });
 
-  readonly profileOptions = this.profiles.map(p => ({ label: p.label, value: p.id }));
-  readonly unitOptions = computed(() => this.allowedUnits().map(u => ({ label: u.nome, value: u.id })));
+  readonly levelOptions = CHURCH_LEVELS.map(level => ({ label: level.label, value: level.id }));
+  readonly roleOptions = MOCK_ROLES.map(role => ({ label: role.label, value: role.id }));
 
   entrar(profileId: string): void {
+    this.conta.set(null);
     this.setProfile(profileId);
     this.writeSession('autenticado');
   }
 
+  entrarComConta(conta: ContaAcesso): void {
+    if (conta.profileId) {
+      this.setProfile(conta.profileId);
+    }
+    this.writeSession('autenticado');
+    this.conta.set(conta);
+  }
+
+  marcarMfaConfigurado(): void {
+    const conta = this.conta();
+    if (conta) this.conta.set({ ...conta, mfaConfigurado: true });
+  }
+
+  entrarComContexto(nivel: ChurchLevel, role: MockRole): void {
+    this.conta.set(null);
+    this.setMockContext(nivel, role);
+    this.writeSession('autenticado');
+  }
+
+  setMockContext(nivel: ChurchLevel, role: MockRole): void {
+    this.setProfile(mockProfileId(role, nivel));
+  }
+
+  setLevel(nivel: ChurchLevel): void {
+    this.setMockContext(nivel, this.roleId());
+  }
+
+  setRole(role: MockRole): void {
+    this.setProfile(mockProfileId(role, this.levelId(), this.profile().scopeRootId));
+  }
+
+  previewProfile(nivel: ChurchLevel, role: MockRole): ProfilePreset {
+    return composeProfilePreset(role, nivel);
+  }
+
   setProfile(profileId: string): void {
-    this.profileId.set(profileId);
-    this.writeProfile(profileId);
-    const profile = this.profile();
-    if (!this.isUnitAllowed(this.unitId())) {
-      this.unitId.set(profile.homeUnitId);
+    const profile = resolveProfilePreset(profileId);
+    if (!profile) return;
+    const previousProfileId = this.profileId();
+    this.profileId.set(profile.id);
+    this.writeProfile(profile.id);
+    if (previousProfileId !== profile.id || !this.isUnitAllowed(this.unitId())) {
+      this.unitId.set(profile.scopeRootId);
     }
   }
 
@@ -102,6 +167,7 @@ export class AppContextService {
   }
 
   sair(): void {
+    this.conta.set(null);
     this.writeSession('anon');
   }
 
@@ -110,31 +176,19 @@ export class AppContextService {
   }
 
   private subtreeIds(rootId: string): Set<string> {
-    const visible = new Set([rootId]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const unit of this.units) {
-        if (unit.parentId && visible.has(unit.parentId) && !visible.has(unit.id)) {
-          visible.add(unit.id);
-          changed = true;
-        }
-      }
-    }
-    return visible;
+    return subtreeIds(this.units, rootId);
   }
 
-  private initialHomeUnit(): string {
-    const profile = this.profiles.find(item => item.id === this.readProfile()) ?? PROFILE_PRESETS[0];
-    return profile.homeUnitId;
+  private initialScopeUnit(): string {
+    return (resolveProfilePreset(this.readProfile()) ?? resolveProfilePreset(DEFAULT_PROFILE_ID)!).scopeRootId;
   }
 
   private readProfile(): string {
     try {
       const stored = sessionStorage.getItem('ko-profile');
-      return this.profiles.some(profile => profile.id === stored) ? stored! : PROFILE_PRESETS[0].id;
+      return stored && resolveProfilePreset(stored) ? resolveProfilePreset(stored)!.id : DEFAULT_PROFILE_ID;
     } catch {
-      return PROFILE_PRESETS[0].id;
+      return DEFAULT_PROFILE_ID;
     }
   }
 

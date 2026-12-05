@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heroine/heroine.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import '../shared/app_icons.dart';
+import '../shared/error_copy.dart';
 import 'date_format.dart';
 import 'group_activity.dart';
 import 'group_visual.dart';
@@ -40,10 +42,12 @@ class GroupsScreen extends ConsumerWidget {
             KdsSkeleton(height: 66, radius: 10),
           ],
         ),
-        error: (_, _) => KdsEmptyState(
+        error: (error, _) => KdsEmptyState(
           title: l10n.groupsUnavailableTitle,
-          message: l10n.groupsUnavailableMessage,
+          message: errorMessageFor(l10n, error, l10n.groupsUnavailableMessage),
           icon: AppIcons.usersThree,
+          actionLabel: l10n.commonRetry,
+          onAction: () => ref.invalidate(myGroupsProvider),
         ),
         data: (items) {
           if (items.isEmpty) {
@@ -268,8 +272,9 @@ class _FeaturedGroupCard extends StatelessWidget {
           child: Stack(
             children: [
               Positioned.fill(
-                child: Hero(
+                child: Heroine(
                   tag: groupHeroTag(group),
+                  motion: KdsMotion.springSnappy,
                   child: GroupCoverArt(
                     group: group,
                     image: image,
@@ -319,7 +324,7 @@ class _FeaturedGroupCard extends StatelessWidget {
                                 ?.copyWith(
                                   color: inverse.withValues(alpha: 0.86),
                                   fontWeight: FontWeight.w800,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                 ),
                           ),
                         ),
@@ -485,8 +490,9 @@ class _GroupIndexRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 9),
         child: Row(
           children: [
-            Hero(
+            Heroine(
               tag: groupHeroTag(group),
+              motion: KdsMotion.springSnappy,
               child: SizedBox(
                 width: 44,
                 height: 52,
@@ -549,7 +555,7 @@ class _GroupIndexRow extends StatelessWidget {
                                   fontWeight: roleLine != null
                                       ? FontWeight.w800
                                       : FontWeight.w600,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                 ),
                           ),
                         ),
@@ -599,7 +605,19 @@ class _GroupUpcoming extends ConsumerWidget {
             padding: EdgeInsets.symmetric(vertical: 8),
             child: KdsSkeleton(height: 66, radius: 10),
           ),
-          error: (_, _) => const SizedBox.shrink(),
+          error: (error, _) => Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: KdsNotice(
+              flavor: KdsNoticeFlavor.danger,
+              message: errorMessageFor(
+                l10n,
+                error,
+                l10n.groupsActivityUnavailable,
+              ),
+              actionLabel: l10n.commonRetry,
+              onAction: () => ref.invalidate(agendaProvider),
+            ),
+          ),
           data: (events) {
             final entries = resolveGroupActivities(
               events: events,

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:heroine/heroine.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import '../shared/app_icons.dart';
+import '../shared/error_copy.dart';
 import 'date_format.dart';
 import 'group_activity.dart';
 import 'group_visual.dart';
@@ -34,10 +36,12 @@ class GroupDetailScreen extends ConsumerWidget {
             child: KdsSkeleton(height: 220, radius: 14),
           ),
         ),
-        error: (_, _) => KdsEmptyState(
+        error: (error, _) => KdsEmptyState(
           title: l10n.groupsUnavailableTitle,
-          message: l10n.groupsUnavailableMessage,
+          message: errorMessageFor(l10n, error, l10n.groupsUnavailableMessage),
           icon: AppIcons.usersThree,
+          actionLabel: l10n.commonRetry,
+          onAction: () => ref.invalidate(myGroupsProvider),
         ),
         data: (items) {
           final group = items.where((item) => item.id == groupId).firstOrNull;
@@ -102,6 +106,27 @@ class GroupDetailScreen extends ConsumerWidget {
                               ),
                             ),
                             const KdsSkeleton(height: 104, radius: 12),
+                          ] else if (agenda.hasError || scales.hasError) ...[
+                            KdsSectionHeader(
+                              title: l10n.groupNextActivity,
+                              padding: const EdgeInsets.only(
+                                top: 24,
+                                bottom: 8,
+                              ),
+                            ),
+                            KdsNotice(
+                              flavor: KdsNoticeFlavor.danger,
+                              message: errorMessageFor(
+                                l10n,
+                                agenda.error ?? scales.error,
+                                l10n.groupsActivityUnavailable,
+                              ),
+                              actionLabel: l10n.commonRetry,
+                              onAction: () {
+                                ref.invalidate(agendaProvider);
+                                ref.invalidate(myScalesProvider);
+                              },
+                            ),
                           ] else if (next != null) ...[
                             KdsSectionHeader(
                               title: l10n.groupNextActivity,
@@ -121,7 +146,10 @@ class GroupDetailScreen extends ConsumerWidget {
                             ),
                             _NextActivityNote(text: group.nextActivity!),
                           ],
-                          if (!agenda.isLoading && !scales.isLoading)
+                          if (!agenda.isLoading &&
+                              !scales.isLoading &&
+                              !agenda.hasError &&
+                              !scales.hasError)
                             _GroupAgendaTimeline(
                               entries: later,
                               group: group,
@@ -198,8 +226,9 @@ class _GroupHeaderDelegate extends SliverPersistentHeaderDelegate {
           fit: StackFit.expand,
           children: [
             ColoredBox(color: colors.surface),
-            Hero(
+            Heroine(
               tag: groupHeroTag(group),
+              motion: KdsMotion.springSnappy,
               child: GroupCoverArt(
                 group: group,
                 image: image,
@@ -285,7 +314,7 @@ class _GroupHeaderDelegate extends SliverPersistentHeaderDelegate {
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: inverse.withValues(alpha: 0.82),
                           fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
+                          fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -336,25 +365,30 @@ class _HeaderBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return KdsPressable(
-      semanticLabel: semanticLabel,
-      haptic: false,
-      focusBorderRadius: BorderRadius.circular(12),
-      onPressed: onPressed,
+    return Semantics(
+      button: true,
+      label: semanticLabel,
       child: SizedBox(
+        key: const Key('group-detail-back-button'),
         width: 44,
         height: 44,
         child: Center(
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: fill,
+          child: Material(
+            color: fill,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: border),
+              side: BorderSide(color: border),
             ),
-            alignment: Alignment.center,
-            child: Icon(AppIcons.arrowLeft, size: 18, color: foreground),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              borderRadius: BorderRadius.circular(11),
+              child: SizedBox(
+                width: 38,
+                height: 38,
+                child: Icon(AppIcons.arrowLeft, size: 18, color: foreground),
+              ),
+            ),
           ),
         ),
       ),
@@ -624,7 +658,7 @@ class _NextActivityPanel extends StatelessWidget {
                           style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(
                                 color: kds.textSecondary,
-                                fontSize: 10.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 height: 1,
                               ),
@@ -645,7 +679,7 @@ class _NextActivityPanel extends StatelessWidget {
                               ?.copyWith(
                                 color: kds.textSecondary,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 11.5,
+                                fontSize: 12,
                               ),
                         ),
                         const SizedBox(height: 4),
@@ -698,7 +732,7 @@ class _NextActivityPanel extends StatelessWidget {
                                             .colorScheme
                                             .onSurface,
                                         fontWeight: FontWeight.w800,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         height: 1.2,
                                       ),
                                 ),

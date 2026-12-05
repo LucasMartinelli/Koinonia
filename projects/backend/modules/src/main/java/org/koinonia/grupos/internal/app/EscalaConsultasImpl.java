@@ -29,15 +29,21 @@ public class EscalaConsultasImpl implements EscalaConsultas {
 
     @Override
     public List<EscalaPublicada> escalasPublicadas(UUID unidadeId, java.time.Instant inicio, java.time.Instant fim) {
+        // duas consultas no total: grupos da unidade e escalas de todos eles em lote
+        var grupos = grupoRepository.findByUnidadeIdOrderByNome(unidadeId);
+        if (grupos.isEmpty()) {
+            return List.of();
+        }
+        var nomesPorGrupo = new java.util.HashMap<UUID, String>();
+        grupos.forEach(g -> nomesPorGrupo.put(g.getId(), g.getNome()));
+        // status e janela filtrados no banco — o índice (grupo_id, inicio_em) trabalha;
+        // BETWEEN é inclusivo nos dois extremos, mesma semântica do filtro anterior
+        var escalas = escalaRepository.findByGrupoIdInAndStatusAndInicioEmBetweenOrderByInicioEm(
+                nomesPorGrupo.keySet(), Escala.PUBLICADA, inicio, fim);
         List<EscalaPublicada> resultado = new ArrayList<>();
-        for (var grupo : grupoRepository.findByUnidadeIdOrderByNome(unidadeId)) {
-            for (Escala escala : escalaRepository.findByGrupoIdOrderByInicioEm(grupo.getId())) {
-                if (Escala.PUBLICADA.equals(escala.getStatus())
-                        && !escala.getInicioEm().isBefore(inicio) && !escala.getInicioEm().isAfter(fim)) {
-                    resultado.add(new EscalaPublicada(escala.getId(), escala.getTitulo(), grupo.getNome(),
-                            escala.getInicioEm(), escala.getFimEm()));
-                }
-            }
+        for (Escala escala : escalas) {
+            resultado.add(new EscalaPublicada(escala.getId(), escala.getTitulo(),
+                    nomesPorGrupo.get(escala.getGrupoId()), escala.getInicioEm(), escala.getFimEm()));
         }
         return resultado;
     }

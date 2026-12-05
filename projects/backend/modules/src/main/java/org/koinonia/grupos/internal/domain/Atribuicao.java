@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
 import java.util.UUID;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 
 /**
@@ -66,13 +67,13 @@ public class Atribuicao {
      */
     public boolean responder(String novaResposta) {
         if (!CONFIRMADA.equals(novaResposta) && !RECUSADA.equals(novaResposta)) {
-            throw ErroDominio.validacao("Resposta deve ser CONFIRMADA ou RECUSADA");
+            throw ErroDominio.validacao("resposta", "resposta deve ser CONFIRMADA ou RECUSADA");
         }
         if (novaResposta.equals(resposta)) {
             return false;
         }
         if (!PENDENTE.equals(resposta)) {
-            throw ErroDominio.conflito("Esta atribuição já possui resposta registrada");
+            throw ErroDominio.de(CodigoErro.ATRIBUICAO_JA_RESPONDIDA);
         }
         this.resposta = novaResposta;
         this.respondidoEm = Instant.now();

@@ -58,7 +58,7 @@ describe('MockDataService', () => {
   it('filters records by the selected organizational unit subtree', () => {
     const data = TestBed.inject(MockDataService);
     const context = TestBed.inject(AppContextService);
-    expect(data.people().length).toBe(11);
+    expect(data.people().length).toBe(34);
 
     context.selectUnit('setor-norte');
     expect(data.people().some(person => person.unidadeId === 'cong-nova')).toBe(false);
@@ -93,7 +93,7 @@ describe('MockDataService', () => {
 
   it('grants and revokes access only in memory', () => {
     const data = TestBed.inject(MockDataService);
-    data.grantAccess({ pessoaId: 'P-0001', papel: 'Tesouraria local', unidadeId: 'sede', vigenciaInicio: '2026-12-03', vigenciaFim: '2027-01-31', sensibilidade: 'restrita' });
+    data.grantAccess({ pessoaId: 'P-0001', papel: 'TESOUREIRO', unidadeId: 'sede', abrangencia: 'SOMENTE_UNIDADE', vigenciaInicio: '2026-12-03', vigenciaFim: '2027-01-31' });
     const grant = data.accesses().find(item => item.pessoaId === 'P-0001');
     expect(grant).toBeTruthy();
     data.revokeAccess(grant!.id);
@@ -191,7 +191,7 @@ describe('MockDataService — jornadas', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     expect(data.auditTrail().length).toBe(0);
-    data.grantAccess({ pessoaId: 'P-0001', papel: 'Tesouraria local', unidadeId: 'sede', vigenciaInicio: '2026-12-03', vigenciaFim: '2027-01-31', sensibilidade: 'restrita' });
+    data.grantAccess({ pessoaId: 'P-0001', papel: 'TESOUREIRO', unidadeId: 'sede', abrangencia: 'SOMENTE_UNIDADE', vigenciaInicio: '2026-12-03', vigenciaFim: '2027-01-31' });
     const grant = data.accesses().find(item => item.pessoaId === 'P-0001');
     data.revokeAccess(grant!.id);
     TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
@@ -460,7 +460,7 @@ describe('MockDataService — avisos e falha simulada de escrita', () => {
     data.setSimulacao('normal');
     // a coleção volta ao normal, mas sem a pessoa cuja criação foi bloqueada
     expect(data.people().some(p => p.nome === 'Bloqueada Mock')).toBe(false);
-    expect(data.people().length).toBe(11);
+    expect(data.people().length).toBe(34);
     data.reset();
   });
 });

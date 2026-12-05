@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -75,14 +76,15 @@ public class EscalasController {
                 resultado.registrada());
     }
 
-    public record CriarEscalaRequisicao(@NotNull UUID grupoId, @NotBlank String titulo, @NotNull Instant inicioEm,
+    public record CriarEscalaRequisicao(@NotNull UUID grupoId, @NotBlank @Size(max = 200) String titulo,
+                                        @NotNull Instant inicioEm,
                                         Instant fimEm, @NotEmpty List<AtribuicaoRequisicao> atribuicoes) {
     }
 
-    public record AtribuicaoRequisicao(@NotNull UUID participacaoId, @NotBlank String funcao) {
+    public record AtribuicaoRequisicao(@NotNull UUID participacaoId, @NotBlank @Size(max = 100) String funcao) {
     }
 
-    public record RespostaRequisicao(@NotBlank String resposta) {
+    public record RespostaRequisicao(@NotBlank @Size(max = 20) String resposta) {
     }
 
     public record EscalaResposta(UUID id, UUID grupoId, String titulo, Instant inicioEm, Instant fimEm,

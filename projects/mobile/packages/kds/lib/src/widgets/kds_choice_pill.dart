@@ -31,8 +31,8 @@ class KdsChoicePill extends StatelessWidget {
         child: AnimatedContainer(
           duration: KdsMotion.quick,
           curve: KdsMotion.entrance,
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
             color: selected ? kds.surfaceInverse : kds.surfaceMuted,
             borderRadius: BorderRadius.circular(10),

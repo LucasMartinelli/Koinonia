@@ -1,20 +1,22 @@
 import { Routes } from '@angular/router';
-import { GestaoShellComponent } from './features/shell/gestao-shell.component';
 import { capabilityGuard } from './core/context/capability.guard';
 import { authGuard } from './core/context/auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'gestao/inicio' },
   { path: 'entrar', loadComponent: () => import('./features/auth/entrar-page').then(m => m.EntrarPage) },
+  { path: 'primeiro-acesso', loadComponent: () => import('./features/auth/primeiro-acesso-page').then(m => m.PrimeiroAcessoPage) },
   {
     path: 'gestao',
-    component: GestaoShellComponent,
+    loadComponent: () => import('./features/shell/gestao-shell.component').then(m => m.GestaoShellComponent),
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'sem-acesso', loadComponent: () => import('./features/sem-acesso/sem-acesso-page').then(m => m.SemAcessoPage) },
+      { path: 'bem-vindo', loadComponent: () => import('./features/bem-vindo/bem-vindo-page').then(m => m.BemVindoPage) },
       { path: 'inicio', canActivate: [capabilityGuard], data: { capability: 'inicio' }, loadComponent: () => import('./features/inicio/inicio-page').then(m => m.InicioPage) },
       { path: 'pessoas', canActivate: [capabilityGuard], data: { capability: 'pessoas' }, loadComponent: () => import('./features/pessoas/pessoas-page').then(m => m.PessoasPage) },
+      { path: 'pessoas/pre-habilitar', canActivate: [capabilityGuard], data: { capability: 'pessoas' }, loadComponent: () => import('./features/pessoas/pre-habilitar-page').then(m => m.PreHabilitarPage) },
       { path: 'solicitacoes', canActivate: [capabilityGuard], data: { capability: 'solicitacoes' }, loadComponent: () => import('./features/solicitacoes/solicitacoes-page').then(m => m.SolicitacoesPage) },
       { path: 'documentos', canActivate: [capabilityGuard], data: { capability: 'documentos' }, loadComponent: () => import('./features/documentos/documentos-page').then(m => m.DocumentosPage) },
       { path: 'agenda', canActivate: [capabilityGuard], data: { capability: 'agenda' }, loadComponent: () => import('./features/agenda/agenda-page').then(m => m.AgendaPage) },

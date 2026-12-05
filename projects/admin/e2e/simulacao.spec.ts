@@ -25,7 +25,7 @@ test.describe('paleta de comando e simulação de estados', () => {
 
   test('modo erro mostra banner com retry e esvazia coleções; modo vazio mostra estado vazio', async ({ page }) => {
     await page.goto('/gestao/pessoas');
-    await expect(page.locator('tbody tr')).toHaveCount(11);
+    await expect(page.locator('tbody tr')).toHaveCount(34);
 
     await chooseSimulation(page, 'erro');
     await expect(page.getByRole('alert')).toContainText('Não foi possível carregar os dados.');
@@ -33,7 +33,7 @@ test.describe('paleta de comando e simulação de estados', () => {
     await expect(page.locator('tbody tr')).toContainText(/Nenhuma pessoa|estado vazio|nenhum resultado/i);
 
     await page.getByRole('button', { name: 'Tentar novamente' }).click();
-    await expect(page.locator('tbody tr')).toHaveCount(11);
+    await expect(page.locator('tbody tr')).toHaveCount(34);
 
     await chooseSimulation(page, 'vazio');
     await expect(page.locator('tbody tr')).toHaveCount(1);
@@ -46,7 +46,7 @@ test.describe('paleta de comando e simulação de estados', () => {
     await chooseSimulation(page, 'lento');
     await expect(page.getByLabel('Carregando dados')).toBeVisible();
     await expect(page.getByText('Carregando dados…')).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Início/ })).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 5000 });
   });
 
   test('edição de lançamento altera descrição e valor em memória', async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('paleta de comando e simulação de estados', () => {
     await page.goto('/gestao/inicio');
     await expect(page.getByRole('heading', { name: 'Exige atenção' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Próximos 7 dias' })).toBeVisible();
-    await expect(page.getByText(/3 solicitações pendentes/)).toBeVisible();
-    await expect(page.getByText(/Culto de celebração/)).toBeVisible();
+    await expect(page.locator('.priority-list').getByText(/solicitações pendentes/)).toBeVisible();
+    await expect(page.getByText(/Culto de celebração/).first()).toBeVisible();
   });
 });

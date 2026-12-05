@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heroine/heroine.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,17 +16,35 @@ import '../features/public_screen.dart';
 import '../features/serving_screen.dart';
 import '../mock/mock_data.dart';
 import '../shared/app_icons.dart';
+import 'kds_page_transitions.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/inicio',
+    // Voos de hero com física de mola: o HeroineController observa o
+    // navegador raiz — as branches não têm controlador próprio, então os
+    // Heroine da árvore inteira se registram aqui, como já acontecia com o
+    // HeroController padrão. A namespace por origem continua obrigatória.
+    observers: [HeroineController()],
+    // Rotas ou parâmetros inválidos (ex.: deep link quebrado) caem numa saída
+    // graciosa com caminho de volta — nunca na exceção crua do framework.
+    errorBuilder: (context, state) => const _RouteNotFoundScreen(),
     routes: [
       GoRoute(
         path: '/bem-vindo',
-        builder: (context, state) => const PublicScreen(),
+        pageBuilder: kdsLateralPageBuilder((context, state) {
+          return const PublicScreen();
+        }),
       ),
       StatefulShellRoute(
-        builder: (context, state, shell) => AppScaffold(shell: shell),
+        // A página do shell usa a mesma transição lateral: é ela quem recua
+        // em paralaxe quando um detalhe empilha por cima — sem isso a tela
+        // de origem ficaria congelada sob a entrada com mola.
+        pageBuilder: (context, state, shell) => kdsLateralPage<void>(
+          context: context,
+          key: state.pageKey,
+          child: AppScaffold(shell: shell),
+        ),
         navigatorContainerBuilder: (context, shell, children) =>
             KdsAnimatedBranchContainer(
               currentIndex: shell.currentIndex,
@@ -76,18 +95,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/avisos',
-        builder: (context, state) => const NoticesScreen(),
+        pageBuilder: kdsLateralPageBuilder(
+          (context, state) => const NoticesScreen(),
+        ),
       ),
       GoRoute(
         path: '/grupo/:id',
-        builder: (context, state) =>
-            GroupDetailScreen(groupId: state.pathParameters['id']!),
+        pageBuilder: kdsLateralPageBuilder(
+          (context, state) =>
+              GroupDetailScreen(groupId: state.pathParameters['id']!),
+        ),
       ),
       GoRoute(
         path: '/evento/:id',
-        builder: (context, state) => EventDetailScreen(
-          eventId: state.pathParameters['id']!,
-          heroNamespace: state.uri.queryParameters['hero'],
+        pageBuilder: kdsLateralPageBuilder(
+          (context, state) => EventDetailScreen(
+            eventId: state.pathParameters['id']!,
+            heroNamespace: state.uri.queryParameters['hero'],
+          ),
         ),
       ),
     ],
@@ -185,6 +210,28 @@ class AppScaffold extends ConsumerWidget {
                 ),
         );
       },
+    );
+  }
+}
+
+/// Saída graciosa para endereços desconhecidos: mesma linguagem dos demais
+/// estados vazios, com ação clara de retorno ao início.
+class _RouteNotFoundScreen extends StatelessWidget {
+  const _RouteNotFoundScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: KdsEmptyState(
+          title: l10n.routeNotFoundTitle,
+          message: l10n.routeNotFoundMessage,
+          icon: AppIcons.warningFill,
+          actionLabel: l10n.routeBackHome,
+          onAction: () => context.go('/inicio'),
+        ),
+      ),
     );
   }
 }

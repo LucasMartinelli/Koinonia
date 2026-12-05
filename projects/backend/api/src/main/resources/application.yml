@@ -5,10 +5,22 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/koinonia}
     username: ${DATABASE_USER:koinonia}
     password: ${DATABASE_PASSWORD:koinonia}
+    hikari:
+      # orçamento de conexões: réplicas da API + worker não podem somar mais que o banco
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 2
+      connection-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 1200000
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  servlet:
+    multipart:
+      # teto explícito de upload: memória e disco não são função do payload enviado
+      max-file-size: 2MB
+      max-request-size: 3MB
   flyway:
     enabled: true
     locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
@@ -20,7 +32,10 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        # métricas operacionais não pertencem à API pública: qualquer conta
+        # autenticada poderia ler internals de JVM/endpoints. Observabilidade
+        # entra por porta de management isolada ou scraping interno.
+        include: health,info
 
 koinonia:
   identidade:

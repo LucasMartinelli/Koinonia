@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +44,17 @@ class ScaleCarouselCard extends ConsumerWidget {
           : next is ScaleDeclined && previous is! ScaleDeclined
           ? ScaleResponse.recusada
           : null;
-      if (settled != null) onSettled?.call(settled);
+      if (settled != null) {
+        // Confirmação é o momento central do app: o impacto médio ancora o
+        // pop visual do selo no corpo — feedback físico completo, não só
+        // visual. A recusa é mais leve, sem celebrar o "não".
+        if (settled == ScaleResponse.confirmada) {
+          HapticFeedback.mediumImpact();
+        } else {
+          HapticFeedback.selectionClick();
+        }
+        onSettled?.call(settled);
+      }
     });
     final shouldFail = ref.watch(simulateFailureProvider);
     final colors = Theme.of(context).colorScheme;
@@ -75,6 +86,7 @@ class ScaleCarouselCard extends ConsumerWidget {
           label: l10n.servingConfirmed,
           icon: AppIcons.checkCircleFill,
           positive: true,
+          celebrate: true,
         ),
       ),
       ScaleDeclined() => KeyedSubtree(
@@ -85,23 +97,50 @@ class ScaleCarouselCard extends ConsumerWidget {
           positive: false,
         ),
       ),
-      ScaleConnectionError(afterSend: final afterSend) => KeyedSubtree(
-        key: const ValueKey('connection-error'),
+      ScaleConnectionError(
+        afterSend: final afterSend,
+        response: final response,
+      ) =>
+        KeyedSubtree(
+          key: const ValueKey('connection-error'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              KdsNotice(
+                flavor: KdsNoticeFlavor.danger,
+                title: l10n.servingConnectionErrorTitle,
+                message: afterSend
+                    ? l10n.servingAfterSendError
+                    : l10n.servingConnectionError,
+              ),
+              const SizedBox(height: 8),
+              // O retry repete a intenção original do usuário — confirmar ou
+              // recusar — nunca a ação oposta. O envio é idempotente.
+              KdsPrimaryButton(
+                label: l10n.servingRetry,
+                compact: true,
+                onPressed: response == ScaleResponse.confirmada
+                    ? confirm
+                    : decline,
+              ),
+            ],
+          ),
+        ),
+      ScaleRefreshError() => KeyedSubtree(
+        key: const ValueKey('refresh-error'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KdsNotice(
               flavor: KdsNoticeFlavor.danger,
               title: l10n.servingConnectionErrorTitle,
-              message: afterSend
-                  ? l10n.servingAfterSendError
-                  : l10n.servingConnectionError,
+              message: l10n.servingRefreshError,
             ),
             const SizedBox(height: 8),
             KdsPrimaryButton(
               label: l10n.servingRetry,
               compact: true,
-              onPressed: confirm,
+              onPressed: notifier.refreshScale,
             ),
           ],
         ),
@@ -181,7 +220,11 @@ class ScaleCarouselCard extends ConsumerWidget {
 
     return AnimatedSize(
       duration: KdsMotion.duration(context, KdsMotion.moderate),
-      curve: KdsMotion.entrance,
+      // O encolhimento do cartão celebrado usa mola: a superfície comprime
+      // com física em vez de deslizar linear — o corpo lê o "assentar" da
+      // confirmação. Overshoot mínimo do snappy é seguro aqui porque a
+      // geometria final é compacta e nada escapa da borda.
+      curve: KdsMotion.snappyCurve,
       alignment: Alignment.topCenter,
       child: AnimatedContainer(
         duration: KdsMotion.duration(context, KdsMotion.moderate),
@@ -259,7 +302,10 @@ class ScaleCarouselCard extends ConsumerWidget {
                     SizedBox(height: compact ? 11 : 14),
                     AnimatedSwitcher(
                       duration: KdsMotion.duration(context, KdsMotion.quick),
-                      switchInCurve: KdsMotion.entrance,
+                      // Entrada com mola: o rodapé de status sobe alguns
+                      // pontos além da posição final antes de assentar —
+                      // confirmação que chega com corpo, não com corte.
+                      switchInCurve: KdsMotion.bouncyCurve,
                       switchOutCurve: KdsMotion.exit,
                       transitionBuilder: (child, animation) => FadeTransition(
                         opacity: animation,
@@ -325,7 +371,7 @@ class _CompactConfirmedContent extends StatelessWidget {
                   color: secondary,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.8,
-                  fontSize: 9.5,
+                  fontSize: 12,
                 ),
               ),
               const SizedBox(height: 2),
@@ -342,7 +388,7 @@ class _CompactConfirmedContent extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: secondary, fontSize: 11.5, height: 1.2),
+                    ?.copyWith(color: secondary, fontSize: 12, height: 1.2),
               ),
             ],
           ),
@@ -388,7 +434,7 @@ class _ScaleHeader extends StatelessWidget {
                       : kds.textSecondary,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.65,
-                  fontSize: 10.5,
+                  fontSize: 12,
                 ),
               ),
               const SizedBox(height: 4),
@@ -496,38 +542,41 @@ class _StatusFooter extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.positive,
+    this.celebrate = false,
   });
 
   final String label;
   final IconData icon;
   final bool positive;
+  final bool celebrate;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final kds = Kds.of(context);
     final foreground = positive ? colors.onInverseSurface : colors.onSurface;
+    final badge = Container(
+      width: 25,
+      height: 25,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: positive
+            ? colors.onInverseSurface.withValues(alpha: 0.14)
+            : kds.textSecondary.withValues(alpha: 0.10),
+      ),
+      alignment: Alignment.center,
+      child: Icon(
+        icon,
+        size: 16,
+        color: positive ? colors.onInverseSurface : kds.textSecondary,
+      ),
+    );
     return SizedBox(
       height: 34,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 25,
-            height: 25,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: positive
-                  ? colors.onInverseSurface.withValues(alpha: 0.14)
-                  : kds.textSecondary.withValues(alpha: 0.10),
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              icon,
-              size: 16,
-              color: positive ? colors.onInverseSurface : kds.textSecondary,
-            ),
-          ),
+          celebrate ? KdsPopIn(child: badge) : badge,
           const SizedBox(width: 8),
           Flexible(
             child: Text(

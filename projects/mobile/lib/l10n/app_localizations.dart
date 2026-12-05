@@ -682,12 +682,6 @@ abstract class AppLocalizations {
   /// **'Nenhuma atividade dos seus grupos nos próximos dias.'**
   String get groupsUpcomingEmpty;
 
-  /// No description provided for @groupsCount.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 grupo} other{{count} grupos}}'**
-  String groupsCount(int count);
-
   /// No description provided for @groupsEmptyVisitor.
   ///
   /// In pt, this message translates to:
@@ -718,16 +712,22 @@ abstract class AppLocalizations {
   /// **'Você serve como {role}'**
   String groupActivityPersonal(Object role);
 
+  /// No description provided for @groupsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 grupo} other{{count} grupos}}'**
+  String groupsCount(int count);
+
   /// No description provided for @groupYourRole.
   ///
   /// In pt, this message translates to:
-  /// **'Você é {role}'**
+  /// **'Você participa como {role}'**
   String groupYourRole(Object role);
 
   /// No description provided for @groupLedBy.
   ///
   /// In pt, this message translates to:
-  /// **'Liderado por {name}'**
+  /// **'Liderança: {name}'**
   String groupLedBy(Object name);
 
   /// No description provided for @groupOpen.
@@ -751,7 +751,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupYouParticipate.
   ///
   /// In pt, this message translates to:
-  /// **'Você participa'**
+  /// **'Você participa deste grupo'**
   String get groupYouParticipate;
 
   /// No description provided for @groupPendingResponse.
@@ -1135,7 +1135,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventShareCopied.
   ///
   /// In pt, this message translates to:
-  /// **'Link do evento copiado'**
+  /// **'Informações do evento copiadas'**
   String get eventShareCopied;
 
   /// No description provided for @eventAbout.
@@ -1365,6 +1365,108 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Unidades fictícias do protótipo'**
   String get publicUnitsSubtitle;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar novamente'**
+  String get commonRetry;
+
+  /// No description provided for @errorOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem conexão com a internet. Verifique sua rede e tente novamente.'**
+  String get errorOfflineMessage;
+
+  /// No description provided for @scalesLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas escalas agora.'**
+  String get scalesLoadError;
+
+  /// No description provided for @secretarialUnavailableMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar suas solicitações de secretaria agora.'**
+  String get secretarialUnavailableMessage;
+
+  /// No description provided for @eventCancelledMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta programação foi cancelada. Confira a agenda para outros horários.'**
+  String get eventCancelledMessage;
+
+  /// No description provided for @noticeAcknowledgeError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível registrar sua ciência. Tente novamente.'**
+  String get noticeAcknowledgeError;
+
+  /// No description provided for @groupsActivityUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar as atividades dos seus grupos.'**
+  String get groupsActivityUnavailable;
+
+  /// No description provided for @publicServicesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum culto aberto programado no momento. Volte em breve.'**
+  String get publicServicesEmpty;
+
+  /// No description provided for @routeNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página não encontrada'**
+  String get routeNotFoundTitle;
+
+  /// No description provided for @routeNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este endereço não existe ou foi movido.'**
+  String get routeNotFoundMessage;
+
+  /// No description provided for @routeBackHome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao início'**
+  String get routeBackHome;
+
+  /// No description provided for @profileConcessionsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum papel atribuído neste perfil.'**
+  String get profileConcessionsEmpty;
+
+  /// No description provided for @homeNoticesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum aviso recente.'**
+  String get homeNoticesEmpty;
+
+  /// No description provided for @homeChurchLifeEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma outra programação por enquanto.'**
+  String get homeChurchLifeEmpty;
+
+  /// No description provided for @servingRefreshError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível atualizar a escala. Tente novamente.'**
+  String get servingRefreshError;
+
+  /// No description provided for @profileSimulateOfflineTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Simular modo offline'**
+  String get profileSimulateOfflineTitle;
+
+  /// No description provided for @profileSimulateOfflineSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'As leituras falham como se não houvesse conexão'**
+  String get profileSimulateOfflineSubtitle;
 
   /// No description provided for @commonCancel.
   ///

@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
 import '../tenant/tenant_config.dart';
+import '../shared/error_copy.dart';
 import 'agenda_item_card.dart';
 
 /// Área pública do visitante — acolhedora, aberta e sem exigir conta para
@@ -26,6 +27,8 @@ class PublicScreen extends ConsumerWidget {
         padding: EdgeInsets.zero,
         children: [
           KdsHero(
+            immersive: true,
+            image: tenant.heroImage,
             greeting: tenant.name,
             eyebrow: l10n.publicEyebrow.toUpperCase(),
             title: l10n.publicHeroTitle,
@@ -51,17 +54,37 @@ class PublicScreen extends ConsumerWidget {
                 ),
                 agenda.when(
                   loading: () => const KdsAgendaCardSkeleton(),
-                  error: (_, _) => KdsNotice(
+                  error: (error, _) => KdsNotice(
                     flavor: KdsNoticeFlavor.danger,
-                    message: l10n.agendaUnavailableMessage,
+                    message: errorMessageFor(
+                      l10n,
+                      error,
+                      l10n.agendaUnavailableMessage,
+                    ),
+                    actionLabel: l10n.commonRetry,
+                    onAction: () => ref.invalidate(publicAgendaProvider),
                   ),
-                  data: (items) => Column(
-                    children: [
-                      for (final item
-                          in items.where((i) => i.kind == 'culto').take(3))
-                        AgendaItemCard(item: item),
-                    ],
-                  ),
+                  data: (items) {
+                    final services = items
+                        .where((i) => i.kind == 'culto')
+                        .take(3)
+                        .toList(growable: false);
+                    if (services.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          l10n.publicServicesEmpty,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: kds.textSecondary),
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        for (final item in services) AgendaItemCard(item: item),
+                      ],
+                    );
+                  },
                 ),
                 const SizedBox(height: KdsSpacingValues.s5),
                 KdsSectionHeader(
@@ -75,25 +98,47 @@ class PublicScreen extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
                       decoration: BoxDecoration(
-                        color: kds.surfaceMuted,
-                        borderRadius: BorderRadius.circular(22),
+                        color: Kds.surfaceRaised(context),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: kds.borderSubtle.withValues(alpha: 0.58),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: kds.surfaceInverse.withValues(alpha: 0.035),
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Row(
                         children: [
                           Container(
-                            width: 44,
-                            height: 52,
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary
-                                  .withValues(alpha: 0.085),
-                              borderRadius: BorderRadius.circular(15),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Kds.interactiveColor(context)
+                                      .withValues(alpha: 0.11),
+                                  Kds.interactiveColor(context)
+                                      .withValues(alpha: 0.055),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Kds.interactiveColor(context)
+                                    .withValues(alpha: 0.10),
+                              ),
                             ),
                             alignment: Alignment.center,
                             child: Icon(
                               AppIcons.mapPin,
-                              size: 20,
+                              size: 19,
                               color: Kds.interactiveColor(context),
                             ),
                           ),
@@ -130,23 +175,31 @@ class PublicScreen extends ConsumerWidget {
                   ),
                 const SizedBox(height: KdsSpacingValues.s4),
                 Container(
-                  padding: const EdgeInsets.all(17),
+                  padding: const EdgeInsets.fromLTRB(16, 15, 16, 15),
                   decoration: BoxDecoration(
-                    color: kds.surfaceMuted,
-                    borderRadius: BorderRadius.circular(20),
+                    color: kds.brandAccent.withValues(alpha: 0.075),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: kds.brandAccent.withValues(alpha: 0.16),
+                    ),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        AppIcons.mapPin,
-                        color: Kds.interactiveColor(context),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Icon(
+                          AppIcons.mapPin,
+                          size: 19,
+                          color: kds.brandActionWarm,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           l10n.publicLocationLine,
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(height: 1.35),
+                              ?.copyWith(height: 1.38),
                         ),
                       ),
                     ],

@@ -9,6 +9,7 @@ import org.koinonia.identidade.api.Papel;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.pessoas.internal.domain.Familia;
 import org.koinonia.pessoas.internal.domain.FamiliaMembro;
@@ -55,13 +56,14 @@ public class FamiliaApplicationService {
     public Familia criarFamilia(UUID unidadeId, String nome, List<MembroFamilia> membros) {
         autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         if (membros == null || membros.isEmpty()) {
-            throw ErroDominio.validacao("A família precisa de ao menos um membro");
+            throw ErroDominio.validacao("membros", "a família precisa de ao menos um membro");
         }
         var unidade = estrutura.consultarUnidade(unidadeId);
         Familia familia = familiaRepository.save(new Familia(unidade.organizacaoId(), nome));
         for (MembroFamilia membro : membros) {
             pessoaRepository.findById(membro.pessoaId())
-                    .orElseThrow(() -> ErroDominio.validacao("Pessoa inexistente: " + membro.pessoaId()));
+                    .orElseThrow(() -> ErroDominio.validacao("pessoaId", "pessoa não encontrada")
+                            .comDetalhe("pessoaId", membro.pessoaId()));
             membroRepository.save(new FamiliaMembro(familia.getId(), membro.pessoaId(), membro.papel()));
         }
         auditoria.registrar(autorizacao.contaAtual().contaId(),
@@ -72,15 +74,15 @@ public class FamiliaApplicationService {
 
     public FamiliaMembro adicionarMembro(UUID familiaId, UUID pessoaId, String papel) {
         Familia familia = familiaRepository.findById(familiaId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Família não encontrada"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.FAMILIA_NAO_ENCONTRADA));
         UUID unidadeId = unidadeDaFamilia(familiaId);
         autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         pessoaRepository.findById(pessoaId)
-                .orElseThrow(() -> ErroDominio.validacao("Pessoa inexistente"));
+                .orElseThrow(() -> ErroDominio.validacao("pessoaId", "pessoa não encontrada"));
         boolean jaMembro = membroRepository.findByFamiliaId(familiaId).stream()
                 .anyMatch(m -> m.getPessoaId().equals(pessoaId));
         if (jaMembro) {
-            throw ErroDominio.conflito("A pessoa já é membro desta família");
+            throw ErroDominio.de(CodigoErro.MEMBRO_FAMILIA_DUPLICADO);
         }
         return membroRepository.save(new FamiliaMembro(familiaId, pessoaId, papel));
     }
@@ -88,21 +90,21 @@ public class FamiliaApplicationService {
     public ResponsavelLegal registrarResponsavel(UUID dependenteId, UUID responsavelId, String tipo,
                                                  LocalDate inicioVigencia) {
         if (dependenteId.equals(responsavelId)) {
-            throw ErroDominio.validacao("Dependente e responsável são a mesma pessoa");
+            throw ErroDominio.validacao("responsavelId", "dependente e responsável não podem ser a mesma pessoa");
         }
         pessoaRepository.findById(dependenteId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Dependente não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.PESSOA_NAO_ENCONTRADA));
         pessoaRepository.findById(responsavelId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Responsável não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.PESSOA_NAO_ENCONTRADA));
         UUID unidadeId = unidadeAtivaDaPessoa(dependenteId);
         autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         if (tipo == null || tipo.isBlank()) {
-            throw ErroDominio.validacao("Tipo de responsabilidade é obrigatório");
+            throw ErroDominio.validacao("tipoResponsabilidade", "tipo de responsabilidade é obrigatório");
         }
         boolean jaVigente = responsavelRepository.findByDependenteId(dependenteId).stream()
                 .anyMatch(r -> r.getResponsavelId().equals(responsavelId) && r.vigenteEm(LocalDate.now()));
         if (jaVigente) {
-            throw ErroDominio.conflito("Este responsável já responde pelo dependente com vigência ativa");
+            throw ErroDominio.de(CodigoErro.RESPONSAVEL_DUPLICADO);
         }
         return responsavelRepository.save(new ResponsavelLegal(dependenteId, responsavelId, tipo, inicioVigencia));
     }
@@ -112,7 +114,7 @@ public class FamiliaApplicationService {
         return membroRepository.findByFamiliaId(familiaId).stream()
                 .findFirst()
                 .map(m -> unidadeAtivaDaPessoa(m.getPessoaId()))
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Família sem membros"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.FAMILIA_NAO_ENCONTRADA));
     }
 
     private UUID unidadeAtivaDaPessoa(UUID pessoaId) {
@@ -120,7 +122,7 @@ public class FamiliaApplicationService {
                 .filter(v -> v.vigenteEm(LocalDate.now()))
                 .findFirst()
                 .map(v -> v.getUnidadeId())
-                .orElseThrow(() -> ErroDominio.conflito("A pessoa não possui vínculo vigente"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.SEM_VINCULO_VIGENTE));
     }
 
     public record MembroFamilia(UUID pessoaId, String papel) {
@@ -141,12 +143,14 @@ public class FamiliaApplicationService {
                 && responsavelRepository.findByDependenteId(dependenteId).stream()
                         .anyMatch(r -> r.getResponsavelId().equals(conta.pessoaId())
                                 && r.vigenteEm(LocalDate.now()));
+        LocalDate hoje = LocalDate.now();
         boolean operador = vinculoRepository.findByPessoaId(dependenteId).stream()
+                .filter(v -> "ATIVO".equals(v.getSituacao()) && v.vigenteEm(hoje))
                 .anyMatch(v -> conta.temQualquerConcessaoEm(v.getUnidadeId(),
                         Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE));
         if (!propriaPessoa && !responsavelVigente && !operador) {
-            throw ErroDominio.naoAutorizado(
-                    "A consulta de responsáveis exige ser o dependente, seu responsável vigente ou operador da unidade");
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO,
+                    "A consulta de responsáveis exige ser o dependente, seu responsável vigente ou operador da unidade de vínculo vigente");
         }
         return responsavelRepository.findByDependenteId(dependenteId);
     }

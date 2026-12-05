@@ -136,12 +136,6 @@
   "groupsUpcomingTitle": "Nos próximos dias",
   "groupsUpcomingSubtitle": "Atividades ligadas aos seus grupos",
   "groupsUpcomingEmpty": "Nenhuma atividade dos seus grupos nos próximos dias.",
-  "groupsCount": "{count, plural, =1{1 grupo} other{{count} grupos}}",
-  "@groupsCount": {
-    "placeholders": {
-      "count": {}
-    }
-  },
   "groupsEmptyVisitor": "Entre como membro para ver seus grupos e ministérios.",
   "groupMembersCount": "{count} participantes",
   "@groupMembersCount": {
@@ -170,13 +164,13 @@
       }
     }
   },
-  "groupYourRole": "Você é {role}",
+  "groupYourRole": "Você participa como {role}",
   "@groupYourRole": {
     "placeholders": {
       "role": {}
     }
   },
-  "groupLedBy": "Liderado por {name}",
+  "groupLedBy": "Liderança: {name}",
   "@groupLedBy": {
     "placeholders": {
       "name": {}
@@ -185,7 +179,7 @@
   "groupOpen": "Abrir grupo",
   "groupAgendaEmpty": "Nenhuma atividade do grupo nos próximos dias.",
   "groupAgendaDetailsPending": "Detalhes completos ainda não disponíveis.",
-  "groupYouParticipate": "Você participa",
+  "groupYouParticipate": "Você participa deste grupo",
   "groupPendingResponse": "Há uma escala aguardando sua resposta.",
   "groupOpenSoon": "A página do grupo ainda não está disponível neste protótipo.",
   "servingTitle": "Serviços",
@@ -269,7 +263,7 @@
   "eventAddedToCalendar": "Na sua agenda",
   "eventAddingToCalendar": "Adicionando…",
   "eventShare": "Compartilhar evento",
-  "eventShareCopied": "Link do evento copiado",
+  "eventShareCopied": "Informações do evento copiadas",
   "eventAbout": "Sobre esta programação",
   "eventProgram": "Programação",
   "eventLocationHint": "Endereço e orientações de chegada serão publicados pela secretaria.",
@@ -318,6 +312,23 @@
   "eventCancelled": "Cancelado",
   "publicUnitsTitle": "Onde nos encontrar",
   "publicUnitsSubtitle": "Unidades fictícias do protótipo",
+  "commonRetry": "Tentar novamente",
+  "errorOfflineMessage": "Sem conexão com a internet. Verifique sua rede e tente novamente.",
+  "scalesLoadError": "Não foi possível carregar suas escalas agora.",
+  "secretarialUnavailableMessage": "Não foi possível carregar suas solicitações de secretaria agora.",
+  "eventCancelledMessage": "Esta programação foi cancelada. Confira a agenda para outros horários.",
+  "noticeAcknowledgeError": "Não foi possível registrar sua ciência. Tente novamente.",
+  "groupsActivityUnavailable": "Não foi possível carregar as atividades dos seus grupos.",
+  "publicServicesEmpty": "Nenhum culto aberto programado no momento. Volte em breve.",
+  "routeNotFoundTitle": "Página não encontrada",
+  "routeNotFoundMessage": "Este endereço não existe ou foi movido.",
+  "routeBackHome": "Voltar ao início",
+  "profileConcessionsEmpty": "Nenhum papel atribuído neste perfil.",
+  "homeNoticesEmpty": "Nenhum aviso recente.",
+  "homeChurchLifeEmpty": "Nenhuma outra programação por enquanto.",
+  "servingRefreshError": "Não foi possível atualizar a escala. Tente novamente.",
+  "profileSimulateOfflineTitle": "Simular modo offline",
+  "profileSimulateOfflineSubtitle": "As leituras falham como se não houvesse conexão",
   "commonCancel": "Cancelar",
   "commonConfirm": "Confirmar",
   "commonLoading": "Carregando",

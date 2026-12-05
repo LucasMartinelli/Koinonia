@@ -3,6 +3,7 @@ package org.koinonia.pessoas.internal.web;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.koinonia.pessoas.internal.app.TransferenciaApplicationService;
@@ -41,7 +42,8 @@ public class TransferenciasController {
     }
 
     public record TransferenciaRequisicao(@NotNull UUID unidadeOrigemId, @NotNull UUID unidadeDestinoId,
-                                          @NotBlank String categoria, @NotNull LocalDate inicioVigencia) {
+                                          @NotBlank @Size(max = 60) String categoria,
+                                          @NotNull LocalDate inicioVigencia) {
     }
 
     public record EncerramentoRequisicao(@NotNull LocalDate fimVigencia) {

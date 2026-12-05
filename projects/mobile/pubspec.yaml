@@ -22,7 +22,10 @@ dependencies:
   intl: ^0.20.3
   kds:
     path: packages/kds
+  cupertino_icons: ^1.0.8
   phosphor_flutter: ^2.1.0
+  motor: ^1.1.0
+  heroine: ^0.7.2+2
 
 dev_dependencies:
   flutter_test:

@@ -15,12 +15,12 @@ import org.koinonia.grupos.internal.domain.GrupoRepository;
 import org.koinonia.grupos.internal.domain.Participacao;
 import org.koinonia.grupos.internal.domain.ParticipacaoRepository;
 import org.koinonia.identidade.api.Autorizacao;
-import org.koinonia.identidade.api.Papel;
 import org.koinonia.identidade.api.ContaAutenticada;
 import org.koinonia.nucleocomum.api.AgendadorDeJobs;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.pessoas.api.PessoasOperacoes;
 import org.springframework.stereotype.Service;
@@ -66,24 +66,38 @@ public class EscalasApplicationService {
     public Escala criarEscala(UUID grupoId, String titulo, Instant inicioEm, Instant fimEm,
                               List<NovaAtribuicao> atribuicoes) {
         Grupo grupo = grupoRepository.findById(grupoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.GRUPO_NAO_ENCONTRADO));
         gruposService.exigirGestorDoGrupo(grupo);
         if (atribuicoes == null || atribuicoes.isEmpty()) {
-            throw ErroDominio.validacao("A escala precisa de ao menos uma atribuição");
+            throw ErroDominio.de(CodigoErro.ESCALA_SEM_ATRIBUICOES);
         }
 
+        // participações resolvidas em lote e atribuições gravadas de uma vez —
+        // montar escala não pode custar duas consultas por linha de atribuição
+        var participacaoIds = atribuicoes.stream().map(NovaAtribuicao::participacaoId).distinct().toList();
+        if (participacaoIds.size() != atribuicoes.size()) {
+            throw ErroDominio.validacao("participacaoId", "participação repetida na mesma escala");
+        }
+        var participacoesPorId = new java.util.HashMap<UUID, Participacao>();
+        participacaoRepository.findAllById(participacaoIds).forEach(p -> participacoesPorId.put(p.getId(), p));
+
         Escala escala = escalaRepository.save(new Escala(grupoId, titulo, inicioEm, fimEm));
+        var novasAtribuicoes = new java.util.ArrayList<Atribuicao>();
         for (NovaAtribuicao item : atribuicoes) {
-            Participacao participacao = participacaoRepository.findById(item.participacaoId())
-                    .orElseThrow(() -> ErroDominio.validacao("Participação inexistente: " + item.participacaoId()));
+            Participacao participacao = participacoesPorId.get(item.participacaoId());
+            if (participacao == null) {
+                throw ErroDominio.validacao("participacaoId", "participação não encontrada")
+                        .comDetalhe("participacaoId", item.participacaoId());
+            }
             if (!participacao.getGrupoId().equals(grupoId)) {
-                throw ErroDominio.validacao("Participação não pertence ao grupo da escala");
+                throw ErroDominio.validacao("participacaoId", "participação não pertence ao grupo da escala");
             }
             if (!participacao.vigenteEm(java.time.LocalDate.now())) {
-                throw ErroDominio.validacao("Participação sem vigência ativa não pode ser escalada");
+                throw ErroDominio.validacao("participacaoId", "participação sem vigência ativa não pode ser escalada");
             }
-            atribuicaoRepository.save(new Atribuicao(escala.getId(), participacao.getId(), item.funcao()));
+            novasAtribuicoes.add(new Atribuicao(escala.getId(), participacao.getId(), item.funcao()));
         }
+        atribuicaoRepository.saveAll(novasAtribuicoes);
 
         var unidade = estrutura.consultarUnidade(grupo.getUnidadeId());
         auditoria.registrar(autorizacao.contaAtual().contaId(),
@@ -94,11 +108,11 @@ public class EscalasApplicationService {
 
     public Escala publicar(UUID escalaId) {
         Escala escala = escalaRepository.findById(escalaId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Escala não encontrada"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.ESCALA_NAO_ENCONTRADA));
         Grupo grupo = grupoRepository.findById(escala.getGrupoId()).orElseThrow();
         gruposService.exigirGestorDoGrupo(grupo);
         if (atribuicaoRepository.findByEscalaId(escalaId).isEmpty()) {
-            throw ErroDominio.validacao("Não é possível publicar escala sem atribuições");
+            throw ErroDominio.de(CodigoErro.ESCALA_SEM_ATRIBUICOES);
         }
         escala.publicar();
 
@@ -117,20 +131,20 @@ public class EscalasApplicationService {
     public RespostaResultado responder(UUID escalaId, UUID atribuicaoId, String resposta) {
         ContaAutenticada conta = autorizacao.contaAtual();
         if (conta.pessoaId() == null) {
-            throw ErroDominio.naoAutorizado("A conta não está vinculada a uma pessoa cadastrada");
+            throw ErroDominio.de(CodigoErro.CONTA_SEM_PESSOA);
         }
         Atribuicao atribuicao = atribuicaoRepository.findById(atribuicaoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Atribuição não encontrada"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.ATRIBUICAO_NAO_ENCONTRADA));
         if (!atribuicao.getEscalaId().equals(escalaId)) {
-            throw ErroDominio.naoEncontrado("Atribuição não encontrada nesta escala");
+            throw ErroDominio.de(CodigoErro.ATRIBUICAO_NAO_ENCONTRADA);
         }
         Participacao participacao = participacaoRepository.findById(atribuicao.getParticipacaoId()).orElseThrow();
         if (!participacao.getPessoaId().equals(conta.pessoaId())) {
-            throw ErroDominio.naoAutorizado("Somente o próprio membro responde à sua atribuição");
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO, "Somente o próprio membro responde à sua atribuição");
         }
         Escala escala = escalaRepository.findById(escalaId).orElseThrow();
         if (!Escala.PUBLICADA.equals(escala.getStatus())) {
-            throw ErroDominio.conflito("Somente escalas publicadas aceitam resposta");
+            throw ErroDominio.de(CodigoErro.ESCALA_NAO_PUBLICADA);
         }
 
         boolean mudou = atribuicao.responder(resposta);
@@ -155,12 +169,18 @@ public class EscalasApplicationService {
      * e-mail cadastrado; a chave de idempotência torna o reagendamento um no-op.
      */
     private void agendarNotificacaoLideres(Grupo grupo, Escala escala, Atribuicao atribuicao, UUID membroPessoaId) {
-        String nomeMembro = pessoas.consultar(membroPessoaId).nome();
         var lideres = participacaoRepository.findByGrupoIdAndFuncao(grupo.getId(), "LIDER").stream()
                 .filter(p -> p.vigenteEm(java.time.LocalDate.now()))
                 .toList();
+        // membro + líderes resolvidos numa única consulta — nunca um round trip por líder
+        var pessoaIds = new java.util.ArrayList<>(lideres.stream().map(Participacao::getPessoaId).toList());
+        pessoaIds.add(membroPessoaId);
+        var pessoasPorId = new java.util.HashMap<UUID, PessoasOperacoes.PessoaInfo>();
+        pessoas.consultarPorIds(pessoaIds).forEach(info -> pessoasPorId.put(info.id(), info));
+        String nomeMembro = pessoasPorId.containsKey(membroPessoaId) ? pessoasPorId.get(membroPessoaId).nome() : "";
         for (Participacao lider : lideres) {
-            String email = pessoas.consultar(lider.getPessoaId()).email();
+            var info = pessoasPorId.get(lider.getPessoaId());
+            String email = info == null ? null : info.email();
             if (email == null || email.isBlank()) {
                 continue;
             }
@@ -184,21 +204,26 @@ public class EscalasApplicationService {
     @Transactional(readOnly = true)
     public EscalaComAtribuicoes consultarComAtribuicoes(UUID escalaId) {
         Escala escala = escalaRepository.findById(escalaId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Escala não encontrada"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.ESCALA_NAO_ENCONTRADA));
         Grupo grupo = grupoRepository.findById(escala.getGrupoId()).orElseThrow();
-        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
-                Papel.LIDER);
+        gruposService.exigirLeituraDoGrupo(grupo);
         return new EscalaComAtribuicoes(escala, atribuicaoRepository.findByEscalaId(escalaId));
     }
 
     @Transactional(readOnly = true)
     public List<EscalaComAtribuicoes> listarDoGrupoComAtribuicoes(UUID grupoId) {
         Grupo grupo = grupoRepository.findById(grupoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Grupo não encontrado"));
-        autorizacao.exigirPapel(grupo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE,
-                Papel.LIDER);
-        return escalaRepository.findByGrupoIdOrderByInicioEm(grupoId).stream()
-                .map(e -> new EscalaComAtribuicoes(e, atribuicaoRepository.findByEscalaId(e.getId())))
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.GRUPO_NAO_ENCONTRADO));
+        gruposService.exigirLeituraDoGrupo(grupo);
+        var escalas = escalaRepository.findByGrupoIdOrderByInicioEm(grupoId);
+        if (escalas.isEmpty()) {
+            return List.of();
+        }
+        // atribuições de todas as escalas em uma consulta, agrupadas em memória — sem N+1
+        var porEscala = atribuicaoRepository.findByEscalaIdIn(escalas.stream().map(Escala::getId).toList())
+                .stream().collect(java.util.stream.Collectors.groupingBy(Atribuicao::getEscalaId));
+        return escalas.stream()
+                .map(e -> new EscalaComAtribuicoes(e, porEscala.getOrDefault(e.getId(), List.of())))
                 .toList();
     }
 
@@ -214,14 +239,25 @@ public class EscalasApplicationService {
         if (conta.pessoaId() == null) {
             return List.of();
         }
+        // escalas e grupos resolvidos em lote — nunca uma consulta por atribuição
+        var atribuicoes = atribuicaoRepository.findByPessoaId(conta.pessoaId());
+        if (atribuicoes.isEmpty()) {
+            return List.of();
+        }
+        var escalaIds = atribuicoes.stream().map(Atribuicao::getEscalaId).distinct().toList();
+        var escalasPorId = new java.util.HashMap<UUID, Escala>();
+        escalaRepository.findAllById(escalaIds).forEach(e -> escalasPorId.put(e.getId(), e));
+        var grupoIds = escalasPorId.values().stream().map(Escala::getGrupoId).distinct().toList();
+        var nomesPorGrupo = new java.util.HashMap<UUID, String>();
+        grupoRepository.findAllById(grupoIds).forEach(g -> nomesPorGrupo.put(g.getId(), g.getNome()));
         var resultado = new java.util.ArrayList<MinhaAtribuicao>();
-        for (Atribuicao atribuicao : atribuicaoRepository.findByPessoaId(conta.pessoaId())) {
-            var escala = escalaRepository.findById(atribuicao.getEscalaId()).orElse(null);
+        for (Atribuicao atribuicao : atribuicoes) {
+            var escala = escalasPorId.get(atribuicao.getEscalaId());
             if (escala == null || !Escala.PUBLICADA.equals(escala.getStatus())) {
                 continue;
             }
-            String grupoNome = grupoRepository.findById(escala.getGrupoId()).map(Grupo::getNome).orElse("");
-            resultado.add(new MinhaAtribuicao(atribuicao.getId(), escala.getId(), escala.getTitulo(), grupoNome,
+            resultado.add(new MinhaAtribuicao(atribuicao.getId(), escala.getId(), escala.getTitulo(),
+                    nomesPorGrupo.getOrDefault(escala.getGrupoId(), ""),
                     escala.getInicioEm(), escala.getFimEm(), atribuicao.getFuncao(), atribuicao.getResposta(),
                     atribuicao.getVersao()));
         }

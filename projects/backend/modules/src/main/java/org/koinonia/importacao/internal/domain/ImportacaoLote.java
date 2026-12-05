@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 
 /**
@@ -85,7 +86,7 @@ public class ImportacaoLote {
 
     public void marcarAnalisado(int total, int validas, int invalidas, int duplicadas) {
         if (!"ENVIADO".equals(status)) {
-            throw ErroDominio.conflito("O lote não está aguardando análise");
+            throw ErroDominio.de(CodigoErro.LOTE_FORA_DE_ANALISE);
         }
         this.totalLinhas = total;
         this.linhasValidas = validas;
@@ -97,7 +98,7 @@ public class ImportacaoLote {
 
     public void aprovar() {
         if (!"ANALISADO".equals(status)) {
-            throw ErroDominio.conflito("Somente lotes analisados podem ser aprovados");
+            throw ErroDominio.de(CodigoErro.LOTE_NAO_ANALISADO);
         }
         this.status = "APROVADO";
         this.aprovadoEm = Instant.now();
@@ -105,7 +106,7 @@ public class ImportacaoLote {
 
     public void marcarExecutado(int importadas) {
         if (!"APROVADO".equals(status)) {
-            throw ErroDominio.conflito("Somente lotes aprovados podem ser executados");
+            throw ErroDominio.de(CodigoErro.LOTE_NAO_APROVADO);
         }
         this.linhasImportadas = importadas;
         this.status = "EXECUTADO";
@@ -114,7 +115,7 @@ public class ImportacaoLote {
 
     public void marcarRevertido() {
         if (!"EXECUTADO".equals(status)) {
-            throw ErroDominio.conflito("Somente lotes executados podem ser revertidos");
+            throw ErroDominio.de(CodigoErro.LOTE_NAO_EXECUTADO);
         }
         this.status = "REVERTIDO";
         this.revertidoEm = Instant.now();

@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 
 /**
@@ -68,7 +69,8 @@ public class FechamentoMensal {
 
     public void prestar() {
         if (!aberto()) {
-            throw ErroDominio.conflito("O fechamento não está aberto — status atual: " + status);
+            throw ErroDominio.de(CodigoErro.FECHAMENTO_NAO_ABERTO, "status atual: " + status)
+                    .comDetalhe("statusAtual", status);
         }
         this.status = "PRESTADO";
         this.prestadoEm = Instant.now();
@@ -76,7 +78,8 @@ public class FechamentoMensal {
 
     public void aprovar(UUID aprovadoPor) {
         if (!"PRESTADO".equals(status)) {
-            throw ErroDominio.conflito("Só se aprova fechamento prestado — status atual: " + status);
+            throw ErroDominio.de(CodigoErro.FECHAMENTO_NAO_PRESTADO, "status atual: " + status)
+                    .comDetalhe("statusAtual", status);
         }
         this.status = "APROVADO";
         this.aprovadoEm = Instant.now();

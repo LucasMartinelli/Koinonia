@@ -9,4 +9,6 @@ public interface VinculoRepository extends JpaRepository<Vinculo, UUID> {
     List<Vinculo> findByUnidadeIdAndSituacao(UUID unidadeId, String situacao);
 
     List<Vinculo> findByPessoaId(UUID pessoaId);
+
+    List<Vinculo> findByPessoaIdIn(java.util.Collection<UUID> pessoaIds);
 }

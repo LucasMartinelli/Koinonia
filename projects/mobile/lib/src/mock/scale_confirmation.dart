@@ -28,8 +28,18 @@ final class ScaleDeclined extends ScaleConfirmationState {
 }
 
 final class ScaleConnectionError extends ScaleConfirmationState {
-  const ScaleConnectionError({this.afterSend = false});
+  const ScaleConnectionError({required this.response, this.afterSend = false});
+
+  /// Intenção original do usuário. A recuperação repete exatamente esta
+  /// resposta — nunca a ação oposta — e o envio é idempotente no servidor.
+  final ScaleResponse response;
   final bool afterSend;
+}
+
+/// A atualização da escala em conflito falhou: o usuário pode tentar de novo
+/// sem perder o contexto do conflito.
+final class ScaleRefreshError extends ScaleConfirmationState {
+  const ScaleRefreshError();
 }
 
 final class ScaleOutdated extends ScaleConfirmationState {
@@ -88,26 +98,35 @@ class ScaleConfirmationNotifier extends Notifier<ScaleConfirmationState> {
     final scale = mockScales.firstWhere((s) => s.id == scaleId);
     state = ScaleSending(response: response);
     if (shouldFail) {
+      // A simulação é de uso único: a próxima tentativa (manual ou via
+      // retry) segue o caminho real — como a copy do interruptor promete.
+      ref.read(simulateFailureProvider.notifier).consume();
       await Future<void>.delayed(const Duration(milliseconds: 1200));
-      state = const ScaleConnectionError(afterSend: true);
+      state = ScaleConnectionError(response: response, afterSend: true);
       return;
     }
-    final result = await ref
-        .read(scalesRepositoryProvider)
-        .respond(
-          assignmentId: scaleId,
-          response: response,
-          expectedVersion: scale.version,
-        );
-    state = switch (result) {
-      ScaleResponseResult.accepted =>
-        response == ScaleResponse.confirmada
-            ? const ScaleConfirmed()
-            : const ScaleDeclined(),
-      ScaleResponseResult.conflict => const ScaleOutdated(),
-      ScaleResponseResult.accessDenied => const ScaleAccessDenied(),
-      ScaleResponseResult.cancelled => const ScaleCancelled(),
-    };
+    try {
+      final result = await ref
+          .read(scalesRepositoryProvider)
+          .respond(
+            assignmentId: scaleId,
+            response: response,
+            expectedVersion: scale.version,
+          );
+      state = switch (result) {
+        ScaleResponseResult.accepted =>
+          response == ScaleResponse.confirmada
+              ? const ScaleConfirmed()
+              : const ScaleDeclined(),
+        ScaleResponseResult.conflict => const ScaleOutdated(),
+        ScaleResponseResult.accessDenied => const ScaleAccessDenied(),
+        ScaleResponseResult.cancelled => const ScaleCancelled(),
+      };
+    } catch (_) {
+      // Exceção de rede/servidor: não sabemos se a resposta chegou — por
+      // isso o estado é afterSend e a retomada exibe a copy de verificação.
+      state = ScaleConnectionError(response: response, afterSend: true);
+    }
   }
 
   Future<void> refreshScale() async {
@@ -115,8 +134,15 @@ class ScaleConfirmationNotifier extends Notifier<ScaleConfirmationState> {
       return;
     }
     state = const ScaleRefreshing();
-    await ref.read(scalesRepositoryProvider).refreshAssignment(scaleId);
-    state = const ScaleIdle();
+    try {
+      await ref.read(scalesRepositoryProvider).refreshAssignment(scaleId);
+      // A lista de escalas recarrega para o cartão exibir os horários
+      // atualizados pelo líder — não basta limpar o sinalizador local.
+      ref.invalidate(myScalesProvider);
+      state = const ScaleIdle();
+    } catch (_) {
+      state = const ScaleRefreshError();
+    }
   }
 
   void reset() => state = const ScaleIdle();
@@ -138,4 +164,5 @@ class _SimulateFailure extends Notifier<bool> {
   @override
   bool build() => false;
   void toggle() => state = !state;
+  void consume() => state = false;
 }

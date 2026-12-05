@@ -2,10 +2,14 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { DatePipe, PercentPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
+import { AvisosRepository } from '../../core/data/avisos.repository';
+import { GruposRepository } from '../../core/data/grupos.repository';
+import { PessoasRepository } from '../../core/data/pessoas.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { DEPARTMENTS, NoticeItem, UNITS } from '../../core/models';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 
 function subtreeIds(rootId: string): Set<string> {
   const visible = new Set([rootId]);
@@ -22,29 +26,27 @@ function subtreeIds(rootId: string): Set<string> {
   return visible;
 }
 
-const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Liderança', 'Grupos musicais', 'Toda a igreja'];
+const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específicos', 'Departamento'];
 
 @Component({
   selector: 'app-avisos-page',
-  imports: [DatePipe, PercentPipe, KoButtonComponent, ReactiveFormsModule, Dialog],
+  imports: [DatePipe, PercentPipe, KoButtonComponent, ReactiveFormsModule, Dialog, KoPageHeaderComponent],
   template: `
-    <div class="page-header">
-      <div><h1>Avisos</h1><p>Avisos segmentados por público, com alcance por unidade e acompanhamento de ciência.</p></div>
+    <ko-page-header title="Avisos" description="Avisos segmentados por público, com alcance por unidade e acompanhamento de ciência.">
       <ko-button label="Novo aviso" appearance="outlined" (clicked)="newOpen.set(true)" />
-    </div>
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
+    </ko-page-header>
     <section class="panel table-scroll">
       <table class="dense-table">
         <thead><tr><th>ID</th><th>Título</th><th>Audiência</th><th>Unidade</th><th>Data</th><th class="num">Destinatários</th><th class="num">Ciência</th><th class="num">Ações</th></tr></thead>
         <tbody>
-          @for (notice of data.notices(); track notice.id) {
+          @for (notice of avisos.notices(); track notice.id) {
             <tr>
-              <td class="mono">{{ notice.id }}</td><td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}<br><small class="muted">{{ data.departmentName(notice.departamentoId) }}</small></td><td>{{ data.unitName(notice.unidadeId) }}</td><td class="mono">{{ notice.data | date:'dd/MM/yyyy' }}</td>
+              <td class="mono">{{ notice.id }}</td><td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}<br><small class="muted">{{ base.departmentName(notice.departamentoId) }}</small></td><td>{{ base.unitName(notice.unidadeId) }}</td><td class="mono">{{ notice.data | date:'dd/MM/yyyy' }}</td>
               <td class="num">{{ destinatarios(notice) }}</td>
               <td class="num"><span class="ciencia" [class.ciencia--baixa]="notice.ciencia < 50">{{ notice.ciencia / 100 | percent:'1.0-0' }}</span></td>
               <td class="row-actions">
                 <ko-button label="Detalhe" size="small" appearance="text" (clicked)="selected.set(notice)" />
-                <ko-button label="Registrar ciência" size="small" appearance="text" [disabled]="notice.ciencia >= 100" (clicked)="data.markNoticeRead(notice.id)" />
+                <ko-button label="Registrar ciência" size="small" appearance="text" [disabled]="notice.ciencia >= 100" (clicked)="avisos.markNoticeRead(notice.id)" />
               </td>
             </tr>
           } @empty {
@@ -57,13 +59,13 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
     <p-dialog header="Detalhe do aviso" [visible]="selected() !== null" (visibleChange)="selected.set(null)" [modal]="true" [style]="{width: '32rem'}">
       @if (selected(); as notice) {
         <h3 class="detail-title">{{ notice.titulo }}</h3>
-        <p><strong>Audiência:</strong> {{ notice.audiencia }} · <strong>Alcance:</strong> {{ data.unitName(notice.unidadeId) }} e igrejas vinculadas</p>
+        <p><strong>Audiência:</strong> {{ notice.audiencia }} · <strong>Alcance:</strong> {{ base.unitName(notice.unidadeId) }} e igrejas vinculadas</p>
         <div class="ciencia-bar" aria-label="Percentual de ciência"><span [style.width.%]="notice.ciencia"></span></div>
         <p class="muted">{{ notice.ciencia / 100 | percent:'1.0-0' }} de ciência entre {{ destinatarios(notice) }} destinatários estimados.</p>
         <div class="event-section">
           <h3>Ciência por unidade</h3>
           @for (row of cienciaPorUnidade(notice); track row.unidadeId) {
-            <p class="event-line"><strong>{{ data.unitName(row.unidadeId) }}</strong> — {{ row.ciencia / 100 | percent:'1.0-0' }} <span class="muted">({{ row.pessoas }} pessoas)</span></p>
+            <p class="event-line"><strong>{{ base.unitName(row.unidadeId) }}</strong> — {{ row.ciencia / 100 | percent:'1.0-0' }} <span class="muted">({{ row.pessoas }} pessoas)</span></p>
           }
         </div>
         <p class="muted">A ciência é acompanhada de forma consolidada por unidade.</p>
@@ -78,9 +80,22 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
         <div class="field"><label for="av-aud">Audiência</label><select id="av-aud" formControlName="audiencia">@for (aud of audiencias; track aud) { <option [value]="aud">{{ aud }}</option> }</select></div>
         <div class="field"><label for="av-unit">Unidade de alcance</label><select id="av-unit" formControlName="unidadeId">@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
         <div class="field"><label for="av-dep">Departamento</label><select id="av-dep" formControlName="departamentoId"><option value="">Geral / institucional</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select></div>
+        @if (form.controls.audiencia.value === 'Grupos específicos') {
+          <div class="field form-wide">
+            <span class="field-label">Grupos destinatários</span>
+            <div class="grupo-checks">
+              @for (grupo of gruposDaUnidade(); track grupo.id) {
+                <label class="grupo-check"><input type="checkbox" [checked]="grupoSelecionado(grupo.id)" (change)="toggleGrupo(grupo.id)" /> {{ grupo.nome }}</label>
+              } @empty {
+                <small class="muted">Nenhum grupo nesta unidade.</small>
+              }
+            </div>
+            @if (grupoIds().length === 0) { <small class="field-error">Escolha ao menos um grupo.</small> }
+          </div>
+        }
         <div class="field"><label for="av-date">Data de publicação</label><input id="av-date" type="date" formControlName="data" /></div>
-        <p class="muted form-wide">O aviso alcança a unidade escolhida e as igrejas vinculadas; a ciência começa em 0%.</p>
-        <div class="form-wide"><ko-button label="Publicar aviso" type="submit" [disabled]="form.invalid" /></div>
+        <p class="muted form-wide">O aviso alcança a audiência escolhida na unidade e nas igrejas vinculadas; a ciência começa em 0%.</p>
+        <div class="form-wide"><ko-button label="Publicar aviso" type="submit" [disabled]="form.invalid || (form.controls.audiencia.value === 'Grupos específicos' && grupoIds().length === 0)" /></div>
       </form>
     </p-dialog>
   `,
@@ -92,14 +107,21 @@ const AUDIENCIAS = ['Membros locais', 'Secretarias locais', 'Tesourarias', 'Lide
     .event-section{border-top:1px solid var(--color-border-subtle);margin-top:var(--space-3);padding-top:var(--space-3)}
     .event-section h3{margin:0 0 var(--space-2);font-size:13px}
     .event-line{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;flex-wrap:wrap}
+    .field-label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+    .grupo-checks{display:flex;flex-direction:column;gap:4px;max-height:10rem;overflow:auto}
+    .grupo-check{display:flex;align-items:center;gap:6px;font-size:13px}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AvisosPage {
-  readonly data = inject(GestaoDataRepository);
+    readonly base = inject(GestaoBaseRepository);
+  readonly avisos = inject(AvisosRepository);
+  readonly grupos = inject(GruposRepository);
+  readonly pessoas = inject(PessoasRepository);
   readonly context = inject(AppContextService);
   readonly selected = signal<NoticeItem | null>(null);
   readonly newOpen = signal(false);
+  readonly grupoIds = signal<string[]>([]);
   readonly audiencias = AUDIENCIAS;
   readonly departments = DEPARTMENTS;
   readonly form = new FormGroup({
@@ -112,14 +134,24 @@ export class AvisosPage {
 
   destinatarios(notice: NoticeItem): number {
     const subtree = subtreeIds(notice.unidadeId);
-    return this.data.people().filter(p => p.situacao === 'ativo' && subtree.has(p.unidadeId)).length;
+    const grupos = this.grupos.groups().filter(g => subtree.has(g.unidadeId));
+    if (notice.audiencia === 'Liderança') {
+      return new Set(grupos.flatMap(g => g.lideres)).size;
+    }
+    if (notice.audiencia === 'Regentes') {
+      return new Set(grupos.flatMap(g => g.regentes)).size;
+    }
+    if (notice.audiencia === 'Grupos específicos') {
+      return grupos.filter(g => notice.grupoIds?.includes(g.id)).reduce((acc, g) => acc + this.grupos.contagemGrupo(g.id), 0);
+    }
+    return this.pessoas.people().filter(p => p.situacao === 'ativo' && subtree.has(p.unidadeId)).length;
   }
 
   cienciaPorUnidade(notice: NoticeItem): { unidadeId: string; pessoas: number; ciencia: number }[] {
     const subtree = subtreeIds(notice.unidadeId);
     return UNITS.filter(unit => subtree.has(unit.id))
       .map(unit => {
-        const pessoas = this.data.people().filter(p => p.situacao === 'ativo' && p.unidadeId === unit.id).length;
+        const pessoas = this.pessoas.people().filter(p => p.situacao === 'ativo' && p.unidadeId === unit.id).length;
         // projeção determinística: unidades mais próximas da origem têm ciência maior
         const fator = unit.id === notice.unidadeId ? 1 : unit.tipo === 'setor' || unit.tipo === 'campo' ? 0.8 : 0.65;
         return { unidadeId: unit.id, pessoas, ciencia: Math.round(notice.ciencia * fator) };
@@ -127,13 +159,27 @@ export class AvisosPage {
       .filter(row => row.pessoas > 0);
   }
 
+  gruposDaUnidade() {
+    return this.grupos.groups();
+  }
+
+  grupoSelecionado(id: string): boolean {
+    return this.grupoIds().includes(id);
+  }
+
+  toggleGrupo(id: string): void {
+    this.grupoIds.update(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
+  }
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    this.data.createNotice(this.form.getRawValue());
+    const value = this.form.getRawValue();
+    this.avisos.createNotice({ ...value, grupoIds: value.audiencia === 'Grupos específicos' ? this.grupoIds() : undefined });
     this.newOpen.set(false);
+    this.grupoIds.set([]);
     this.form.reset({ titulo: '', audiencia: AUDIENCIAS[0], unidadeId: this.context.unitId(), departamentoId: '', data: '2026-12-03' });
   }
 }

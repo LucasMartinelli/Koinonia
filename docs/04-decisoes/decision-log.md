@@ -1,7 +1,7 @@
 # Log de decisões — Koinonia
 
 > **Status:** em validação  
-> **Última atualização:** 2026-12-03
+> **Última atualização:** 2026-12-05
 
 Este log centraliza decisões pendentes e registradas. A existência de uma decisão pendente aqui não significa que ela esteja aprovada. Detalhes de contexto permanecem no [PRD](../02-produto/prd-plataforma-integrada.md) e na [concepção funcional consolidada](../02-produto/concepcao-funcional-consolidada.md).
 
@@ -30,6 +30,10 @@ Este log centraliza decisões pendentes e registradas. A existência de uma deci
 | D-0027 | Limites éticos, jurídicos e editoriais para IA assistiva | Pastoreado, privacidade, produto e engenharia | Experimento P8 com dados fictícios, fontes citadas, revisão humana e política de dados sensíveis | Pendente | ADR + spec futura F40 |
 | D-0028 | Escopo de offline essencial por rotina e política de conflito/confirmação | Produto, engenharia e usuários operacionais | Protótipo P4, métricas de falha/retomada e inventário de ações críticas | Pendente | Spec F35 + decisões de UX |
 | D-0029 | Limites de interações sociais e compartilhamento: feed, comentários, kits e eventual marketplace | Produto, comunicação, curadores e privacidade | Protótipo P7, moderação, retenção, utilidade e risco de exposição | Pendente | ADR + specs M06/M13 |
+| D-0030 | Granularidade de leitura operacional por módulo: escopo exato × hierárquico (hoje inconsistente — cadastro de pessoas é hierárquico, listagem é exata; lançamento/leitura financeira são exatos, consolidado agrega subárvore); inclui se existe lançamento financeiro "em nome de" igreja subordinada e qual permissão autoriza drill-down | Secretarias, tesourarias, engenharia e privacidade | Casos reais de operação de igrejas sem tesoureiro/secretaria local e necessidades reais de detalhe na revisão de prestações | Pendente | Spec técnica de permissões + revisão das specs F03/F26 |
+| D-0031 | Catálogo inicial de relatórios homologados por nível e política de exportação (PDF/CSV), incluindo layout aceito de livro-caixa e prestação de contas | Secretarias, tesourarias, dirigentes e Comissão de Contas | Inventário dos relatórios realmente usados hoje, periodicidade e modelos existentes | Pendente | [SPEC-F26](../03-especificacoes/funcionais/spec-f26-relatorios-por-nivel.md) |
+| D-0032 | Quais ações de `LIDER` exigem MFA: editar escala, ver contatos, publicar avisos ou apenas ações administrativas | Secretaria, lideranças, produto e privacidade | Inventário de ações de liderança e sensibilidade dos dados envolvidos | Pendente | SPEC-F02 + spec técnica de permissões |
+| D-0033 | Caixa de departamento/grupo (levantamento de fundos, revistas) é formalizado na plataforma ou permanece fora do sistema? Se formalizado: tesoureiro de grupo delegado pode não fazer parte da liderança — como modelar? Relação com a tesouraria oficial da igreja? | Pendente |
 
 ## Decisões registradas
 

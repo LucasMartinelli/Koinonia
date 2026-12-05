@@ -3,11 +3,16 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
+import { AgendaRepository } from '../../core/data/agenda.repository';
+import { EscalasRepository } from '../../core/data/escalas.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { DEPARTMENTS, EventItem } from '../../core/models';
+import { MOCK_TODAY } from '../../core/clock';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
+import { StatusSeverityPipe } from '../../shared/pipes/status-severity.pipe';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 
 interface CellEvent {
   item: EventItem;
@@ -21,19 +26,16 @@ interface CalendarCell {
   eventos: CellEvent[];
 }
 
-const MOCK_TODAY = '2026-12-03';
 const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 @Component({
   selector: 'app-agenda-page',
-  imports: [DatePipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent, StatusSeverityPipe, KoPageHeaderComponent],
   template: `
-    <div class="page-header">
-      <div><h1>Agenda</h1><p>Calendário da igreja com eventos por unidade, público e escalas vinculadas.</p></div>
-      <div class="header-actions"><ko-button label="Novo evento" appearance="outlined" (clicked)="newOpen.set(true)" /></div>
-    </div>
+    <ko-page-header title="Agenda" description="Calendário da igreja com eventos por unidade, público e escalas vinculadas.">
+      <ko-button label="Novo evento" appearance="outlined" (clicked)="newOpen.set(true)" />
+    </ko-page-header>
 
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span></div> }
 
     <section class="panel calendar-panel">
       <header class="panel__header">
@@ -66,7 +68,7 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
             <span class="cal-listitem-date mono">{{ event.data | date:'dd/MM' }}</span>
             <span class="cal-listitem-time mono">{{ event.horario }}</span>
             <span class="cal-listitem-title">{{ event.titulo }}@if (event.status === 'cancelado') { <small> · cancelado</small> }@if (event.dataFim && event.dataFim !== event.data) { <small> · até {{ event.dataFim | date:'dd/MM' }}</small> }</span>
-            <span class="cal-listitem-unit muted">{{ data.unitName(event.unidadeId) }}</span>
+            <span class="cal-listitem-unit muted">{{ base.unitName(event.unidadeId) }}</span>
           </button>
         } @empty {
           <p class="cal-empty muted">Nenhum evento neste mês para a unidade selecionada.</p>
@@ -82,10 +84,10 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
         <div class="form-grid">
           <p><strong>Evento</strong><br>{{ event.titulo }}</p>
           <p><strong>Data</strong><br><span class="mono">{{ event.data | date:'dd/MM/yyyy' }} · {{ event.horario }}@if (event.horarioFim) { — @if (event.dataFim && event.dataFim !== event.data) { {{ event.dataFim | date:'dd/MM/yyyy' }} · }{{ event.horarioFim }} }</span></p>
-          <p><strong>Organizador</strong><br>{{ data.unitName(event.unidadeId) }}</p>
-          <p><strong>Anfitrião</strong><br>{{ data.unitName(event.anfitriaoUnidadeId ?? event.unidadeId) }}</p>
+          <p><strong>Organizador</strong><br>{{ base.unitName(event.unidadeId) }}</p>
+          <p><strong>Anfitrião</strong><br>{{ base.unitName(event.anfitriaoUnidadeId ?? event.unidadeId) }}</p>
           <p><strong>Público / status</strong><br>{{ event.publico }} · <ko-tag [value]="event.status" [severity]="event.status === 'cancelado' ? 'danger' : 'info'" /></p>
-          <p><strong>Departamento</strong><br>{{ data.departmentName(event.departamentoId) }}</p>
+          <p><strong>Departamento</strong><br>{{ base.departmentName(event.departamentoId) }}</p>
           <p class="form-wide"><strong>Local</strong><br>{{ event.local }}</p>
         </div>
 
@@ -94,13 +96,13 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
           @for (scale of scalesOf(event); track scale.id) {
             <p class="event-line">
               <span class="mono">{{ scale.id }}</span> {{ scale.funcao }} — {{ scale.pessoa }}
-              <ko-tag [value]="scale.status" [severity]="scale.status === 'confirmada' ? 'success' : scale.status === 'substituicao' ? 'danger' : scale.status === 'cancelada' ? 'secondary' : 'warn'" />
+              <ko-tag [value]="scale.status" [severity]="scale.status | statusSeverity" />
             </p>
           } @empty {
             <p class="muted">Nenhuma escala vinculada a este evento.</p>
           }
           <p class="muted"><a routerLink="/gestao/escalas">Abrir escalas</a> para confirmar ou substituir participantes.</p>
-          <ko-button label="Cancelar evento" appearance="text" severity="danger" [disabled]="event.status === 'cancelado'" (clicked)="data.cancelEvent(event.id); selected.set(null)" />
+          <ko-button label="Cancelar evento" appearance="text" severity="danger" [disabled]="event.status === 'cancelado'" (clicked)="agenda.cancelEvent(event.id); selected.set(null)" />
         </section>
       }
     </p-dialog>
@@ -165,7 +167,9 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AgendaPage {
-  readonly data = inject(GestaoDataRepository);
+  readonly base = inject(GestaoBaseRepository);
+  readonly agenda = inject(AgendaRepository);
+  readonly escalas = inject(EscalasRepository);
   readonly context = inject(AppContextService);
   readonly today = MOCK_TODAY;
   readonly anoMes = signal('2026-12');
@@ -190,7 +194,7 @@ export class AgendaPage {
     const monthStart = `${this.anoMes()}-01`;
     const lastDay = new Date(year, month, 0).getDate();
     const monthEnd = `${this.anoMes()}-${String(lastDay).padStart(2, '0')}`;
-    return this.data.events()
+    return this.agenda.events()
       .filter(event => event.data <= monthEnd && this.endDateOf(event) >= monthStart)
       .slice().sort((a, b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario));
   });
@@ -207,7 +211,7 @@ export class AgendaPage {
     const startOffset = first.getDay();
     const cells: CalendarCell[] = [];
     const byDate = new Map<string, CellEvent[]>();
-    for (const event of this.data.events()) {
+    for (const event of this.agenda.events()) {
       for (const iso of this.eventDates(event)) {
         byDate.set(iso, [...(byDate.get(iso) ?? []), { item: event, continuacao: iso !== event.data }]);
       }
@@ -252,7 +256,7 @@ export class AgendaPage {
   }
 
   scalesOf(event: EventItem) {
-    return this.data.scales().filter(scale => scale.eventoId === event.id);
+    return this.escalas.scales().filter(scale => scale.eventoId === event.id);
   }
 
   submitEvent(): void {
@@ -268,7 +272,7 @@ export class AgendaPage {
       return;
     }
     this.form.controls.horarioFim.setErrors(null);
-    this.data.createEvent({
+    this.agenda.createEvent({
       ...values,
       dataFim: values.dataFim || undefined,
       anfitriaoUnidadeId: values.anfitriaoUnidadeId || undefined,

@@ -1,6 +1,6 @@
 package org.koinonia.pessoas.internal.infra;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.UUID;
 import org.koinonia.nucleocomum.api.NotificacaoPort;
 import org.koinonia.nucleocomum.api.ProcessadorDeJob;

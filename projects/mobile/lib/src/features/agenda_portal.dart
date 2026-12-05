@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:heroine/heroine.dart';
 import 'package:kds/kds.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,8 +45,9 @@ class _AgendaNextFocusState extends State<AgendaNextFocus> {
         (widget.item.locationUnitId ?? widget.item.organizerUnitId) !=
         widget.primaryUnitId;
 
-    return Hero(
+    return Heroine(
       tag: 'agenda-event-${widget.item.id}',
+      motion: KdsMotion.springSnappy,
       child: Container(
         decoration: BoxDecoration(
           color: Kds.surfaceRaised(context),
@@ -231,7 +233,7 @@ class _FocusDateMark extends StatelessWidget {
             formatMonthAbbrev(date).toUpperCase(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: Kds.of(context).textSecondary,
-              fontSize: 8.5,
+              fontSize: 12,
               height: 1,
               letterSpacing: 0.7,
               fontWeight: FontWeight.w800,
@@ -316,8 +318,8 @@ class _FocusIconAction extends StatelessWidget {
       onPressed: onPressed,
       child: AnimatedContainer(
         duration: KdsMotion.quick,
-        width: 36,
-        height: 36,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           color: active
               ? interactive.withValues(alpha: 0.10)
@@ -329,10 +331,20 @@ class _FocusIconAction extends StatelessWidget {
                 : kds.borderSubtle.withValues(alpha: 0.46),
           ),
         ),
-        child: Icon(
-          icon,
-          size: 17,
-          color: active ? interactive : kds.textSecondary,
+        child: AnimatedSwitcher(
+          duration: KdsMotion.quick,
+          transitionBuilder: (child, animation) => ScaleTransition(
+            scale: Tween<double>(begin: 0.6, end: 1).animate(
+              CurvedAnimation(parent: animation, curve: KdsMotion.poppyCurve),
+            ),
+            child: FadeTransition(opacity: animation, child: child),
+          ),
+          child: Icon(
+            icon,
+            key: ValueKey(icon),
+            size: 17,
+            color: active ? interactive : kds.textSecondary,
+          ),
         ),
       ),
     );

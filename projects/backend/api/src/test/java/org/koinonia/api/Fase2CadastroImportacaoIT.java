@@ -187,7 +187,7 @@ class Fase2CadastroImportacaoIT {
 
         var envio = client.post()
                 .uri("http://localhost:" + porta + "/api/v1/unidades/" + SEDE + "/importacoes/pessoas")
-                .header("Authorization", "Bearer dev:secretaria")
+                .header("Authorization", "Bearer dev:secretaria::mfa")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(partes)
                 .retrieve()
@@ -222,7 +222,7 @@ class Fase2CadastroImportacaoIT {
         partes2.add("categoriaVinculo", "MEMBRO");
         var reenvio = client.post()
                 .uri("http://localhost:" + porta + "/api/v1/unidades/" + SEDE + "/importacoes/pessoas")
-                .header("Authorization", "Bearer dev:secretaria")
+                .header("Authorization", "Bearer dev:secretaria::mfa")
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .body(partes2)
                 .retrieve().toEntity(Map.class);

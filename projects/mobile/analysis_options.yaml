@@ -4,6 +4,7 @@ analyzer:
   language:
     strict-casts: true
     strict-raw-types: true
+    strict-inference: true
   errors:
     # Tratar warnings de qualidade como erro em CI
     unused_import: error

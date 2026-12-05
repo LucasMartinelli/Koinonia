@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gen/kds_tokens.g.dart';
 import '../theme/kds_theme.dart';
+import 'kds_motion.dart';
 
 /// Carrossel horizontal com snap e "peek" do próximo cartão — a assimetria
 /// deliberada que indica rolagem sem precisar de setas. Os indicadores em
@@ -93,9 +94,11 @@ class _KdsCarouselState extends State<KdsCarousel> {
             for (var i = 0; i < widget.children.length; i++)
               AnimatedContainer(
                 duration: const Duration(
-                  milliseconds: KdsMotionValues.durationBase,
+                  milliseconds: KdsMotionValues.durationSlow,
                 ),
-                curve: Curves.easeOut,
+                // A bolinha estica com mola ao virar indicador ativo —
+                // overshoot lateral curto que faz o carrossel parecer vivo.
+                curve: KdsMotion.bouncyCurve,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == _currentPage ? 20 : 7,
                 height: 7,

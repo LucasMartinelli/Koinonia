@@ -17,6 +17,8 @@ export 'src/widgets/kds_choice_pill.dart';
 export 'src/widgets/kds_date_mark.dart';
 export 'src/widgets/kds_motion.dart';
 export 'src/widgets/kds_navigation.dart';
+export 'src/widgets/kds_pop_in.dart';
+export 'src/widgets/kds_sheet.dart';
 export 'src/widgets/kds_pressable.dart';
 export 'src/widgets/kds_empty_state.dart';
 export 'src/widgets/kds_editorial_cover.dart';

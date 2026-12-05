@@ -31,7 +31,9 @@ public class PendenciasController {
 
     @GetMapping("/{unidadeId}/indicadores/pendencias-escala")
     public PendenciasResposta pendencias(@PathVariable UUID unidadeId) {
-        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE, Papel.LIDER);
+        // indicador agregado da unidade inteira é leitura operacional — LIDER acompanha
+        // seus próprios grupos pelos endpoints de escala, não por agregados de terceiros
+        autorizacao.exigirPapel(unidadeId, Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
         PendenciasEscala pendencias = escalaConsultas.pendenciasDaUnidade(unidadeId);
         return new PendenciasResposta(pendencias.unidadeId(), pendencias.escalasPublicadas(),
                 pendencias.atribuicoesPendentes(), pendencias.atribuicoesConfirmadas(),

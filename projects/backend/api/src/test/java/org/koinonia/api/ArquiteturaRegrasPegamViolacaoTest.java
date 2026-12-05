@@ -1,11 +1,9 @@
 package org.koinonia.api;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.EvaluationResult;
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +20,9 @@ class ArquiteturaRegrasPegamViolacaoTest {
         JavaClasses classes = new ClassFileImporter()
                 .importPackages("org.koinonia.grupos.fixturevioladora", "org.koinonia.pessoas.internal");
 
-        ArchRule regra = noClasses()
-                .that().resideInAPackage("org.koinonia.grupos..")
-                .should().dependOnClassesThat().resideInAPackage("org.koinonia.pessoas.internal..");
-
-        EvaluationResult resultado = regra.evaluate(classes);
+        // avalia a regra REAL do guardião — não uma cópia artesanal que poderia divergir
+        EvaluationResult resultado = ArquiteturaModulosTest.internals_sao_inacessiveis_a_outros_modulos
+                .evaluate(classes);
         assertThat(resultado.hasViolation())
                 .as("a regra precisa detectar a dependência proibida da fixture")
                 .isTrue();

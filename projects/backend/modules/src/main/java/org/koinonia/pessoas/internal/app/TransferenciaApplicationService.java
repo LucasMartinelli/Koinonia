@@ -11,6 +11,7 @@ import org.koinonia.nucleocomum.api.AgendadorDeJobs;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.pessoas.api.NotificacaoTransferenciaPayload;
 import org.koinonia.pessoas.internal.domain.Pessoa;
@@ -56,18 +57,18 @@ public class TransferenciaApplicationService {
         autorizacao.exigirPapel(unidadeDestinoId, Papel.SECRETARIA, Papel.ADMINISTRACAO);
         autorizacao.exigirSegundoFator();
         if (unidadeOrigemId.equals(unidadeDestinoId)) {
-            throw ErroDominio.validacao("Unidade de origem e destino são iguais");
+            throw ErroDominio.de(CodigoErro.MESMA_ORIGEM_DESTINO);
         }
         if (inicioVigencia == null) {
-            throw ErroDominio.validacao("Início de vigência do novo vínculo é obrigatório");
+            throw ErroDominio.validacao("inicioVigencia", "início de vigência do novo vínculo é obrigatório");
         }
         Pessoa pessoa = pessoaRepository.findById(pessoaId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Pessoa não encontrada"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.PESSOA_NAO_ENCONTRADA));
 
         Vinculo vinculoOrigem = vinculoRepository.findByPessoaId(pessoaId).stream()
                 .filter(v -> v.getUnidadeId().equals(unidadeOrigemId) && v.vigenteEm(LocalDate.now()))
                 .findFirst()
-                .orElseThrow(() -> ErroDominio.conflito("A pessoa não possui vínculo vigente na unidade de origem"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.SEM_VINCULO_VIGENTE));
 
         vinculoOrigem.encerrar(inicioVigencia.minusDays(1));
         Vinculo vinculoDestino = vinculoRepository.save(
@@ -97,11 +98,11 @@ public class TransferenciaApplicationService {
     /** Encerramento simples de vínculo, sem destino — desligamento. */
     public void encerrarVinculo(UUID vinculoId, LocalDate fimVigencia) {
         Vinculo vinculo = vinculoRepository.findById(vinculoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Vínculo não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.VINCULO_NAO_ENCONTRADO));
         autorizacao.exigirPapel(vinculo.getUnidadeId(), Papel.SECRETARIA, Papel.ADMINISTRACAO);
         autorizacao.exigirSegundoFator();
         if (fimVigencia == null) {
-            throw ErroDominio.validacao("Fim de vigência é obrigatório");
+            throw ErroDominio.validacao("fimVigencia", "fim de vigência é obrigatório");
         }
         vinculo.encerrar(fimVigencia);
 

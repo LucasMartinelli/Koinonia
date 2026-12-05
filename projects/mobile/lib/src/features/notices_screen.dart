@@ -8,6 +8,7 @@ import '../shared/app_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../mock/mock_data.dart';
 import '../mock/repositories.dart';
+import '../shared/error_copy.dart';
 import 'date_format.dart';
 import 'staggered_entrance.dart';
 
@@ -28,55 +29,67 @@ class NoticesScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(KdsSpacingValues.s5),
             children: const [KdsSkeleton(height: 90)],
           ),
-          error: (_, _) => KdsEmptyState(
+          error: (error, _) => KdsEmptyState(
             title: l10n.noticesUnavailableTitle,
-            message: l10n.noticesUnavailableMessage,
+            message: errorMessageFor(l10n, error, l10n.noticesUnavailableMessage),
             icon: AppIcons.megaphone,
+            actionLabel: l10n.commonRetry,
+            onAction: () => ref.invalidate(noticesProvider),
           ),
-          data: (items) => ListView(
+          // Boletim potencialmente longo: construção preguiçosa por builder,
+          // com os 4 blocos fixos de cabeçalho antes dos artigos. Cada
+          // artigo carrega a chave do aviso para o estado de confirmação
+          // ("ciência registrada") acompanhar o item certo em reordenações.
+          data: (items) => ListView.builder(
             padding: const EdgeInsets.fromLTRB(
               KdsSpacingValues.s5,
               KdsSpacingValues.s4,
               KdsSpacingValues.s5,
               42,
             ),
-            children: [
-              Row(
-                children: [
-                  KdsPressable(
-                    semanticLabel: l10n.commonBack,
-                    onPressed: () => context.pop(),
-                    child: const SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Icon(AppIcons.arrowLeft, size: 23),
+            itemCount: 4 + (items.isEmpty ? 1 : items.length),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Row(
+                  children: [
+                    KdsPressable(
+                      semanticLabel: l10n.commonBack,
+                      onPressed: () => context.pop(),
+                      child: const SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: Icon(AppIcons.arrowLeft, size: 23),
+                      ),
                     ),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-              const SizedBox(height: 10),
-              KdsPageIntro(
-                title: l10n.noticesTitle,
-                subtitle: l10n.noticesSubtitle,
-                watermark: 'AV',
-              ),
-              const SizedBox(height: KdsSpacingValues.s6),
-              if (items.isEmpty)
-                KdsEmptyState(
+                    const Spacer(),
+                  ],
+                );
+              }
+              if (index == 1) return const SizedBox(height: 10);
+              if (index == 2) {
+                return KdsPageIntro(
+                  title: l10n.noticesTitle,
+                  subtitle: l10n.noticesSubtitle,
+                  watermark: 'AV',
+                );
+              }
+              if (index == 3) return const SizedBox(height: KdsSpacingValues.s6);
+              if (items.isEmpty) {
+                return KdsEmptyState(
                   message: l10n.noticesEmpty,
                   icon: AppIcons.megaphone,
-                )
-              else
-                for (var index = 0; index < items.length; index++)
-                  StaggeredEntrance(
-                    index: index,
-                    child: _NoticeArticle(
-                      notice: items[index],
-                      featured: index == 0,
-                    ),
-                  ),
-            ],
+                );
+              }
+              final articleIndex = index - 4;
+              return StaggeredEntrance(
+                index: articleIndex,
+                child: _NoticeArticle(
+                  key: ValueKey(items[articleIndex].id),
+                  notice: items[articleIndex],
+                  featured: articleIndex == 0,
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -85,7 +98,7 @@ class NoticesScreen extends ConsumerWidget {
 }
 
 class _NoticeArticle extends ConsumerStatefulWidget {
-  const _NoticeArticle({required this.notice, required this.featured});
+  const _NoticeArticle({super.key, required this.notice, required this.featured});
 
   final Notice notice;
   final bool featured;
@@ -97,16 +110,31 @@ class _NoticeArticle extends ConsumerStatefulWidget {
 class _NoticeArticleState extends ConsumerState<_NoticeArticle> {
   var _sending = false;
   var _acknowledged = false;
+  var _failed = false;
 
   Future<void> _acknowledge() async {
     if (_sending) return;
-    setState(() => _sending = true);
-    await ref.read(noticesRepositoryProvider).acknowledge(widget.notice.id);
-    if (mounted) {
-      setState(() {
-        _sending = false;
-        _acknowledged = true;
-      });
+    setState(() {
+      _sending = true;
+      _failed = false;
+    });
+    try {
+      await ref.read(noticesRepositoryProvider).acknowledge(widget.notice.id);
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _acknowledged = true;
+        });
+      }
+    } catch (_) {
+      // A ciência não foi registrada: o botão não pode ficar preso em
+      // "carregando" nem fingir sucesso — o usuário vê o motivo e tenta de novo.
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _failed = true;
+        });
+      }
     }
   }
 
@@ -137,7 +165,14 @@ class _NoticeArticleState extends ConsumerState<_NoticeArticle> {
     final acknowledgement = notice.requiresAcknowledgement
         ? Padding(
             padding: const EdgeInsets.only(top: 14),
-            child: notice.acknowledged || _acknowledged
+            child: _failed
+                ? KdsNotice(
+                    flavor: KdsNoticeFlavor.danger,
+                    message: l10n.noticeAcknowledgeError,
+                    actionLabel: l10n.commonRetry,
+                    onAction: _acknowledge,
+                  )
+                : notice.acknowledged || _acknowledged
                 ? Row(
                     children: [
                       Icon(
@@ -282,8 +317,16 @@ class _NoticeArticleState extends ConsumerState<_NoticeArticle> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: kds.surfaceMuted,
-        borderRadius: BorderRadius.circular(24),
+        color: Kds.surfaceRaised(context),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: kds.borderSubtle.withValues(alpha: 0.54)),
+        boxShadow: [
+          BoxShadow(
+            color: kds.surfaceInverse.withValues(alpha: 0.028),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +352,7 @@ class _NoticeArticleState extends ConsumerState<_NoticeArticle> {
                   formatMonthAbbrev(notice.publishedAt).toUpperCase(),
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: kds.textSecondary,
-                    fontSize: 9.8,
+                    fontSize: 12,
                     letterSpacing: 1.0,
                   ),
                 ),

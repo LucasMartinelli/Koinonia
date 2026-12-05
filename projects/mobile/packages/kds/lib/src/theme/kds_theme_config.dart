@@ -22,6 +22,7 @@ final class KdsThemeConfig {
     required this.surfaceInverse,
     required this.textPrimary,
     required this.textSecondary,
+    required this.textTertiary,
     required this.textInverse,
     required this.textOnAccent,
     required this.borderSubtle,
@@ -46,6 +47,11 @@ final class KdsThemeConfig {
   final Color surfaceInverse;
   final Color textPrimary;
   final Color textSecondary;
+
+  /// Hierarquia terciária de leitura (metadados discretos). Cor sólida com
+  /// contraste AA validado sobre o canvas — alpha da cor primária nunca deve
+  /// ser usado para esse fim, porque derruba o contraste abaixo de 4,5:1.
+  final Color textTertiary;
   final Color textInverse;
   final Color textOnAccent;
   final Color borderSubtle;
@@ -74,6 +80,9 @@ KdsThemeConfig kdsBelemTheme() => const KdsThemeConfig(
       surfaceInverse: Color(KdsColorValues.surfaceInverse),
       textPrimary: Color(KdsColorValues.textPrimary),
       textSecondary: Color(KdsColorValues.textSecondary),
+      // 4,54:1 sobre o canvas claro — pendente de entrar no pipeline de
+      // tokens; até lá o valor vive aqui com o contraste verificado.
+      textTertiary: Color(0xFF767676),
       textInverse: Color(KdsColorValues.textInverse),
       textOnAccent: Color(KdsColorValues.textOnAccent),
       borderSubtle: Color(KdsColorValues.borderSubtle),
@@ -105,6 +114,8 @@ KdsThemeConfig kdsBelemDarkTheme() => const KdsThemeConfig(
       surfaceInverse: Color(KdsDarkColorValues.surfaceInverse),
       textPrimary: Color(KdsDarkColorValues.textPrimary),
       textSecondary: Color(KdsDarkColorValues.textSecondary),
+      // 5,89:1 sobre o canvas noturno — mesmo pendente do pipeline.
+      textTertiary: Color(0xFF8E94A0),
       textInverse: Color(KdsDarkColorValues.textInverse),
       textOnAccent: Color(KdsDarkColorValues.textOnAccent),
       borderSubtle: Color(KdsDarkColorValues.borderSubtle),
@@ -135,6 +146,7 @@ KdsThemeConfig kdsVideiraTheme() => const KdsThemeConfig(
       surfaceInverse: Color(0xFF3D1D63),
       textPrimary: Color(0xFF2B2730),
       textSecondary: Color(0xFF575060),
+      textTertiary: Color(0xFF6E6777),
       textInverse: Color(0xFFFFFFFF),
       textOnAccent: Color(0xFF1E2B1A),
       borderSubtle: Color(0xFFD9D4E0),

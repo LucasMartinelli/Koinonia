@@ -42,7 +42,7 @@ class MockBadgeOverlay extends StatelessWidget {
                       l10n.mockBanner,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Kds.of(context).textSecondary,
-                        fontSize: 10.5,
+                        fontSize: 12,
                       ),
                     ),
                   ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../gen/kds_tokens.g.dart';
 import '../theme/kds_theme.dart';
+import 'kds_pressable.dart';
 
 enum KdsNoticeFlavor { info, success, warning, danger }
 
@@ -94,17 +95,21 @@ class KdsNotice extends StatelessWidget {
                   if (actionLabel != null && onAction != null)
                     Padding(
                       padding: const EdgeInsets.only(top: KdsSpacingValues.s2),
-                      child: GestureDetector(
-                        onTap: onAction,
-                        child: Text(
-                          actionLabel!,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(
-                                color: flavor == KdsNoticeFlavor.warning
-                                    ? foreground
-                                    : Kds.interactiveColor(context),
-                                decoration: TextDecoration.underline,
-                              ),
+                      child: KdsPressable(
+                        semanticLabel: actionLabel,
+                        onPressed: onAction,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Text(
+                            actionLabel!,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: flavor == KdsNoticeFlavor.warning
+                                      ? foreground
+                                      : Kds.interactiveColor(context),
+                                  decoration: TextDecoration.underline,
+                                ),
+                          ),
                         ),
                       ),
                     ),

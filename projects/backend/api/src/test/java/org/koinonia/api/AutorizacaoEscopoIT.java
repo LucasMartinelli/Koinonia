@@ -78,7 +78,7 @@ class AutorizacaoEscopoIT {
                 .as("a própria pessoa lê sua ficha").isEqualTo(200);
         assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_SECRETARIA, null, "dev:membro").statusCode())
                 .as("membro não lê ficha de outra pessoa").isEqualTo(403);
-        assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_MEMBRO, null, "dev:secretaria").statusCode())
+        assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_MEMBRO, null, "dev:secretaria::mfa").statusCode())
                 .as("operador da unidade de vínculo lê a ficha").isEqualTo(200);
         assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_MEMBRO, null, null).statusCode())
                 .as("anônimo não lê ficha").isEqualTo(401);
@@ -91,7 +91,7 @@ class AutorizacaoEscopoIT {
                 .as("líder não lista as pessoas da unidade").isEqualTo(403);
         assertThat(executar("GET", "/api/v1/unidades/" + SEDE + "/pessoas", null, "dev:membro").statusCode())
                 .as("membro não lista as pessoas da unidade").isEqualTo(403);
-        assertThat(executar("GET", "/api/v1/unidades/" + SEDE + "/pessoas", null, "dev:secretaria").statusCode())
+        assertThat(executar("GET", "/api/v1/unidades/" + SEDE + "/pessoas", null, "dev:secretaria::mfa").statusCode())
                 .as("secretaria lista as pessoas da unidade").isEqualTo(200);
     }
 
@@ -102,7 +102,7 @@ class AutorizacaoEscopoIT {
                 .statusCode()).as("membro não consulta responsáveis de terceiro").isEqualTo(403);
         assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_MEMBRO + "/responsaveis", null, "dev:membro")
                 .statusCode()).as("dependente consulta os próprios responsáveis").isEqualTo(200);
-        assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_MEMBRO + "/responsaveis", null, "dev:secretaria")
+        assertThat(executar("GET", "/api/v1/pessoas/" + PESSOA_MEMBRO + "/responsaveis", null, "dev:secretaria::mfa")
                 .statusCode()).as("operador da unidade consulta responsáveis").isEqualTo(200);
     }
 
@@ -112,7 +112,7 @@ class AutorizacaoEscopoIT {
         var avisoNorte = executar("POST", "/api/v1/unidades/" + NORTE + "/avisos",
                 Map.of("titulo", "Aviso fictício da igreja norte", "corpo", "Conteúdo fictício",
                         "audiencia", "UNIDADE", "exigeCiencia", true, "validadeInicio", "2020-01-01"),
-                "dev:secretaria");
+                "dev:secretaria::mfa");
         assertThat(avisoNorte.statusCode()).isEqualTo(201);
         var avisoNorteId = json.readValue(avisoNorte.body(), Map.class).get("id").toString();
 
@@ -122,7 +122,7 @@ class AutorizacaoEscopoIT {
         var avisoSede = executar("POST", "/api/v1/unidades/" + SEDE + "/avisos",
                 Map.of("titulo", "Aviso fictício da sede", "corpo", "Conteúdo fictício",
                         "audiencia", "UNIDADE", "exigeCiencia", true, "validadeInicio", "2020-01-01"),
-                "dev:secretaria");
+                "dev:secretaria::mfa");
         var avisoSedeId = json.readValue(avisoSede.body(), Map.class).get("id").toString();
         assertThat(executar("POST", "/api/v1/me/avisos/" + avisoSedeId + "/ciencia", null, "dev:membro")
                 .statusCode()).as("membro da unidade registra ciência").isIn(200, 201);

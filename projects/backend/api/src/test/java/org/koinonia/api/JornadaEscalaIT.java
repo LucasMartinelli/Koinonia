@@ -103,7 +103,7 @@ class JornadaEscalaIT {
                 "nome", "Daniela Nova Fictícia",
                 "categoria", "MEMBRO",
                 "inicioVigencia", "2024-01-15");
-        Resp resposta = chamar("POST", "/api/v1/pessoas", corpo, "dev:secretaria");
+        Resp resposta = chamar("POST", "/api/v1/pessoas", corpo, "dev:secretaria::mfa");
         assertThat(resposta.status()).isEqualTo(201);
         assertThat(resposta.corpo().get("nome")).isEqualTo("Daniela Nova Fictícia");
     }
@@ -146,8 +146,8 @@ class JornadaEscalaIT {
     @Order(4)
     void pendenciaApareceNoIndicadorAntesDaResposta() throws Exception {
         Resp indicador = chamar("GET", "/api/v1/unidades/" + UNIDADE_SEDE + "/indicadores/pendencias-escala",
-                null, "dev:lider");
-        assertThat(indicador.status()).isEqualTo(200);
+                null, "dev:secretaria::mfa");
+        assertThat(indicador.status()).as("corpo: %s", indicador.corpo()).isEqualTo(200);
         assertThat(((Number) indicador.corpo().get("atribuicoesPendentes")).longValue()).isGreaterThanOrEqualTo(1);
     }
 
@@ -182,7 +182,8 @@ class JornadaEscalaIT {
     @Order(6)
     void pendenciaSomeDoIndicadorAposConfirmacao() throws Exception {
         Resp indicador = chamar("GET", "/api/v1/unidades/" + UNIDADE_SEDE + "/indicadores/pendencias-escala",
-                null, "dev:lider");
+                null, "dev:secretaria::mfa");
+        assertThat(indicador.status()).as("corpo: %s", indicador.corpo()).isEqualTo(200);
         assertThat(((Number) indicador.corpo().get("atribuicoesConfirmadas")).longValue()).isGreaterThanOrEqualTo(1);
         assertThat(((Number) indicador.corpo().get("atribuicoesPendentes")).longValue()).isEqualTo(0);
     }
@@ -192,7 +193,7 @@ class JornadaEscalaIT {
     void isolamentoEntreUnidades() throws Exception {
         // a igreja norte não tem escala nenhuma: indicador zerado
         Resp indicador = chamar("GET", "/api/v1/unidades/" + UNIDADE_NORTE + "/indicadores/pendencias-escala",
-                null, "dev:secretaria");
+                null, "dev:secretaria::mfa");
         assertThat(indicador.status()).isEqualTo(200);
         assertThat(((Number) indicador.corpo().get("atribuicoesPendentes")).longValue()).isEqualTo(0);
         assertThat(((Number) indicador.corpo().get("escalasPublicadas")).longValue()).isEqualTo(0);

@@ -9,4 +9,8 @@ public interface ResponsavelLegalRepository extends JpaRepository<ResponsavelLeg
     List<ResponsavelLegal> findByDependenteId(UUID dependenteId);
 
     List<ResponsavelLegal> findByResponsavelId(UUID responsavelId);
+
+    List<ResponsavelLegal> findByDependenteIdIn(java.util.Collection<UUID> dependenteIds);
+
+    List<ResponsavelLegal> findByResponsavelIdIn(java.util.Collection<UUID> responsavelIds);
 }

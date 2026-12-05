@@ -5,9 +5,11 @@ import 'kds_motion.dart';
 /// Contêiner animado para áreas paralelas preservadas em árvore.
 ///
 /// Mantém todos os filhos montados — estado, rolagem e pilhas internas não se
-/// perdem — enquanto a troca de área usa cross-fade, o padrão esperado entre
-/// destinos paralelos. Apenas opacidade entra na animação; a duração vem de
-/// [KdsMotion] e respeita a redução de movimento do sistema.
+/// perdem — enquanto a troca de área acontece como deslize lateral físico:
+/// a área que chega desliza da borda do seu lado natural na ordem das abas
+/// (esquerda/direita) com mola, escala sutil e cross-fade sincronizado. A
+/// opacidade continua em curva suave — overshoot não existe em canal alfa —
+/// e tudo respeita a redução de movimento do sistema.
 class KdsAnimatedBranchContainer extends StatelessWidget {
   const KdsAnimatedBranchContainer({
     super.key,
@@ -29,6 +31,7 @@ class KdsAnimatedBranchContainer extends StatelessWidget {
             active: index == currentIndex,
             duration: duration,
             index: index,
+            currentIndex: currentIndex,
             child: children[index],
           ),
       ],
@@ -41,12 +44,14 @@ class _AnimatedBranch extends StatefulWidget {
     required this.active,
     required this.duration,
     required this.index,
+    required this.currentIndex,
     required this.child,
   });
 
   final bool active;
   final Duration duration;
   final int index;
+  final int currentIndex;
   final Widget child;
 
   @override
@@ -82,6 +87,15 @@ class _AnimatedBranchState extends State<_AnimatedBranch> {
   @override
   Widget build(BuildContext context) {
     final curve = widget.active ? KdsMotion.entrance : KdsMotion.exit;
+    // Lado natural da área na ordem das abas: índices menores moram à
+    // esquerda, maiores à direita. O deslize nasce sempre do lado correto
+    // sem rastrear a direção do gesto — a geometria já carrega a direção.
+    final side = widget.index < widget.currentIndex
+        ? -1.0
+        : widget.index > widget.currentIndex
+        ? 1.0
+        : 0.0;
+    final spatialDuration = KdsMotion.duration(context, KdsMotion.emphasized);
     return Offstage(
       offstage: _offstage,
       child: ExcludeSemantics(
@@ -96,7 +110,22 @@ class _AnimatedBranchState extends State<_AnimatedBranch> {
               duration: widget.duration,
               curve: curve,
               onEnd: _hideInactiveBranch,
-              child: TickerMode(enabled: widget.active, child: widget.child),
+              child: AnimatedSlide(
+                offset: widget.active
+                    ? Offset.zero
+                    : Offset(0.14 * (side == 0 ? 1 : side), 0),
+                duration: spatialDuration,
+                curve: KdsMotion.bouncyCurve,
+                child: AnimatedScale(
+                  scale: widget.active ? 1 : 0.965,
+                  duration: spatialDuration,
+                  curve: KdsMotion.snappyCurve,
+                  child: TickerMode(
+                    enabled: widget.active,
+                    child: widget.child,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

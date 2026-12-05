@@ -1,8 +1,10 @@
 package org.koinonia.pessoas.internal.web;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -48,9 +50,11 @@ public class PessoasController {
         return pessoasService.listarAtivasDaUnidade(unidadeId).stream().map(PessoaResposta::de).toList();
     }
 
-    public record CadastrarPessoaRequisicao(@NotNull UUID unidadeId, @NotBlank String nome,
-                                            @NotBlank String categoria, @NotNull LocalDate inicioVigencia,
-                                            LocalDate dataNascimento, String email, String telefone) {
+    public record CadastrarPessoaRequisicao(@NotNull UUID unidadeId, @NotBlank @Size(max = 200) String nome,
+                                            @NotBlank @Size(max = 60) String categoria,
+                                            @NotNull LocalDate inicioVigencia,
+                                            LocalDate dataNascimento, @Email @Size(max = 320) String email,
+                                            @Size(max = 30) String telefone) {
     }
 
     public record PessoaResposta(UUID id, String nome, LocalDate dataNascimento, String email, String telefone) {

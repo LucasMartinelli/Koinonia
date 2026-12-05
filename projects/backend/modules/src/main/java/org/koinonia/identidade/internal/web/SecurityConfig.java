@@ -9,7 +9,11 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
+import org.koinonia.nucleocomum.api.erros.ErroDominio;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
@@ -18,7 +22,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filtroSeguranca(HttpSecurity http, TokenBearerFilter tokenBearerFilter) throws Exception {
+    SecurityFilterChain filtroSeguranca(HttpSecurity http, TokenBearerFilter tokenBearerFilter,
+                                        @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolvedor)
+            throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> {
@@ -28,11 +34,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/publico/**", "/actuator/health", "/actuator/info").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(tokenBearerFilter, UsernamePasswordAuthenticationFilter.class)
-                .exceptionHandling(excecoes -> excecoes.authenticationEntryPoint((requisicao, resposta, ex) -> {
-                    resposta.setStatus(401);
-                    resposta.setContentType("application/json");
-                    resposta.getWriter().write("{\"erro\":{\"codigo\":\"NAO_AUTENTICADO\",\"mensagem\":\"Autenticação exigida\"}}");
-                }))
+                .exceptionHandling(excecoes -> excecoes
+                        .authenticationEntryPoint((requisicao, resposta, ex) ->
+                                resolvedor.resolveException(requisicao, resposta, null,
+                                        ErroDominio.de(CodigoErro.NAO_AUTENTICADO)))
+                        .accessDeniedHandler((requisicao, resposta, ex) ->
+                                resolvedor.resolveException(requisicao, resposta, null,
+                                        ErroDominio.de(CodigoErro.NAO_AUTORIZADO))))
                 .build();
     }
 

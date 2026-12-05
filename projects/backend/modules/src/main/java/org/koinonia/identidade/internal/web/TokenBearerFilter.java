@@ -1,14 +1,13 @@
 package org.koinonia.identidade.internal.web;
 
-import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import org.koinonia.identidade.api.ContaAutenticada;
+import org.koinonia.identidade.api.ContextoAutenticacao;
 import org.koinonia.identidade.api.IdentityProviderPort;
 import org.koinonia.identidade.api.IdentityProviderPort.IdentidadeExterna;
 import org.koinonia.identidade.internal.app.AutenticacaoService;
@@ -31,13 +30,14 @@ public class TokenBearerFilter extends OncePerRequestFilter {
 
     private final IdentityProviderPort identityProvider;
     private final AutenticacaoService autenticacaoService;
-    private final ObjectMapper objectMapper;
+    private final org.springframework.web.servlet.HandlerExceptionResolver resolvedorExcecoes;
 
     public TokenBearerFilter(IdentityProviderPort identityProvider, AutenticacaoService autenticacaoService,
-                             ObjectMapper objectMapper) {
+                             @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
+                             org.springframework.web.servlet.HandlerExceptionResolver resolvedorExcecoes) {
         this.identityProvider = identityProvider;
         this.autenticacaoService = autenticacaoService;
-        this.objectMapper = objectMapper;
+        this.resolvedorExcecoes = resolvedorExcecoes;
     }
 
     @Override
@@ -55,15 +55,21 @@ public class TokenBearerFilter extends OncePerRequestFilter {
             var autenticacao = new UsernamePasswordAuthenticationToken(
                     conta, null, List.of(new SimpleGrantedAuthority("ROLE_CONTA")));
             SecurityContextHolder.getContext().setAuthentication(autenticacao);
-            chain.doFilter(request, response);
-        } catch (ErroDominio e) {
+            ContextoAutenticacao.definir(conta);
+        } catch (RuntimeException e) {
+            // o filtro está fora do pipeline MVC — delega ao resolvedor do Spring, que
+            // encaminha ao TratamentoErros: UM único escritor de erro na plataforma.
+            // Abrange ErroDominio (401 esperado) e qualquer falha inesperada do provedor
+            // de identidade (500 sanitizado) — nada escapa cru para o dispatch /error.
             SecurityContextHolder.clearContext();
-            response.setStatus(e.statusHttp());
-            response.setContentType("application/json");
-            response.getWriter().write(objectMapper.writeValueAsString(Map.of("erro", Map.of(
-                    "codigo", e.codigo(),
-                    "mensagem", e.getMessage()))));
+            ContextoAutenticacao.limpar();
+            resolvedorExcecoes.resolveException(request, response, null, e);
+            return;
+        }
+        try {
+            chain.doFilter(request, response);
         } finally {
+            ContextoAutenticacao.limpar();
             SecurityContextHolder.clearContext();
         }
     }

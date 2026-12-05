@@ -35,7 +35,13 @@ insert into pessoa (id, nome, data_nascimento, email, telefone, criado_em, atual
     ('00000000-0000-0000-0000-000000000303', 'Carla Membro Fictícia', date '1995-11-08',
      'carla.membro@exemplo.test', null, now(), now()),
     ('00000000-0000-0000-0000-000000000304', 'Tiago Tesoureiro Fictício', date '1988-01-30',
-     'tiago.tesoureiro@exemplo.test', null, now(), now())
+     'tiago.tesoureiro@exemplo.test', null, now(), now()),
+    ('00000000-0000-0000-0000-000000000305', 'Marina Administração Fictícia', date '1982-04-18',
+     'marina.administracao@exemplo.test', null, now(), now()),
+    ('00000000-0000-0000-0000-000000000306', 'Paulo Dirigente Fictício', date '1979-09-02',
+     'paulo.dirigente@exemplo.test', null, now(), now()),
+    ('00000000-0000-0000-0000-000000000307', 'Sofia Secretária Setorial Fictícia', date '1987-06-21',
+     'sofia.setorial@exemplo.test', null, now(), now())
 on conflict do nothing;
 
 insert into vinculo (id, pessoa_id, unidade_id, categoria, situacao, inicio_vigencia, criado_em) values
@@ -46,7 +52,13 @@ insert into vinculo (id, pessoa_id, unidade_id, categoria, situacao, inicio_vige
     ('00000000-0000-0000-0000-000000000403', '00000000-0000-0000-0000-000000000303',
      '00000000-0000-0000-0000-000000000101', 'MEMBRO', 'ATIVO', date '2020-01-01', now()),
     ('00000000-0000-0000-0000-000000000404', '00000000-0000-0000-0000-000000000304',
-     '00000000-0000-0000-0000-000000000101', 'MEMBRO', 'ATIVO', date '2020-01-01', now())
+     '00000000-0000-0000-0000-000000000101', 'MEMBRO', 'ATIVO', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000405', '00000000-0000-0000-0000-000000000305',
+     '00000000-0000-0000-0000-000000000101', 'MEMBRO', 'ATIVO', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000406', '00000000-0000-0000-0000-000000000306',
+     '00000000-0000-0000-0000-000000000102', 'MEMBRO', 'ATIVO', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000407', '00000000-0000-0000-0000-000000000307',
+     '00000000-0000-0000-0000-000000000104', 'MEMBRO', 'ATIVO', date '2020-01-01', now())
 on conflict do nothing;
 
 -- Contas vinculadas aos tokens dev: dev:secretaria / dev:lider / dev:membro.
@@ -58,7 +70,13 @@ insert into conta_acesso (id, projeto_provedor, uid_provedor, email, pessoa_id, 
     ('00000000-0000-0000-0000-000000000503', 'koinonia-dev', 'membro',
      'carla.membro@exemplo.test', '00000000-0000-0000-0000-000000000303', now()),
     ('00000000-0000-0000-0000-000000000504', 'koinonia-dev', 'tesoureiro',
-     'tiago.tesoureiro@exemplo.test', '00000000-0000-0000-0000-000000000304', now())
+     'tiago.tesoureiro@exemplo.test', '00000000-0000-0000-0000-000000000304', now()),
+    ('00000000-0000-0000-0000-000000000505', 'koinonia-dev', 'administracao',
+     'marina.administracao@exemplo.test', '00000000-0000-0000-0000-000000000305', now()),
+    ('00000000-0000-0000-0000-000000000506', 'koinonia-dev', 'dirigente',
+     'paulo.dirigente@exemplo.test', '00000000-0000-0000-0000-000000000306', now()),
+    ('00000000-0000-0000-0000-000000000507', 'koinonia-dev', 'secretaria-setorial',
+     'sofia.setorial@exemplo.test', '00000000-0000-0000-0000-000000000307', now())
 on conflict do nothing;
 
 insert into concessao (id, conta_id, unidade_id, departamento, papel, inicio_vigencia, criado_em) values
@@ -74,6 +92,15 @@ insert into concessao (id, conta_id, unidade_id, departamento, papel, inicio_vig
      '00000000-0000-0000-0000-000000000104', null, 'TESOUREIRO', date '2020-01-01', now()),
     ('00000000-0000-0000-0000-000000000606', '00000000-0000-0000-0000-000000000504',
      '00000000-0000-0000-0000-000000000102', null, 'TESOUREIRO', date '2020-01-01', now())
+on conflict do nothing;
+
+insert into concessao (id, conta_id, unidade_id, departamento, papel, abrangencia, inicio_vigencia, criado_em) values
+    ('00000000-0000-0000-0000-000000000607', '00000000-0000-0000-0000-000000000505',
+     '00000000-0000-0000-0000-000000000101', null, 'ADMINISTRACAO', 'UNIDADE_E_SUBORDINADAS', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000608', '00000000-0000-0000-0000-000000000506',
+     '00000000-0000-0000-0000-000000000102', null, 'DIRIGENTE', 'SOMENTE_UNIDADE', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000609', '00000000-0000-0000-0000-000000000507',
+     '00000000-0000-0000-0000-000000000104', null, 'SECRETARIA', 'UNIDADE_E_SUBORDINADAS', date '2020-01-01', now())
 on conflict do nothing;
 
 -- Grupo fictício com líder e membro participantes.

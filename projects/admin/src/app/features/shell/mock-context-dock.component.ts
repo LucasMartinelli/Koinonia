@@ -4,9 +4,9 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { Select } from 'primeng/select';
 import { filter } from 'rxjs';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
 import { AppContextService } from '../../core/context/app-context.service';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
-import { SimulacaoMode } from '../../core/models';
+import { ChurchLevel, MockRole, SimulacaoMode } from '../../core/models';
 
 const SIMULACAO_OPTIONS: { label: string; value: SimulacaoMode }[] = [
   { label: 'Normal', value: 'normal' },
@@ -25,37 +25,41 @@ const SIMULACAO_OPTIONS: { label: string; value: SimulacaoMode }[] = [
   imports: [ReactiveFormsModule, Select],
   template: `
     <div class="mock-dock">
-      <button #dockTrigger type="button" class="mock-dock__trigger" (click)="toggle()" [attr.aria-expanded]="open()" aria-controls="mock-context-panel" aria-label="Abrir perfil e unidade">
+      <button #dockTrigger type="button" class="mock-dock__trigger" (click)="toggle()" [attr.aria-expanded]="open()" aria-controls="mock-context-panel" aria-label="Abrir contexto de demonstração">
         <span class="mock-dock__dot" aria-hidden="true"></span>
-        <span class="mock-dock__label">Perfil</span>
+        <span class="mock-dock__label">Contexto</span>
       </button>
 
       @if (open()) {
-        <section class="mock-dock__panel" id="mock-context-panel" aria-label="Perfil e unidade">
+        <section class="mock-dock__panel" id="mock-context-panel" aria-label="Contexto de demonstração">
           <div class="mock-dock__header">
             <div class="mock-dock__heading">
-              <strong>Perfil e unidade</strong>
+              <strong>Contexto de demonstração</strong>
             </div>
-            <button type="button" class="mock-dock__close" (click)="close()" aria-label="Fechar perfil e unidade">×</button>
+            <button type="button" class="mock-dock__close" (click)="close()" aria-label="Fechar contexto de demonstração">×</button>
           </div>
 
           <div class="mock-dock__fields">
             <div class="mock-dock__field">
-              <label for="profile-select">Perfil</label>
-              <p-select inputId="profile-select" [options]="context.profileOptions" [formControl]="profileControl" class="mock-dock__select" appendTo="body" [filter]="true" filterPlaceholder="Buscar perfil" />
+              <label for="level-select">Nível da igreja</label>
+              <p-select inputId="level-select" [options]="context.levelOptions" [formControl]="levelControl" class="mock-dock__select" appendTo="body" />
             </div>
             <div class="mock-dock__field">
-              <label for="unit-select">Unidade em uso</label>
-              <p-select inputId="unit-select" [options]="context.unitOptions()" [formControl]="unitControl" class="mock-dock__select" appendTo="body" />
-            </div>
-            <div class="mock-dock__field">
-              <label for="simulacao-select">Visualização</label>
-              <p-select inputId="simulacao-select" [options]="simulacaoOptions" [formControl]="simulacaoControl" class="mock-dock__select" appendTo="body" />
+              <label for="role-select">Perfil do usuário</label>
+              <p-select inputId="role-select" [options]="context.roleOptions" [formControl]="roleControl" class="mock-dock__select" appendTo="body" />
             </div>
             <p class="mock-dock__description">
               {{ context.profile().descricao }}
+              <br><strong>Unidade de vínculo:</strong> {{ context.homeUnit().nome }}
               @if (context.profile().departamento) { <br><strong>Departamento em uso:</strong> {{ context.profile().departamento }} }
             </p>
+            <details class="mock-dock__advanced" id="mock-simulation-details">
+              <summary>Simulação de dados</summary>
+              <div class="mock-dock__field mock-dock__field--advanced">
+                <label for="simulacao-select">Condição</label>
+                <p-select inputId="simulacao-select" [options]="simulacaoOptions" [formControl]="simulacaoControl" class="mock-dock__select" appendTo="body" />
+              </div>
+            </details>
           </div>
         </section>
       }
@@ -84,6 +88,10 @@ const SIMULACAO_OPTIONS: { label: string; value: SimulacaoMode }[] = [
     .mock-dock__fields{display:grid;grid-template-columns:1fr;gap:var(--space-3)}
     .mock-dock__field{display:grid;gap:4px;min-width:0}
     .mock-dock__field label{color:var(--color-text-secondary);font-family:var(--font-family-body);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+    .mock-dock__advanced{border-top:1px solid color-mix(in srgb, var(--color-border-subtle) 82%, transparent);padding-top:2px}
+    .mock-dock__advanced summary{min-height:30px;color:var(--color-text-secondary);cursor:pointer;font-size:11px;font-weight:650;list-style-position:inside}
+    .mock-dock__advanced summary:hover,.mock-dock__advanced summary:focus-visible{color:var(--color-text-primary)}
+    .mock-dock__field--advanced{margin-top:6px}
     .mock-dock__select{width:100%;min-width:0;max-width:100%}
     .mock-dock__description{grid-column:1/-1;margin:0;color:var(--color-text-secondary);font-size:12px}
     @keyframes mock-dock-in{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -104,12 +112,12 @@ export class MockContextDockComponent {
   private readonly hostRef = inject(ElementRef);
   readonly workspace = signal(this.router.url.startsWith('/gestao'));
   readonly context = inject(AppContextService);
-  readonly data = inject(GestaoDataRepository);
+  readonly base = inject(GestaoBaseRepository);
   readonly open = signal(false);
-  readonly profileControl = new FormControl(this.context.profileId(), { nonNullable: true });
-  readonly unitControl = new FormControl(this.context.unitId(), { nonNullable: true });
+  readonly levelControl = new FormControl<ChurchLevel>(this.context.levelId(), { nonNullable: true });
+  readonly roleControl = new FormControl<MockRole>(this.context.roleId(), { nonNullable: true });
   readonly simulacaoOptions = SIMULACAO_OPTIONS;
-  readonly simulacaoControl = new FormControl<SimulacaoMode>(this.data.simulacao(), { nonNullable: true });
+  readonly simulacaoControl = new FormControl<SimulacaoMode>(this.base.simulacao(), { nonNullable: true });
   private readonly dockTrigger = viewChild<ElementRef<HTMLButtonElement>>('dockTrigger');
 
   constructor() {
@@ -121,30 +129,28 @@ export class MockContextDockComponent {
     });
 
     effect(() => {
-      const profileId = this.context.profileId();
-      if (this.profileControl.value !== profileId) {
-        this.profileControl.setValue(profileId, { emitEvent: false });
+      const level = this.context.levelId();
+      if (this.levelControl.value !== level) {
+        this.levelControl.setValue(level, { emitEvent: false });
       }
-      const unitId = this.context.unitId();
-      if (this.unitControl.value !== unitId) {
-        this.unitControl.setValue(unitId, { emitEvent: false });
+      const role = this.context.roleId();
+      if (this.roleControl.value !== role) {
+        this.roleControl.setValue(role, { emitEvent: false });
       }
-      const simulacao = this.data.simulacao();
+      const simulacao = this.base.simulacao();
       if (this.simulacaoControl.value !== simulacao) {
         this.simulacaoControl.setValue(simulacao, { emitEvent: false });
       }
     });
 
-    this.profileControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
-      this.context.setProfile(value);
+    this.levelControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
+      this.context.setLevel(value);
     });
-    this.unitControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
-      if (!this.context.selectUnit(value)) {
-        this.unitControl.setValue(this.context.unitId(), { emitEvent: false });
-      }
+    this.roleControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
+      this.context.setRole(value);
     });
     this.simulacaoControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(value => {
-      this.data.setSimulacao(value);
+      this.base.setSimulacao(value);
     });
 
     const modalObserver = new MutationObserver(() => {

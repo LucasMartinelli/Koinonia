@@ -7,12 +7,20 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:15432/koinonia}
     username: ${DATABASE_USER:koinonia}
     password: ${DATABASE_PASSWORD:koinonia}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:4}
+      minimum-idle: 1
+      connection-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 1200000
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
   flyway:
-    enabled: true
+    # worker nunca migra por default: migração é responsabilidade da API (dev)
+    # ou de job dedicado de release (produção) — nunca corrida entre processos
+    enabled: false
     locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
 
 koinonia:

@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 
 /**
@@ -84,7 +85,7 @@ public class Evento {
 
     public void cancelar() {
         if ("CANCELADO".equals(status)) {
-            throw ErroDominio.conflito("O evento já está cancelado");
+            throw ErroDominio.de(CodigoErro.EVENTO_JA_CANCELADO);
         }
         this.status = "CANCELADO";
         this.canceladoEm = Instant.now();

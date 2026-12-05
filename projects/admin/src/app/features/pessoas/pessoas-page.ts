@@ -5,29 +5,32 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { Dialog } from 'primeng/dialog';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
+import { DocumentosRepository } from '../../core/data/documentos.repository';
+import { PessoasRepository } from '../../core/data/pessoas.repository';
+import { SolicitacoesRepository } from '../../core/data/solicitacoes.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { Person, REQUEST_TYPES } from '../../core/models';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
+import { StatusSeverityPipe } from '../../shared/pipes/status-severity.pipe';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
+import { inputValue } from '../../shared/input-value';
 
 @Component({
   selector: 'app-pessoas-page',
-  imports: [DatePipe, RouterLink, ReactiveFormsModule, InputText, Dialog, KoButtonComponent, KoTagComponent],
+  imports: [DatePipe, RouterLink, ReactiveFormsModule, InputText, Dialog, KoButtonComponent, KoTagComponent, StatusSeverityPipe, KoPageHeaderComponent],
   template: `
-    <div class="page-header">
-      <div><h1>Pessoas</h1><p>Cadastro de membros, congregados e candidatos a batismo.</p></div>
-      <div class="header-actions">
-        <ko-button label="Importar lista" appearance="text" (clicked)="openImport()" />
-        <ko-button label="Nova pessoa" appearance="outlined" (clicked)="newOpen.set(true)" />
-      </div>
-    </div>
+    <ko-page-header title="Pessoas" description="Cadastro de membros, congregados e candidatos a batismo.">
+      <a class="header-link" routerLink="/gestao/pessoas/pre-habilitar">Pré-habilitar acesso</a>
+      <ko-button label="Importar lista" appearance="text" (clicked)="openImport()" />
+      <ko-button label="Nova pessoa" appearance="outlined" (clicked)="newOpen.set(true)" />
+    </ko-page-header>
 
-    @if (data.lastMutation()) { <div class="notice"><span>{{ data.lastMutation() }}</span><a routerLink="/gestao/solicitacoes" class="mono">ver fila</a></div> }
 
     <div class="filters">
-      <input pInputText class="search-input" placeholder="Buscar por nome, cargo ou unidade…" aria-label="Buscar pessoa por nome, cargo ou unidade" [value]="term()" (input)="term.set($any($event.target).value)" />
-      <span class="muted">{{ filtered().length }} de {{ data.people().length }} registros</span>
+      <input pInputText class="search-input" placeholder="Buscar por nome, cargo ou unidade…" aria-label="Buscar pessoa por nome, cargo ou unidade" [value]="term()" (input)="term.set(inputValue($event))" />
+      <span class="muted">{{ filtered().length }} de {{ pessoas.people().length }} registros</span>
     </div>
 
     <section class="panel table-scroll">
@@ -39,8 +42,8 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
               <td class="mono">{{ person.id }}</td>
               <td><strong>{{ person.nome }}</strong><br><small class="muted">{{ person.telefone }}</small></td>
               <td>{{ person.papel }}<br><small class="muted">{{ person.vinculo }}</small></td>
-              <td>{{ data.unitName(person.unidadeId) }}</td>
-              <td><ko-tag [value]="person.situacao" [severity]="person.situacao === 'ativo' ? 'success' : person.situacao === 'afastado' ? 'secondary' : 'warn'" /></td>
+              <td>{{ base.unitName(person.unidadeId) }}</td>
+              <td><ko-tag [value]="person.situacao" [severity]="person.situacao | statusSeverity" /></td>
               <td class="mono">{{ person.atualizadoEm | date:'dd/MM/yyyy' }}</td>
               <td class="row-actions"><ko-button label="Ficha" appearance="text" size="small" (clicked)="selected.set(person)" /></td>
             </tr>
@@ -56,7 +59,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         <div class="form-grid">
           <p><strong>Nome</strong><br>{{ person.nome }}</p>
           <p><strong>ID</strong><br><span class="mono">{{ person.id }}</span></p>
-          <p><strong>Unidade</strong><br>{{ data.unitName(person.unidadeId) }}</p>
+          <p><strong>Unidade</strong><br>{{ base.unitName(person.unidadeId) }}</p>
           <p><strong>Cargo declarado</strong><br>{{ person.papel }} · {{ person.situacao }}</p>
           <p><strong>Vínculo / admissão</strong><br>{{ person.vinculo }}@if (person.formaAdmissao) { · {{ person.formaAdmissao }} }@if (person.dataAdmissao) { · {{ person.dataAdmissao | date:'dd/MM/yyyy' }} }</p>
           <p><strong>Código legado</strong><br><span class="mono">{{ person.codigoLegado ?? 'sem código legado' }}</span></p>
@@ -67,7 +70,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           @for (request of requestsOf(person); track request.id) {
             <p class="ficha-line">
               <span class="mono">{{ request.id }}</span> {{ request.tipo }} —
-              <ko-tag [value]="request.status" [severity]="request.status === 'aprovada' ? 'success' : request.status === 'devolvida' ? 'danger' : 'warn'" />
+              <ko-tag [value]="request.status" [severity]="request.status | statusSeverity" />
             </p>
           } @empty {
             <p class="muted">Nenhuma solicitação vinculada.</p>
@@ -80,7 +83,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
           @for (movement of movementsOf(person); track movement.id) {
             <p class="ficha-line">
               <span class="mono">{{ movement.id }}</span> {{ movement.tipo }} —
-              @if (movement.deUnidadeId) { {{ data.unitName(movement.deUnidadeId) }} → }{{ data.unitName(movement.paraUnidadeId ?? person.unidadeId) }}
+              @if (movement.deUnidadeId) { {{ base.unitName(movement.deUnidadeId) }} → }{{ base.unitName(movement.paraUnidadeId ?? person.unidadeId) }}
               <small class="muted">{{ movement.data | date:'dd/MM/yyyy' }} · {{ movement.autoridade }}</small>
             </p>
           } @empty {
@@ -107,7 +110,7 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
     <p-dialog header="Nova solicitação" [(visible)]="requestOpen" [modal]="true" [style]="{width: '36rem'}">
       @if (requestPerson(); as person) {
         <form [formGroup]="requestForm" (ngSubmit)="submitRequest()" class="form-grid">
-          <p class="form-wide"><strong>{{ person.nome }}</strong> · {{ data.unitName(person.unidadeId) }}<br><small class="muted">A solicitação entra como pendente e fica visível para secretaria setorial e pastor/dirigente autorizado.</small></p>
+          <p class="form-wide"><strong>{{ person.nome }}</strong> · {{ base.unitName(person.unidadeId) }}<br><small class="muted">A solicitação entra como pendente e fica visível para secretaria setorial e pastor/dirigente autorizado.</small></p>
           <div class="field">
             <label for="request-type">Tipo de trâmite</label>
             <select id="request-type" formControlName="tipo">
@@ -140,11 +143,11 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
         <p class="form-wide muted">Cole uma lista no formato <span class="mono">Nome; telefone</span>, uma pessoa por linha. A prévia aponta duplicados por nome exato, mas homônimos podem ser pessoas diferentes. Duplicados ficam fora da importação por padrão; revise linha a linha para incluir um homônimo como pessoa distinta.</p>
         <div class="field form-wide">
           <label for="import-paste">Lista de pessoas</label>
-          <textarea id="import-paste" rows="5" [value]="importText()" (input)="parseImport($any($event.target).value)" placeholder="Mariana Souza; (11) 98812-3401&#10;Felipe Oliveira; (11) 97745-2208"></textarea>
+          <textarea id="import-paste" rows="5" [value]="importText()" (input)="parseImport(inputValue($event))" placeholder="Mariana Souza; (11) 98812-3401&#10;Felipe Oliveira; (11) 97745-2208"></textarea>
         </div>
         <div class="field">
           <label for="import-unit">Unidade de destino</label>
-          <select id="import-unit" [value]="importUnit()" (change)="importUnit.set($any($event.target).value)">
+          <select id="import-unit" [value]="importUnit()" (change)="importUnit.set(inputValue($event))">
             @for (unit of operationalUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
           </select>
         </div>
@@ -213,6 +216,8 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
     </p-dialog>
   `,
   styles: [`
+    .header-link{display:inline-flex;align-items:center;min-height:32px;font-size:13px;font-weight:700;color:var(--color-brand-primary-strong);text-decoration:none;padding:0 4px}
+    .header-link:hover,.header-link:focus-visible{text-decoration:underline}
     .ficha-section{border-top:1px solid var(--color-border-subtle);margin-top:var(--space-3);padding-top:var(--space-3)}
     .ficha-section h3{margin:0 0 var(--space-2);font-size:13px}
     .ficha-line{display:flex;align-items:center;gap:var(--space-2);margin:0 0 4px;font-size:13px}
@@ -221,7 +226,11 @@ import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PessoasPage {
-  readonly data = inject(GestaoDataRepository);
+  readonly inputValue = inputValue;
+  readonly base = inject(GestaoBaseRepository);
+  readonly documentos = inject(DocumentosRepository);
+  readonly pessoas = inject(PessoasRepository);
+  readonly solicitacoes = inject(SolicitacoesRepository);
   readonly context = inject(AppContextService);
   private readonly route = inject(ActivatedRoute);
 
@@ -229,7 +238,7 @@ export class PessoasPage {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const id = params.get('pessoa');
       if (!id) return;
-      const person = this.data.people().find(item => item.id === id);
+      const person = this.pessoas.people().find(item => item.id === id);
       if (person) this.selected.set(person);
     });
   }
@@ -257,8 +266,8 @@ export class PessoasPage {
 
   readonly filtered = computed(() => {
     const term = this.term().toLowerCase().trim();
-    return this.data.people().filter(person =>
-      !term || [person.nome, person.papel, person.id, this.data.unitName(person.unidadeId)].join(' ').toLowerCase().includes(term)
+    return this.pessoas.people().filter(person =>
+      !term || [person.nome, person.papel, person.id, this.base.unitName(person.unidadeId)].join(' ').toLowerCase().includes(term)
     );
   });
 
@@ -282,7 +291,7 @@ export class PessoasPage {
 
   parseImport(text: string): void {
     this.importText.set(text);
-    const existing = new Set(this.data.people().map(person => person.nome.toLowerCase().trim()));
+    const existing = new Set(this.pessoas.people().map(person => person.nome.toLowerCase().trim()));
     const seen = new Set<string>();
     const rows = text.split('\n')
       .map((line, index) => ({ line, index }))
@@ -306,12 +315,12 @@ export class PessoasPage {
   submitImport(): void {
     const valid = this.importValid();
     if (valid.length === 0) return;
-    this.data.importPeople(valid.map(row => ({ nome: row.nome, telefone: row.telefone, papel: 'Membro', unidadeId: this.importUnit() })));
+    this.pessoas.importPeople(valid.map(row => ({ nome: row.nome, telefone: row.telefone, papel: 'Membro', unidadeId: this.importUnit() })));
     this.importOpen.set(false);
   }
 
   movementsOf(person: Person) {
-    return this.data.rolMovements().filter(movement => movement.pessoaId === person.id);
+    return this.pessoas.rolMovements().filter(movement => movement.pessoaId === person.id);
   }
 
   operationalUnits() {
@@ -324,11 +333,11 @@ export class PessoasPage {
   }
 
   requestsOf(person: Person) {
-    return this.data.requests().filter(request => request.pessoaId === person.id);
+    return this.solicitacoes.requests().filter(request => request.pessoaId === person.id);
   }
 
   documentsOf(person: Person) {
-    return this.data.documents().filter(doc => doc.referenciaId === person.id);
+    return this.documentos.documents().filter(doc => doc.referenciaId === person.id);
   }
 
   openRequestFor(person: Person): void {
@@ -345,7 +354,7 @@ export class PessoasPage {
       return;
     }
     const value = this.requestForm.getRawValue();
-    this.data.createRequest({
+    this.solicitacoes.createRequest({
       tipo: value.tipo,
       pessoaId: person.id,
       unidadeId: person.unidadeId,
@@ -361,7 +370,7 @@ export class PessoasPage {
       this.form.markAllAsTouched();
       return;
     }
-    this.data.createPerson(this.form.getRawValue());
+    this.pessoas.createPerson(this.form.getRawValue());
     this.newOpen.set(false);
     this.form.reset({ nome: '', telefone: '', unidadeId: this.defaultOperationalUnit(), papel: 'Membro' });
   }

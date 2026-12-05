@@ -28,6 +28,12 @@ public class Pessoa {
     private String email;
     private String telefone;
 
+    @Column(name = "cpf_hash")
+    private String cpfHash;
+
+    @Column(name = "cpf_mascarado")
+    private String cpfMascarado;
+
     @Column(name = "identificador_externo")
     private String identificadorExterno;
 
@@ -126,5 +132,22 @@ public class Pessoa {
 
     public void definirIdentificadorExterno(String identificador) {
         this.identificadorExterno = identificador;
+    }
+
+    public void definirCpfProtegido(String cpfHash, String cpfMascarado) {
+        if (this.cpfHash != null && !this.cpfHash.equals(cpfHash)) {
+            throw new IllegalStateException("Pessoa já possui CPF diferente cadastrado");
+        }
+        this.cpfHash = cpfHash;
+        this.cpfMascarado = cpfMascarado;
+        this.atualizadoEm = Instant.now();
+    }
+
+    public String getCpfHash() {
+        return cpfHash;
+    }
+
+    public String getCpfMascarado() {
+        return cpfMascarado;
     }
 }

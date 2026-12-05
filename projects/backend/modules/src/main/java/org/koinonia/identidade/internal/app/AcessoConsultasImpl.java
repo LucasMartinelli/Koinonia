@@ -25,11 +25,18 @@ public class AcessoConsultasImpl implements AcessoConsultas {
     @Override
     public List<String> emailsComPapelVigente(UUID unidadeId, Papel papel) {
         LocalDate hoje = LocalDate.now();
-        return concessaoRepository.findByUnidadeId(unidadeId).stream()
+        var contaIds = concessaoRepository.findByUnidadeId(unidadeId).stream()
                 .filter(c -> c.getPapel() == papel && c.vigenteEm(hoje))
-                .map(c -> contaRepository.findById(c.getContaId()).orElse(null))
-                .filter(conta -> conta != null && conta.getEmail() != null && !conta.getEmail().isBlank())
+                .map(c -> c.getContaId())
+                .distinct()
+                .toList();
+        if (contaIds.isEmpty()) {
+            return List.of();
+        }
+        // consulta única em lote — nunca uma busca de conta por concessão
+        return contaRepository.findAllById(contaIds).stream()
                 .map(conta -> conta.getEmail())
+                .filter(email -> email != null && !email.isBlank())
                 .distinct()
                 .toList();
     }

@@ -42,10 +42,10 @@ public class CapabilitiesController {
     }
 
     public record ConcessaoResposta(UUID id, String papel, UUID unidadeId, String departamento,
-                                    LocalDate inicioVigencia, LocalDate fimVigencia) {
+                                    String abrangencia, LocalDate inicioVigencia, LocalDate fimVigencia) {
         static ConcessaoResposta de(ConcessaoInfo c) {
             return new ConcessaoResposta(c.id(), c.papel().name(), c.unidadeId(), c.departamento(),
-                    c.inicioVigencia(), c.fimVigencia());
+                    c.abrangencia().name(), c.inicioVigencia(), c.fimVigencia());
         }
     }
 }

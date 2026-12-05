@@ -87,9 +87,12 @@ class KdsFloatingNavigation extends StatelessWidget {
                         AnimatedPositioned(
                           duration: KdsMotion.duration(
                             context,
-                            KdsMotion.moderate,
+                            KdsMotion.emphasized,
                           ),
-                          curve: KdsMotion.entrance,
+                          // O marcador desliza com mola: ultrapassa alguns
+                          // pontos o destino e assenta — a navegação inteira
+                          // ganha cara de objeto físico sob o polegar.
+                          curve: KdsMotion.bouncyCurve,
                           left:
                               selectedIndex * itemWidth + (itemWidth - 18) / 2,
                           top: 5,
@@ -161,13 +164,20 @@ class _NavItemWidget extends StatelessWidget {
               curve: KdsMotion.entrance,
               offset: selected ? const Offset(0, -0.025) : Offset.zero,
               child: AnimatedSwitcher(
-                duration: KdsMotion.duration(context, KdsMotion.quick),
+                duration: KdsMotion.duration(context, KdsMotion.moderate),
                 switchInCurve: KdsMotion.entrance,
                 switchOutCurve: KdsMotion.exit,
                 transitionBuilder: (child, animation) => FadeTransition(
                   opacity: animation,
                   child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                    // O ícone ativo "aterrissa" com mola em vez de crescer
+                    // linearmente — micro-pop que celebra a troca de aba.
+                    scale: Tween<double>(begin: 0.72, end: 1).animate(
+                      CurvedAnimation(
+                        parent: animation,
+                        curve: KdsMotion.poppyCurve,
+                      ),
+                    ),
                     child: child,
                   ),
                 ),
@@ -189,7 +199,7 @@ class _NavItemWidget extends StatelessWidget {
                   curve: KdsMotion.standardCurve,
                   style: Theme.of(context).textTheme.labelSmall!.copyWith(
                     color: color,
-                    fontSize: 10.4,
+                    fontSize: 12,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     height: 1.05,
                   ),

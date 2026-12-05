@@ -10,7 +10,7 @@ test.describe('step-up e relatórios computados', () => {
     await expect(horebe.getByText('enviada')).toBeVisible();
 
     await horebe.getByRole('button', { name: 'Homologar' }).click();
-    await expect(page.getByText('Verificação adicional')).toBeVisible();
+    await expect(page.getByText('Confirmo minha identidade')).toBeVisible();
     await expect(page.getByText(/Homologar a prestação de contas de Igreja Monte Horebe/)).toBeVisible();
 
     // sem declarar, o botão de confirmação fica desabilitado e nada é aplicado
@@ -27,7 +27,7 @@ test.describe('step-up e relatórios computados', () => {
     await page.getByRole('button', { name: /Conceder|Novo acesso/ }).first().click();
     await page.locator('#grant-person').selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Confirmar concessão' }).click();
-    await expect(page.getByText('Verificação adicional')).toBeVisible();
+    await expect(page.getByText('Confirmo minha identidade')).toBeVisible();
     await page.getByRole('button', { name: 'Cancelar' }).click();
     await expect(page.locator('tbody tr')).toHaveCount(antes);
   });

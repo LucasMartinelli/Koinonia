@@ -13,6 +13,7 @@ final class KdsTheme extends ThemeExtension<KdsTheme> {
     required this.surfaceInverse,
     required this.textOnAccent,
     required this.textSecondary,
+    required this.textTertiary,
     required this.borderSubtle,
     required this.focusRing,
     required this.statusInfo,
@@ -32,6 +33,7 @@ final class KdsTheme extends ThemeExtension<KdsTheme> {
   final Color surfaceInverse;
   final Color textOnAccent;
   final Color textSecondary;
+  final Color textTertiary;
   final Color borderSubtle;
   final Color focusRing;
   final Color statusInfo;
@@ -55,8 +57,33 @@ final class KdsTheme extends ThemeExtension<KdsTheme> {
   KdsTheme copyWith() => this;
 
   @override
-  KdsTheme lerp(ThemeExtension<KdsTheme>? other, double t) =>
-      t < 0.5 ? this : other! as KdsTheme;
+  KdsTheme lerp(ThemeExtension<KdsTheme>? other, double t) {
+    if (other is! KdsTheme) return this;
+    // Transição real de cores na troca claro/escuro — o salto binário
+    // anterior cortava a animação do tema no meio. Raios e famílias
+    // tipográficas não interpolam por natureza: seguem o destino.
+    Color lerpColor(Color a, Color b) => Color.lerp(a, b, t)!;
+    return KdsTheme(
+      brandAccent: lerpColor(brandAccent, other.brandAccent),
+      brandActionWarm: lerpColor(brandActionWarm, other.brandActionWarm),
+      surfaceMuted: lerpColor(surfaceMuted, other.surfaceMuted),
+      surfaceInverse: lerpColor(surfaceInverse, other.surfaceInverse),
+      textOnAccent: lerpColor(textOnAccent, other.textOnAccent),
+      textSecondary: lerpColor(textSecondary, other.textSecondary),
+      textTertiary: lerpColor(textTertiary, other.textTertiary),
+      borderSubtle: lerpColor(borderSubtle, other.borderSubtle),
+      focusRing: lerpColor(focusRing, other.focusRing),
+      statusInfo: lerpColor(statusInfo, other.statusInfo),
+      statusSuccess: lerpColor(statusSuccess, other.statusSuccess),
+      statusWarning: lerpColor(statusWarning, other.statusWarning),
+      statusDanger: lerpColor(statusDanger, other.statusDanger),
+      fontFamilyDisplay: other.fontFamilyDisplay,
+      fontFamilyBody: other.fontFamilyBody,
+      radiusButton: other.radiusButton,
+      radiusCard: other.radiusCard,
+      radiusPill: other.radiusPill,
+    );
+  }
 }
 
 /// Acesso curto aos tokens semânticos do tema ativo.
@@ -185,6 +212,7 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
     surfaceInverse: config.surfaceInverse,
     textOnAccent: config.textOnAccent,
     textSecondary: config.textSecondary,
+    textTertiary: config.textTertiary,
     borderSubtle: config.borderSubtle,
     focusRing: config.focusRing,
     statusInfo: config.statusInfo,
@@ -377,7 +405,7 @@ ThemeData kdsBuildTheme(KdsThemeConfig config) {
       indicatorColor: config.brandPrimary.withValues(alpha: 0.12),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => labelBase.copyWith(
-          fontSize: 11,
+          fontSize: 12,
           height: 1.2,
           color: states.contains(WidgetState.selected)
               ? config.brandPrimary

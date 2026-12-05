@@ -27,17 +27,22 @@ class AgendaTimeRibbon extends StatefulWidget {
     required this.selectedDate,
     required this.onSelectDate,
     required this.monthExpanded,
+    this.heightOverride,
     required this.onToggleMonth,
   });
 
-  static const collapsedExtent = 120.0;
-  static const expandedExtent = 286.0;
+  static const collapsedExtent = 128.0;
+  static const expandedExtent = 346.0;
 
   final List<AgendaItem> items;
   final List<ScaleAssignment> scales;
   final DateTime selectedDate;
   final ValueChanged<DateTime> onSelectDate;
   final bool monthExpanded;
+
+  /// Altura imposta pelo hospedeiro durante a expansão animada. Nula fora
+  /// de transição — a fita cai na altura fixa do estado.
+  final double? heightOverride;
   final VoidCallback onToggleMonth;
 
   @override
@@ -57,6 +62,39 @@ class _AgendaTimeRibbonState extends State<AgendaTimeRibbon> {
     initialPage: _pageForWeek(_visibleWeekStart),
   );
 
+  // Índice por dia memoizado: reconstruído só quando a identidade das
+  // listas muda — as 42 células do mês fazem lookup O(1) em vez de
+  // varrer eventos e escalas a cada build (inclusive a cada frame da
+  // animação de expansão).
+  late Map<DateTime, List<AgendaItem>> _itemsByDay = _indexItems(widget.items);
+  late Set<DateTime> _scaleDays = _indexScaleDays(widget.scales);
+
+  static Map<DateTime, List<AgendaItem>> _indexItems(List<AgendaItem> items) {
+    final byDay = <DateTime, List<AgendaItem>>{};
+    for (final item in items) {
+      byDay.putIfAbsent(agendaDateOnly(item.start), () => []).add(item);
+    }
+    return byDay;
+  }
+
+  static Set<DateTime> _indexScaleDays(List<ScaleAssignment> scales) => {
+    for (final scale in scales) agendaDateOnly(scale.start),
+  };
+
+  void _reindexIfNeeded() {
+    if (!identical(_indexedItems, widget.items)) {
+      _indexedItems = widget.items;
+      _itemsByDay = _indexItems(widget.items);
+    }
+    if (!identical(_indexedScales, widget.scales)) {
+      _indexedScales = widget.scales;
+      _scaleDays = _indexScaleDays(widget.scales);
+    }
+  }
+
+  List<AgendaItem>? _indexedItems;
+  List<ScaleAssignment>? _indexedScales;
+
   @override
   void dispose() {
     _weekController.dispose();
@@ -66,6 +104,7 @@ class _AgendaTimeRibbonState extends State<AgendaTimeRibbon> {
   @override
   void didUpdateWidget(covariant AgendaTimeRibbon oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _reindexIfNeeded();
     final selectedWeek = agendaWeekStart(widget.selectedDate);
     if (selectedWeek != _visibleWeekStart) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -126,157 +165,171 @@ class _AgendaTimeRibbonState extends State<AgendaTimeRibbon> {
       DateFormat.yMMMM('pt').format(labelDate),
     );
 
+    // A altura vem de fora (heightOverride) durante a expansão animada:
+    // o sliver que hospeda a fita interpola o próprio extent com mola e
+    // injeta o mesmo valor aqui — geometria de scroll e altura pintada
+    // nunca divergem. O ClipRect contém a grade do mês, mais alta que a
+    // fita, enquanto a interpolação está no meio do caminho.
     return SizedBox(
-      height: widget.monthExpanded
-          ? AgendaTimeRibbon.expandedExtent
-          : AgendaTimeRibbon.collapsedExtent,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border(
-            bottom: BorderSide(color: kds.borderSubtle.withValues(alpha: 0.52)),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 36,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: KdsMotion.duration(context, KdsMotion.quick),
-                        child: Text(
-                          monthLabel,
-                          key: ValueKey(monthLabel),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                fontSize: 15.5,
-                                letterSpacing: -0.15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                      ),
-                    ),
-                    if (widget.monthExpanded) ...[
-                      _MonthNavButton(
-                        icon: AppIcons.caretLeft,
-                        semanticLabel: l10n.agendaPreviousMonth,
-                        onPressed: () => _shiftMonth(-1),
-                      ),
-                      _MonthNavButton(
-                        icon: AppIcons.caretRight,
-                        semanticLabel: l10n.agendaNextMonth,
-                        onPressed: () => _shiftMonth(1),
-                      ),
-                      const SizedBox(width: 2),
-                    ],
-                    KdsPressable(
-                      semanticLabel: widget.monthExpanded
-                          ? l10n.agendaWeekView
-                          : l10n.agendaMonthView,
-                      focusBorderRadius: BorderRadius.circular(8),
-                      onPressed: widget.onToggleMonth,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 7,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.monthExpanded
-                                  ? l10n.agendaWeekView
-                                  : l10n.agendaMonthView,
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: Kds.interactiveColor(context),
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                            ),
-                            const SizedBox(width: 3),
-                            Icon(
-                              widget.monthExpanded
-                                  ? AppIcons.caretDown
-                                  : AppIcons.caretRight,
-                              size: 13,
-                              color: Kds.interactiveColor(context),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+      height:
+          widget.heightOverride ??
+          (widget.monthExpanded
+              ? AgendaTimeRibbon.expandedExtent
+              : AgendaTimeRibbon.collapsedExtent),
+      child: ClipRect(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            border: Border(
+              bottom: BorderSide(
+                color: kds.borderSubtle.withValues(alpha: 0.52),
               ),
-              SizedBox(
-                height: 17,
-                child: Row(
-                  children: [
-                    for (var index = 0; index < 7; index++)
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 44,
+                  child: Row(
+                    children: [
                       Expanded(
-                        child: Center(
+                        child: AnimatedSwitcher(
+                          duration: KdsMotion.duration(
+                            context,
+                            KdsMotion.quick,
+                          ),
                           child: Text(
-                            formatWeekdayAbbrev(DateTime(2024, 1, 7 + index)),
-                            style: Theme.of(context).textTheme.labelSmall
+                            monthLabel,
+                            key: ValueKey(monthLabel),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
-                                  color: kds.textSecondary,
-                                  fontSize: 10.5,
+                                  fontSize: 15.5,
+                                  letterSpacing: -0.15,
                                   fontWeight: FontWeight.w700,
-                                  height: 1,
                                 ),
                           ),
                         ),
                       ),
-                  ],
+                      if (widget.monthExpanded) ...[
+                        _MonthNavButton(
+                          icon: AppIcons.caretLeft,
+                          semanticLabel: l10n.agendaPreviousMonth,
+                          onPressed: () => _shiftMonth(-1),
+                        ),
+                        _MonthNavButton(
+                          icon: AppIcons.caretRight,
+                          semanticLabel: l10n.agendaNextMonth,
+                          onPressed: () => _shiftMonth(1),
+                        ),
+                        const SizedBox(width: 2),
+                      ],
+                      KdsPressable(
+                        semanticLabel: widget.monthExpanded
+                            ? l10n.agendaWeekView
+                            : l10n.agendaMonthView,
+                        focusBorderRadius: BorderRadius.circular(8),
+                        onPressed: widget.onToggleMonth,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 7,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                widget.monthExpanded
+                                    ? l10n.agendaWeekView
+                                    : l10n.agendaMonthView,
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: Kds.interactiveColor(context),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                              ),
+                              const SizedBox(width: 3),
+                              Icon(
+                                widget.monthExpanded
+                                    ? AppIcons.caretDown
+                                    : AppIcons.caretRight,
+                                size: 13,
+                                color: Kds.interactiveColor(context),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: AnimatedCrossFade(
-                  duration: KdsMotion.duration(context, KdsMotion.moderate),
-                  firstCurve: KdsMotion.entrance,
-                  secondCurve: KdsMotion.exit,
-                  sizeCurve: KdsMotion.entrance,
-                  crossFadeState: widget.monthExpanded
-                      ? CrossFadeState.showSecond
-                      : CrossFadeState.showFirst,
-                  firstChild: SizedBox(
-                    height: 56,
-                    child: PageView.builder(
-                      controller: _weekController,
-                      onPageChanged: (page) {
-                        final week = _weekForPage(page);
-                        setState(() {
-                          _visibleWeekStart = week;
-                          final middle = week.add(const Duration(days: 3));
-                          _visibleMonth = DateTime(middle.year, middle.month);
-                        });
-                      },
-                      itemBuilder: (context, page) => _AgendaWeekRow(
-                        weekStart: _weekForPage(page),
-                        items: widget.items,
-                        scales: widget.scales,
-                        selectedDate: widget.selectedDate,
-                        onSelectDate: widget.onSelectDate,
+                SizedBox(
+                  height: 17,
+                  child: Row(
+                    children: [
+                      for (var index = 0; index < 7; index++)
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              formatWeekdayAbbrev(DateTime(2024, 1, 7 + index)),
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(
+                                    color: kds.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1,
+                                  ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: AnimatedCrossFade(
+                    duration: KdsMotion.duration(context, KdsMotion.moderate),
+                    firstCurve: KdsMotion.entrance,
+                    secondCurve: KdsMotion.exit,
+                    sizeCurve: KdsMotion.entrance,
+                    crossFadeState: widget.monthExpanded
+                        ? CrossFadeState.showSecond
+                        : CrossFadeState.showFirst,
+                    firstChild: SizedBox(
+                      height: 56,
+                      child: PageView.builder(
+                        controller: _weekController,
+                        onPageChanged: (page) {
+                          final week = _weekForPage(page);
+                          setState(() {
+                            _visibleWeekStart = week;
+                            final middle = week.add(const Duration(days: 3));
+                            _visibleMonth = DateTime(middle.year, middle.month);
+                          });
+                        },
+                        itemBuilder: (context, page) => _AgendaWeekRow(
+                          weekStart: _weekForPage(page),
+                          itemsByDay: _itemsByDay,
+                          scaleDays: _scaleDays,
+                          selectedDate: widget.selectedDate,
+                          onSelectDate: widget.onSelectDate,
+                        ),
                       ),
                     ),
-                  ),
-                  secondChild: _AgendaMonthGrid(
-                    month: _visibleMonth,
-                    items: widget.items,
-                    scales: widget.scales,
-                    selectedDate: widget.selectedDate,
-                    onSelectDate: widget.onSelectDate,
+                    secondChild: _AgendaMonthGrid(
+                      month: _visibleMonth,
+                      itemsByDay: _itemsByDay,
+                      scaleDays: _scaleDays,
+                      selectedDate: widget.selectedDate,
+                      onSelectDate: widget.onSelectDate,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -303,8 +356,8 @@ class _MonthNavButton extends StatelessWidget {
       focusBorderRadius: BorderRadius.circular(8),
       onPressed: onPressed,
       child: SizedBox(
-        width: 36,
-        height: 36,
+        width: 44,
+        height: 44,
         child: Icon(icon, size: 16, color: Kds.of(context).textSecondary),
       ),
     );
@@ -314,15 +367,15 @@ class _MonthNavButton extends StatelessWidget {
 class _AgendaWeekRow extends StatelessWidget {
   const _AgendaWeekRow({
     required this.weekStart,
-    required this.items,
-    required this.scales,
+    required this.itemsByDay,
+    required this.scaleDays,
     required this.selectedDate,
     required this.onSelectDate,
   });
 
   final DateTime weekStart;
-  final List<AgendaItem> items;
-  final List<ScaleAssignment> scales;
+  final Map<DateTime, List<AgendaItem>> itemsByDay;
+  final Set<DateTime> scaleDays;
   final DateTime selectedDate;
   final ValueChanged<DateTime> onSelectDate;
 
@@ -339,8 +392,14 @@ class _AgendaWeekRow extends StatelessWidget {
                 padding: EdgeInsets.only(right: index == 6 ? 0 : 3),
                 child: _AgendaDayCell(
                   date: weekStart.add(Duration(days: index)),
-                  items: _itemsOn(weekStart.add(Duration(days: index))),
-                  personal: _hasScaleOn(weekStart.add(Duration(days: index))),
+                  items:
+                      itemsByDay[agendaDateOnly(
+                        weekStart.add(Duration(days: index)),
+                      )] ??
+                      const <AgendaItem>[],
+                  personal: scaleDays.contains(
+                    agendaDateOnly(weekStart.add(Duration(days: index))),
+                  ),
                   selected:
                       agendaDateOnly(selectedDate) ==
                       weekStart.add(Duration(days: index)),
@@ -356,27 +415,20 @@ class _AgendaWeekRow extends StatelessWidget {
     );
   }
 
-  List<AgendaItem> _itemsOn(DateTime date) => items
-      .where((item) => agendaDateOnly(item.start) == agendaDateOnly(date))
-      .toList(growable: false);
-
-  bool _hasScaleOn(DateTime date) => scales.any(
-    (scale) => agendaDateOnly(scale.start) == agendaDateOnly(date),
-  );
 }
 
 class _AgendaMonthGrid extends StatelessWidget {
   const _AgendaMonthGrid({
     required this.month,
-    required this.items,
-    required this.scales,
+    required this.itemsByDay,
+    required this.scaleDays,
     required this.selectedDate,
     required this.onSelectDate,
   });
 
   final DateTime month;
-  final List<AgendaItem> items;
-  final List<ScaleAssignment> scales;
+  final Map<DateTime, List<AgendaItem>> itemsByDay;
+  final Set<DateTime> scaleDays;
   final DateTime selectedDate;
   final ValueChanged<DateTime> onSelectDate;
 
@@ -385,7 +437,7 @@ class _AgendaMonthGrid extends StatelessWidget {
     final first = agendaWeekStart(DateTime(month.year, month.month));
     final today = agendaDateOnly(DateTime.now());
     return SizedBox(
-      height: 210,
+      height: 274,
       child: Column(
         children: [
           for (var week = 0; week < 6; week++)
@@ -400,11 +452,15 @@ class _AgendaMonthGrid extends StatelessWidget {
                           padding: EdgeInsets.only(right: weekday == 6 ? 0 : 2),
                           child: _AgendaDayCell(
                             date: first.add(Duration(days: week * 7 + weekday)),
-                            items: _itemsOn(
-                              first.add(Duration(days: week * 7 + weekday)),
-                            ),
-                            personal: _hasScaleOn(
-                              first.add(Duration(days: week * 7 + weekday)),
+                            items:
+                                itemsByDay[agendaDateOnly(
+                                  first.add(Duration(days: week * 7 + weekday)),
+                                )] ??
+                                const <AgendaItem>[],
+                            personal: scaleDays.contains(
+                              agendaDateOnly(
+                                first.add(Duration(days: week * 7 + weekday)),
+                              ),
                             ),
                             selected:
                                 agendaDateOnly(selectedDate) ==
@@ -433,13 +489,6 @@ class _AgendaMonthGrid extends StatelessWidget {
     );
   }
 
-  List<AgendaItem> _itemsOn(DateTime date) => items
-      .where((item) => agendaDateOnly(item.start) == agendaDateOnly(date))
-      .toList(growable: false);
-
-  bool _hasScaleOn(DateTime date) => scales.any(
-    (scale) => agendaDateOnly(scale.start) == agendaDateOnly(date),
-  );
 }
 
 class _AgendaDayCell extends StatelessWidget {
@@ -473,9 +522,9 @@ class _AgendaDayCell extends StatelessWidget {
     final foreground = selected
         ? colors.onInverseSurface
         : muted
-        ? kds.textSecondary.withValues(alpha: 0.46)
+        ? kds.textTertiary
         : items.isEmpty && !personal
-        ? kds.textSecondary.withValues(alpha: 0.70)
+        ? kds.textSecondary
         : colors.onSurface;
 
     return KdsPressable(
@@ -592,16 +641,16 @@ class _DayMarkers extends StatelessWidget {
             if (item != visibleItems.last || hiddenCount > 0)
               SizedBox(width: compact ? 2 : 3),
           ],
+          // O excesso vira um terceiro marcador — a quantidade exata já é
+          // anunciada pelo rótulo semântico da célula e texto de 7–8 px
+          // seria ilegível no tamanho físico do componente.
           if (hiddenCount > 0)
-            Text(
-              '+$hiddenCount',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: selected
-                    ? colors.onInverseSurface.withValues(alpha: 0.78)
-                    : kds.textSecondary,
-                fontSize: compact ? 7 : 8,
-                height: 1,
-                fontWeight: FontWeight.w800,
+            Container(
+              width: compact ? 3.5 : 4.5,
+              height: compact ? 3.5 : 4.5,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: baseColor, width: 1.1),
               ),
             ),
         ],

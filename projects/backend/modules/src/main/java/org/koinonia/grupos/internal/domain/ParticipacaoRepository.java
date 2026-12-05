@@ -11,4 +11,6 @@ public interface ParticipacaoRepository extends JpaRepository<Participacao, UUID
     List<Participacao> findByGrupoIdAndFuncao(UUID grupoId, String funcao);
 
     List<Participacao> findByPessoaId(UUID pessoaId);
+
+    List<Participacao> findByPessoaIdIn(java.util.Collection<UUID> pessoaIds);
 }

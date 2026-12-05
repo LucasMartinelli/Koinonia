@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { AcessosRepository } from '../../core/data/acessos.repository';
+import { AgendaRepository } from '../../core/data/agenda.repository';
+import { PessoasRepository } from '../../core/data/pessoas.repository';
+import { TesourariaRepository } from '../../core/data/tesouraria.repository';
 import { UNITS, Unit } from '../../core/models';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 
 interface UnitRow {
   unit: Unit;
@@ -38,9 +42,9 @@ function subtreeOf(rootId: string): Set<string> {
 
 @Component({
   selector: 'app-unidades-page',
-  imports: [KoTagComponent],
+  imports: [KoTagComponent, KoPageHeaderComponent],
   template: `
-    <div class="page-header"><div><h1>Unidades</h1><p>Hierarquia da igreja com administração, setores, igrejas locais e pontos de pregação.</p></div></div>
+    <ko-page-header title="Unidades" description="Hierarquia da igreja com administração, setores, igrejas locais e pontos de pregação." />
     <section class="panel table-scroll">
       <table class="dense-table">
         <thead><tr><th>Unidade</th><th>Tipo / funções</th><th>Responsável</th><th class="num">Pessoas</th><th class="num">Total na hierarquia</th><th class="num">Eventos</th><th class="num">Lançamentos</th><th>Abrangência</th></tr></thead>
@@ -79,7 +83,10 @@ function subtreeOf(rootId: string): Set<string> {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UnidadesPage {
-  private readonly data = inject(GestaoDataRepository);
+  readonly acessos = inject(AcessosRepository);
+  readonly agenda = inject(AgendaRepository);
+  readonly pessoas = inject(PessoasRepository);
+  readonly tesouraria = inject(TesourariaRepository);
   readonly context = inject(AppContextService);
 
   readonly rows = computed<UnitRow[]>(() => {
@@ -89,10 +96,10 @@ export class UnidadesPage {
         result.push({
           unit,
           depth,
-          pessoas: this.data.people().filter(p => p.unidadeId === unit.id).length,
-          pessoasSubarvore: this.data.people().filter(p => subtreeOf(unit.id).has(p.unidadeId)).length,
-          eventos: this.data.events().filter(e => e.unidadeId === unit.id).length,
-          lancamentos: this.data.transactions().filter(t => t.unidadeId === unit.id).length
+          pessoas: this.pessoas.people().filter(p => p.unidadeId === unit.id).length,
+          pessoasSubarvore: this.pessoas.people().filter(p => subtreeOf(unit.id).has(p.unidadeId)).length,
+          eventos: this.agenda.events().filter(e => e.unidadeId === unit.id).length,
+          lancamentos: this.tesouraria.transactions().filter(t => t.unidadeId === unit.id).length
         });
         walk(unit.id, depth + 1);
       }
@@ -102,7 +109,7 @@ export class UnidadesPage {
   });
 
   leadershipLabel(unitId: string): string {
-    const ativa = this.data.nomeacoes().find(item => item.unidadeId === unitId && !item.fim);
+    const ativa = this.acessos.nomeacoes().find(item => item.unidadeId === unitId && !item.fim);
     if (ativa) return `${ativa.pessoa} — ${ativa.funcao}${ativa.interina ? ' (interina)' : ''}`;
     const nominal = UNITS.find(unit => unit.id === unitId)?.responsavel;
     return nominal ?? 'Sem responsável nomeado';

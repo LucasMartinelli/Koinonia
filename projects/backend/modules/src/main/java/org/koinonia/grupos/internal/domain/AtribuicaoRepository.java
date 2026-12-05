@@ -10,6 +10,8 @@ public interface AtribuicaoRepository extends JpaRepository<Atribuicao, UUID> {
 
     List<Atribuicao> findByEscalaId(UUID escalaId);
 
+    List<Atribuicao> findByEscalaIdIn(java.util.Collection<UUID> escalaIds);
+
     @Query("select a from Atribuicao a join Participacao p on a.participacaoId = p.id "
             + "where p.pessoaId = :pessoaId order by a.criadoEm desc")
     List<Atribuicao> findByPessoaId(@Param("pessoaId") UUID pessoaId);

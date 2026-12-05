@@ -64,9 +64,9 @@ class KdsDateMark extends StatelessWidget {
             maxLines: 1,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: secondary,
-              fontSize: compact ? 8.5 : 9.2,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.65,
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
               height: 1.05,
             ),
           ),

@@ -13,7 +13,7 @@ PARTICIPACAO_MEMBRO="00000000-0000-0000-0000-000000000802"
 passo() { echo "== $1"; }
 falhar() { echo "FALHA: $1" >&2; exit 1; }
 
-auth_secretaria=(-H "Authorization: Bearer dev:secretaria" -H "Content-Type: application/json")
+auth_secretaria=(-H "Authorization: Bearer dev:secretaria::mfa" -H "Content-Type: application/json")
 auth_lider=(-H "Authorization: Bearer dev:lider" -H "Content-Type: application/json")
 auth_membro=(-H "Authorization: Bearer dev:membro" -H "Content-Type: application/json")
 

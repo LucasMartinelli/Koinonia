@@ -7,6 +7,14 @@ name: koinonia
 services:
   db:
     image: postgres:18.7
+    # Observabilidade de consultas desde o dev: pg_stat_statements para medir as
+    # piores queries com dados reais de uso e log de consultas lentas acima de 500ms.
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c log_min_duration_statement=500
+      -c idle_in_transaction_session_timeout=120000
     environment:
       POSTGRES_USER: koinonia
       POSTGRES_PASSWORD: koinonia

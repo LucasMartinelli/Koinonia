@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -65,14 +66,14 @@ public class FamiliasController {
                 .toList();
     }
 
-    public record CriarFamiliaRequisicao(@NotNull UUID unidadeId, @NotBlank String nome,
-                                         @NotEmpty List<MembroFamiliaRequisicao> membros) {
+    public record CriarFamiliaRequisicao(@NotNull UUID unidadeId, @NotBlank @Size(max = 200) String nome,
+                                         @NotEmpty List<@Valid MembroFamiliaRequisicao> membros) {
     }
 
-    public record MembroFamiliaRequisicao(@NotNull UUID pessoaId, @NotBlank String papel) {
+    public record MembroFamiliaRequisicao(@NotNull UUID pessoaId, @NotBlank @Size(max = 60) String papel) {
     }
 
-    public record ResponsavelRequisicao(@NotNull UUID responsavelId, @NotBlank String tipo,
+    public record ResponsavelRequisicao(@NotNull UUID responsavelId, @NotBlank @Size(max = 60) String tipo,
                                         @NotNull LocalDate inicioVigencia) {
     }
 

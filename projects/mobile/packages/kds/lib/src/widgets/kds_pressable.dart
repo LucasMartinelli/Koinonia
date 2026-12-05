@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
+import 'package:motor/motor.dart';
 
 import '../theme/kds_theme.dart';
 import 'kds_motion.dart';
@@ -63,11 +64,32 @@ class _KdsPressableState extends State<KdsPressable> {
         widget.borderRadius ??
         BorderRadius.circular(16);
 
-    Widget child = AnimatedScale(
-      scale: _pressed && enabled ? widget.scale : 1,
-      duration: reduceMotion ? Duration.zero : KdsMotion.fast,
-      curve: KdsMotion.entrance,
+    // Simulação física de verdade, não curva pré-computada: a mola preserva
+    // a velocidade quando o gesto interrompe a animação no meio — toques
+    // rápidos em sequência nunca saltam, porque o retorno já nasce com a
+    // velocidade que a compressão tinha. Compressão com mola snappy (firme,
+    // quase sem overshoot — o dedo manda) e soltura com mola bouncy (o
+    // estouro alguns pontos além do repouso que o polegar lê como superfície
+    // viva). Com redução de movimento o valor acompanha o alvo sem simular.
+    final pressed = _pressed && enabled;
+    Widget child = SingleMotionBuilder(
+      value: pressed ? widget.scale : 1.0,
+      motion: pressed ? const CupertinoMotion.snappy() : const CupertinoMotion.bouncy(),
+      active: !reduceMotion,
+      builder: (context, value, child) =>
+          Transform.scale(scale: value, child: child),
       child: widget.child,
+    );
+
+    // Alvo mínimo de 44×44 — decisão de produto para ações frequentes. O
+    // conteúdo visual pode ser menor (ícone de 16, pill compacta): a área
+    // sensível cresce em volta sem mudar a aparência. Em pais com restrição
+    // apertada (ex.: grade de calendário) as restrições externas vencem e o
+    // alvo é o espaço disponível — por isso células de grade precisam de
+    // altura própria adequada, não dependem só deste mínimo.
+    child = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      child: child,
     );
 
     // Anel de foco desenhado por cima do conteúdo, sem alterar a geometria —

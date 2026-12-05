@@ -1,7 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { GestaoDataRepository } from '../../core/data/gestao-data.repository';
+import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
+import { AgendaRepository } from '../../core/data/agenda.repository';
+import { AvisosRepository } from '../../core/data/avisos.repository';
+import { EscalasRepository } from '../../core/data/escalas.repository';
+import { GruposRepository } from '../../core/data/grupos.repository';
+import { PessoasRepository } from '../../core/data/pessoas.repository';
+import { SolicitacoesRepository } from '../../core/data/solicitacoes.repository';
+import { TesourariaRepository } from '../../core/data/tesouraria.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { UNITS } from '../../core/models';
+import { formatarBrlCentavos } from '../../shared/pipes/brl-centavos.pipe';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 
 interface BarRow {
   label: string;
@@ -12,8 +21,9 @@ interface BarRow {
 
 @Component({
   selector: 'app-relatorios-page',
+  imports: [KoPageHeaderComponent],
   template: `
-    <div class="page-header"><div><h1>Relatórios</h1><p>Indicadores de pessoas, solicitações, tesouraria e comunicação.</p></div></div>
+    <ko-page-header title="Relatórios" description="Indicadores de pessoas, solicitações, tesouraria e comunicação." />
 
     <div class="grid-2">
       @if (context.can('pessoas')) { <section class="panel">
@@ -69,7 +79,14 @@ interface BarRow {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RelatoriosPage {
-  readonly data = inject(GestaoDataRepository);
+  readonly base = inject(GestaoBaseRepository);
+  readonly agenda = inject(AgendaRepository);
+  readonly avisos = inject(AvisosRepository);
+  readonly escalas = inject(EscalasRepository);
+  readonly grupos = inject(GruposRepository);
+  readonly pessoas = inject(PessoasRepository);
+  readonly solicitacoes = inject(SolicitacoesRepository);
+  readonly tesouraria = inject(TesourariaRepository);
   readonly context = inject(AppContextService);
 
   private toBars(entries: [string, number][], hints?: Map<string, string>): BarRow[] {
@@ -81,15 +98,15 @@ export class RelatoriosPage {
 
   readonly pessoasPorUnidade = computed(() => {
     const counts = new Map<string, number>();
-    for (const person of this.data.people()) {
-      counts.set(this.data.unitName(person.unidadeId), (counts.get(this.data.unitName(person.unidadeId)) ?? 0) + 1);
+    for (const person of this.pessoas.people()) {
+      counts.set(this.base.unitName(person.unidadeId), (counts.get(this.base.unitName(person.unidadeId)) ?? 0) + 1);
     }
     return this.toBars([...counts.entries()]);
   });
 
   readonly solicitacoesPorStatus = computed(() => {
     const counts = new Map<string, number>();
-    for (const request of this.data.requests()) {
+    for (const request of this.solicitacoes.requests()) {
       counts.set(request.status, (counts.get(request.status) ?? 0) + 1);
     }
     return this.toBars([...counts.entries()]);
@@ -97,21 +114,20 @@ export class RelatoriosPage {
 
   readonly tesourariaPorCategoria = computed(() => {
     const sums = new Map<string, number>();
-    for (const tx of this.data.transactions().filter(item => item.status !== 'estornado' && !item.movimentoInterno)) {
-      const signed = (tx.tipo === 'saida' ? -tx.valorCentavos : tx.valorCentavos) / 100;
+    for (const tx of this.tesouraria.transactions().filter(item => item.status !== 'estornado' && !item.movimentoInterno)) {
+      const signed = tx.tipo === 'saida' ? -tx.valorCentavos : tx.valorCentavos;
       sums.set(tx.categoria, (sums.get(tx.categoria) ?? 0) + signed);
     }
     const entries = [...sums.entries()].map(([label, value]) => [label, Math.abs(value)] as [string, number]);
-    const fmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-    const hints = new Map([...sums.entries()].map(([label, value]) => [label, fmt.format(value)]));
+    const hints = new Map([...sums.entries()].map(([label, value]) => [label, formatarBrlCentavos(value)]));
     return this.toBars(entries, hints);
   });
 
   readonly coberturaUnidades = computed(() => {
     const ids = new Set<string>();
-    for (const person of this.data.people()) ids.add(person.unidadeId);
-    for (const event of this.data.events()) ids.add(event.unidadeId);
-    for (const tx of this.data.transactions()) ids.add(tx.unidadeId);
+    for (const person of this.pessoas.people()) ids.add(person.unidadeId);
+    for (const event of this.agenda.events()) ids.add(event.unidadeId);
+    for (const tx of this.tesouraria.transactions()) ids.add(tx.unidadeId);
     return ids.size;
   });
 
@@ -120,16 +136,16 @@ export class RelatoriosPage {
   );
 
   readonly operacao = computed(() => {
-    const scales = this.data.scales();
+    const scales = this.escalas.scales();
     const confirmadas = scales.filter(s => s.status === 'confirmada').length;
     const total = Math.max(1, scales.length);
-    const notices = this.data.notices();
+    const notices = this.avisos.notices();
     const cienciaMedia = notices.length === 0 ? 0 : Math.round(notices.reduce((s, n) => s + n.ciencia, 0) / notices.length);
     const rows: BarRow[] = [
       { label: 'Escalas confirmadas', value: confirmadas, pct: Math.round((confirmadas / total) * 100), hint: `${confirmadas}/${scales.length}` },
       { label: 'Ciência média de avisos', value: cienciaMedia, pct: cienciaMedia, hint: `${cienciaMedia}%` },
-      { label: 'Eventos', value: this.data.events().length },
-      { label: 'Grupos ativos', value: this.data.groups().length }
+      { label: 'Eventos', value: this.agenda.events().length },
+      { label: 'Grupos ativos', value: this.grupos.groups().length }
     ];
     return rows;
   });

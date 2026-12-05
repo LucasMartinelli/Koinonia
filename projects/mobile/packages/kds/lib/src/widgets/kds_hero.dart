@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../gen/kds_tokens.g.dart';
+import 'package:heroine/heroine.dart';
 import '../theme/kds_theme.dart';
+import 'kds_glass.dart';
 import 'kds_motion.dart';
 import 'kds_pressable.dart';
 
@@ -143,7 +145,15 @@ class KdsHero extends StatelessWidget {
                 child: Transform.scale(
                   scale: 1.075,
                   child: Image(
-                    image: image!,
+                    // Decodifica no tamanho físico de exibição: o asset de
+                    // 1600px custaria ~6,8 MB decodificado por instância;
+                    // em um telefone comum o painel usa menos da metade disso.
+                    image: ResizeImage.resizeIfNeeded(
+                      (size.width * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                      null,
+                      image!,
+                    ),
                     fit: BoxFit.cover,
                     alignment: Alignment.centerRight,
                     filterQuality: FilterQuality.medium,
@@ -254,7 +264,7 @@ class KdsHero extends StatelessWidget {
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: inverseSecondary,
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         height: 1.2,
                                       ),
                                 ),
@@ -302,7 +312,7 @@ class KdsHero extends StatelessWidget {
                         children: [
                           Text(
                             supportLines.first,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(
@@ -343,45 +353,44 @@ class KdsHero extends StatelessWidget {
       ),
     );
 
-    final tagged = heroTag == null ? panel : Hero(tag: heroTag!, child: panel);
+    final tagged = heroTag == null
+        ? panel
+        // Voo compartilhado com física de mola: o painel aterrissa no
+        // detalhe com o mesmo overshoot sutil do resto da interface.
+        : Heroine(tag: heroTag!, motion: KdsMotion.springSnappy, child: panel);
 
     final action = !hasAction
         ? null
         : KdsPressable(
             semanticLabel: actionLabel!,
-            focusBorderRadius: BorderRadius.circular(10),
+            focusBorderRadius: kds.pillRadius,
             onPressed: onAction,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                widthFactor: 1.0,
-                heightFactor: 1.0,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        actionLabel!,
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              color: inverse,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              decoration: TextDecoration.underline,
-                              decorationColor: inverse.withValues(alpha: 0.46),
-                              decorationThickness: 1,
-                            ),
+            child: KdsGlass(
+              inverse: true,
+              borderRadius: kds.pillRadius,
+              blur: 14,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: 48),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      actionLabel!,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: inverse,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.1,
                       ),
-                      const SizedBox(width: 7),
-                      Icon(
-                        Icons.arrow_forward,
-                        size: 15,
-                        color: inverse.withValues(alpha: 0.88),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.arrow_forward,
+                      size: 15,
+                      color: inverse.withValues(alpha: 0.92),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -419,13 +428,18 @@ class KdsHero extends StatelessWidget {
     if (KdsMotion.reduceMotion(context)) return inset;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: KdsMotion.emphasized,
-      curve: KdsMotion.entrance,
+      duration: KdsMotion.expressive,
+      // Painel grande usa mola snappy: overshoot mínimo, assentamento
+      // físico — quique demais em superfície inteira pesa na composição.
+      curve: KdsMotion.snappyCurve,
       builder: (context, value, child) => Opacity(
-        opacity: value,
+        opacity: (value / 0.5).clamp(0.0, 1.0).toDouble(),
         child: Transform.translate(
-          offset: Offset(0, 14 * (1 - value)),
-          child: child,
+          offset: Offset(0, 30 * (1 - value)),
+          child: Transform.scale(
+            scale: 0.975 + 0.025 * value,
+            child: child,
+          ),
         ),
       ),
       child: inset,

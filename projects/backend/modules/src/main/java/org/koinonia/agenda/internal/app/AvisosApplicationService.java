@@ -16,6 +16,7 @@ import org.koinonia.identidade.api.Papel;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
 import org.koinonia.nucleocomum.api.ContextoInstitucional;
+import org.koinonia.nucleocomum.api.erros.CodigoErro;
 import org.koinonia.nucleocomum.api.erros.ErroDominio;
 import org.koinonia.pessoas.api.PessoasOperacoes;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class AvisosApplicationService {
+
+    /** Limite defensivo da caixa do membro — volume maior indica avisos não revogados, não necessidade real. */
+    private static final org.springframework.data.domain.Pageable LIMITE_CAIXA =
+            org.springframework.data.domain.PageRequest.of(0, 200);
 
     private final AvisoRepository avisos;
     private final CienciaAvisoRepository ciencias;
@@ -61,7 +66,7 @@ public class AvisosApplicationService {
 
     public Aviso revogarAviso(UUID avisoId) {
         var aviso = avisos.findById(avisoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Aviso não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.AVISO_NAO_ENCONTRADO));
         autorizacao.exigirPapel(aviso.getUnidadeOrigemId(), Papel.SECRETARIA, Papel.ADMINISTRACAO, Papel.DIRIGENTE);
         aviso.revogar();
         return avisos.save(aviso);
@@ -87,13 +92,12 @@ public class AvisosApplicationService {
                 .distinct().toList();
         var escopo = new ArrayList<>(unidadesDoMembro);
         escopo.addAll(superiores);
-        var organizacao = estrutura.consultarUnidade(unidadesDoMembro.getFirst()).organizacaoId();
-        estrutura.unidadesDaOrganizacao(organizacao).forEach(u -> escopo.add(u.id()));
 
         var minhasCiencias = ciencias.findByPessoaId(conta.pessoaId()).stream()
                 .map(CienciaAviso::getAvisoId).collect(Collectors.toSet());
-        return avisos.findByUnidadeOrigemIdInOrderByCriadoEmDesc(escopo).stream()
-                .filter(a -> a.vigenteEm(hoje))
+        // vigência, status e escopo resolvidos no banco; aqui só o refinamento de
+        // audiência que depende da hierarquia — sobre poucas linhas, não a tabela
+        return avisos.vigentesVisiveisEmEscopo(escopo, hoje, LIMITE_CAIXA).stream()
                 .filter(a -> visivelParaMembro(a, unidadesDoMembro, superiores))
                 .map(a -> new AvisoVisivel(a, a.isExigeCiencia() && !minhasCiencias.contains(a.getId())))
                 .toList();
@@ -115,18 +119,18 @@ public class AvisosApplicationService {
     public CienciaAviso registrarCiencia(UUID avisoId) {
         var conta = autorizacao.contaAtual();
         if (conta.pessoaId() == null) {
-            throw ErroDominio.validacao("A conta não está associada a uma pessoa cadastrada");
+            throw ErroDominio.de(CodigoErro.CONTA_SEM_PESSOA);
         }
         var aviso = avisos.findById(avisoId)
-                .orElseThrow(() -> ErroDominio.naoEncontrado("Aviso não encontrado"));
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.AVISO_NAO_ENCONTRADO));
         if (!aviso.vigenteEm(LocalDate.now())) {
-            throw ErroDominio.validacao("O aviso não está vigente");
+            throw ErroDominio.de(CodigoErro.AVISO_FORA_DE_VIGENCIA);
         }
         var unidadesDoMembro = pessoas.unidadesVinculadas(conta.pessoaId());
         var superioresDoMembro = unidadesDoMembro.stream()
                 .flatMap(u -> estrutura.unidadesSuperiores(u).stream()).distinct().toList();
         if (!visivelParaMembro(aviso, unidadesDoMembro, superioresDoMembro)) {
-            throw ErroDominio.naoAutorizado("O aviso não é visível para esta pessoa");
+            throw ErroDominio.de(CodigoErro.NAO_AUTORIZADO, "O aviso não é visível para esta pessoa");
         }
         return ciencias.findByAvisoIdAndPessoaId(avisoId, conta.pessoaId())
                 .orElseGet(() -> ciencias.save(new CienciaAviso(avisoId, conta.pessoaId())));

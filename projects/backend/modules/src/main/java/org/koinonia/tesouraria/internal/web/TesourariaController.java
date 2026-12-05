@@ -1,6 +1,10 @@
 package org.koinonia.tesouraria.internal.web;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -29,8 +33,12 @@ public class TesourariaController {
         this.service = service;
     }
 
-    public record LancamentoRequisicao(@NotNull String tipo, @NotNull String categoria, long valorCentavos,
-                                       @NotNull LocalDate dataLancamento, String descricao, String comprovanteChave) {
+    public record LancamentoRequisicao(@NotBlank @Size(max = 10) String tipo,
+                                       @NotBlank @Size(max = 100) String categoria,
+                                       @Positive long valorCentavos,
+                                       @NotNull LocalDate dataLancamento,
+                                       @Size(max = 500) String descricao,
+                                       @Size(max = 300) String comprovanteChave) {
     }
 
     public record LancamentoResposta(UUID id, String tipo, String categoria, long valorCentavos,
@@ -58,7 +66,7 @@ public class TesourariaController {
 
     @PostMapping("/lancamentos")
     @ResponseStatus(HttpStatus.CREATED)
-    public LancamentoResposta registrar(@PathVariable UUID unidadeId, @RequestBody LancamentoRequisicao req) {
+    public LancamentoResposta registrar(@PathVariable UUID unidadeId, @Valid @RequestBody LancamentoRequisicao req) {
         return LancamentoResposta.de(service.registrar(unidadeId, req.tipo(), req.categoria(),
                 req.valorCentavos(), req.dataLancamento(), req.descricao(), req.comprovanteChave()));
     }
