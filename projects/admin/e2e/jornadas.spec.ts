@@ -73,6 +73,8 @@ test.describe('jornadas do backoffice mockado', () => {
     await expect(created.getByText('conciliado')).toBeVisible();
 
     await page.locator('tbody tr', { hasText: 'L-501' }).getByRole('button', { name: 'Estornar' }).click();
+    await page.locator('#estorno-motivo').fill('Lançamento registrado em duplicidade no culto.');
+    await page.getByRole('button', { name: 'Confirmar estorno' }).click();
     await expect(page.getByText(/Lançamento L-501 estornado/).first()).toBeVisible();
 
     const filters = page.locator('.filters', { hasText: 'Período' });

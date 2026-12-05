@@ -236,7 +236,7 @@ Organiza tarefas, confirmações e horários de equipes e conjuntos.
 - **Quem usa e quando:** Líderes, regentes, músicos, recepção e voluntários antes dos encontros.
 - **Dor e métrica:** Reduzir faltas e conflitos; medir escalas confirmadas e substituições de última hora.
 - **MVP da funcionalidade:** Escala manual, função, confirmação/recusa, ensaio e alerta de conflito de horário.
-- **Depois:** Trocas aprovadas, rodízios e distribuição automática.
+- **Depois:** Trocas aprovadas, rodízios quando aplicáveis à equipe/função e distribuição automática.
 - **Dependências:** 09; agenda; vínculo de participantes.
 - **Risco e mitigação:** Líder não deve visualizar agenda privada de outro grupo; alertar indisponibilidade sem revelar sua causa.
 - **Esforço / prioridade / classificação:** M / P0 recortado / Recorrente.
@@ -283,7 +283,7 @@ Reúne programações locais, setoriais e ministeriais com origem e público exp
 
 - **Quem usa e quando:** Membros diariamente; secretarias e líderes no planejamento.
 - **Dor e métrica:** Reduzir desencontros; medir eventos atualizados e conflitos resolvidos.
-- **MVP da funcionalidade:** Data, local, organizador, recorrência simples, cancelamento e publicação por escopo.
+- **MVP da funcionalidade:** Concepção inicial de agenda por unidade com recorrência, cancelamento e publicação por escopo. O recorte vigente foi expandido na [concepção consolidada](../02-produto/concepcao-funcional-consolidada.md) e na [SPEC-F14](../03-especificacoes/funcionais/spec-f14-programacao-cultos-e-agenda-local.md).
 - **Depois:** Reservas de recursos e planejamento anual conjunto.
 - **Dependências:** 01, 02 e 09; editores por unidade.
 - **Risco e mitigação:** Evento geral deve ser publicado uma vez e referenciado localmente; evitar cópias divergentes.

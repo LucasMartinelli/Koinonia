@@ -2,7 +2,7 @@
 
 > **Status:** proposta para validação
 > **Data:** 2026-12-02
-> **Última revisão:** 2026-12-03 — inclusão da Trilha P e das decisões D-0024 a D-0029
+> **Última revisão:** 2026-12-05 — inclusão da programação parametrizável da SPEC-F14; revisão anterior em 2026-12-03 incluiu a Trilha P e as decisões D-0024 a D-0029
 > **Documentos relacionados:** [Arquitetura de alto nível](../03-especificacoes/tecnicas/spec-tecnica-arquitetura-alto-nivel-mvp.md) · [ADR-0001 — backoffice único e modular](../04-decisoes/adr-0001-backoffice-unico-modular.md) · [Spec do backoffice mockado](../03-especificacoes/tecnicas/spec-tecnica-backoffice-mockado.md) · [PRD](../02-produto/prd-plataforma-integrada.md) · [Concepção funcional](../02-produto/concepcao-funcional-consolidada.md) · [Log de decisões](../04-decisoes/decision-log.md)
 
 Este plano descreve como criar o **backend** do Koinonia e integrá-lo aos clientes que já estão nascendo: a estrutura do projeto, a modularização interna, o mapeamento dos domínios e funcionalidades do piloto para módulos de código e as fases de construção em fatias verticais ponta a ponta.
@@ -201,12 +201,14 @@ Mínimo para as fases 1–3; cada tabela pertence a um módulo e carrega `organi
 | `grupo` | grupos | unidade, tipo de departamento (config), nome local |
 | `participacao` | grupos | pessoa, grupo, função no grupo, vigência |
 | `escala` / `atribuicao` / `resposta` | grupos | evento/data, participante, função, versão, resposta única idempotente |
-| `evento` | agenda | unidade organizadora, data, local, recorrência simples, visibilidade, cancelamento |
+| `evento` | agenda | unidade organizadora, data, local, origem, recorrência/exceção configurável no modelo-alvo da SPEC-F14, visibilidade, cancelamento |
 | `aviso` / `ciencia_aviso` | agenda | audiência segmentada, validade, confirmação de ciência quando exigida |
 | `job` | nucleo-comum | tipo, chave de idempotência, payload, tentativas, expiração — fila do worker |
 | `auditoria_evento` | nucleo-comum | ator, contexto, referência, horário, resultado — sem conteúdo sensível |
 | `lote_importacao` / `item_importacao` | importacao | origem, prévia, estado, duplicados candidatos, reversão — fase 2 |
 | `documento` / `solicitacao` | secretaria | fase 5, conforme rotina escolhida |
+
+**Revisão de domínio em 2026-12-05.** A SPEC-F14 tornou insuficiente a simplificação inicial de `evento.recorrencia` (`NENHUMA`/`SEMANAL`/`MENSAL`). Antes de evoluir a agenda para o modelo-alvo, abrir spec técnica/migração para grade de programação, regras de recorrência, séries temáticas, sessões e exceções. Eventos avulsos/simples já implementados podem permanecer como compatibilidade, mas não devem ser tratados como modelo definitivo.
 
 A Trilha P não exige antecipar um modelo completo de módulos futuros, mas algumas extensões mínimas devem entrar junto com suas fatias: preferência/opt-in e envio de notificação por canal para P2; conteúdo externo com provedor, fonte, licença, audiência e validade para P3/P6; intenção de pagamento/webhook e layout de exportação apenas em sandbox para P5; interação contextual vinculada a recurso, audiência e moderação para P7. Bíblia/Harpa e mídias licenciadas são representadas por referência e metadados, não por cópia de obra protegida.
 
@@ -267,7 +269,7 @@ Testes da jornada (os três critérios da spec):
 
 ### Fase 3 — Agenda, descoberta e avisos (F14 + F15 em lista + F18)
 
-- [ ] `agenda`: evento com organizador, data, local, recorrência simples, cancelamento que se propaga; publicação ministerial referenciada pelas unidades, nunca recopiada
+- [ ] `agenda`: evento com organizador, data, local, grade/recorrência configurável, exceções e séries conforme SPEC-F14, cancelamento que se propaga; publicação ministerial referenciada pelas unidades, nunca recopiada
 - [ ] visibilidade por audiência (privada, equipe, igreja, conjunto de igrejas, setor, ministério, pública) usando a política de `nucleo-comum`
 - [ ] descoberta por lista (bairro/setor/data) — projeção pública com whitelist explícita de campos em `/api/v1/publico`
 - [ ] `avisos`: publicação segmentada, validade, caixa de avisos, ciência explícita quando exigida, link compartilhável

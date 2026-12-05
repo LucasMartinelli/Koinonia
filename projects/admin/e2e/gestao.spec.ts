@@ -73,7 +73,8 @@ test.describe('backoffice mockado', () => {
 
     await chooseLevel(page, 'Igreja');
     await expect(page.getByRole('link', { name: 'Unidades' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Relatórios' })).toHaveCount(0);
+    // SPEC-F26: a emissão de relatórios do próprio escopo não depende de permissão superior
+    await expect(page.getByRole('link', { name: 'Relatórios' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Acessos' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Pessoas', exact: true })).toBeVisible();
   });
@@ -102,17 +103,17 @@ test.describe('backoffice mockado', () => {
 
   test('filtra registros pelo recorte do nível selecionado', async ({ page }) => {
     await page.goto('/gestao/pessoas');
-    await expect(page.locator('tbody tr')).toHaveCount(34);
+    await expect(page.locator('tbody tr')).toHaveCount(35);
     await expect(page.getByText('Maria Fernanda Ribeiro').first()).toBeVisible();
 
     await chooseLevel(page, 'Igreja');
 
-    await expect(page.locator('tbody tr')).toHaveCount(18);
+    await expect(page.locator('tbody tr')).toHaveCount(19);
     await expect(page.getByText('Maria Fernanda Ribeiro').first()).toBeVisible();
     await expect(page.getByText('Carlos Eduardo Rocha')).toHaveCount(0);
 
     await chooseLevel(page, 'Sede Setorial');
-    await expect(page.locator('tbody tr')).toHaveCount(30);
+    await expect(page.locator('tbody tr')).toHaveCount(31);
     await expect(page.getByText('Rute Almeida Nogueira')).toBeVisible();
     await expect(page.getByText('Carlos Eduardo Rocha')).toHaveCount(0);
   });
@@ -123,7 +124,7 @@ test.describe('backoffice mockado', () => {
     await openMockDock(page);
     await expect(page.locator('#unit-select')).toHaveCount(0);
     await expect(page.locator('.topbar-unit')).toContainText('Igreja Esperança');
-    await expect(page.locator('tbody tr')).toHaveCount(18);
+    await expect(page.locator('tbody tr')).toHaveCount(19);
 
     await loginAs(page, 'admin-instancia');
     await page.goto('/gestao/solicitacoes');
@@ -151,7 +152,7 @@ test.describe('backoffice mockado', () => {
 
   test('cadastra pessoa em memória e redefine as fixtures', async ({ page }) => {
     await page.goto('/gestao/pessoas');
-    await expect(page.locator('tbody tr')).toHaveCount(34);
+    await expect(page.locator('tbody tr')).toHaveCount(35);
 
     await page.getByRole('button', { name: 'Nova pessoa' }).click();
     await page.getByLabel('Nome completo').fill('Pessoa E2E');
@@ -159,13 +160,13 @@ test.describe('backoffice mockado', () => {
     await page.getByRole('button', { name: 'Cadastrar pessoa' }).click();
 
     await expect(page.getByText('Pessoa E2E')).toBeVisible();
-    await expect(page.locator('tbody tr')).toHaveCount(35);
+    await expect(page.locator('tbody tr')).toHaveCount(36);
 
     await openUserMenu(page);
     await page.getByRole('button', { name: /Restaurar dados iniciais/ }).click();
     await expect(page.getByText('Restaurar dados iniciais?')).toBeVisible();
     await page.getByRole('button', { name: 'Confirmar restauração' }).click();
-    await expect(page.locator('tbody tr')).toHaveCount(34);
+    await expect(page.locator('tbody tr')).toHaveCount(35);
     await expect(page.getByText(/Dados restaurados para o estado inicial/).first()).toBeVisible();
   });
 });

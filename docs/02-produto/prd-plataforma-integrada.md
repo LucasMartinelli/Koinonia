@@ -3,7 +3,7 @@
 > **Camada:** produto
 > **Tipo:** Product Requirements Document (PRD)
 > **Status:** em validação — proposta, não aprovada institucionalmente
-> **Última atualização:** 2026-12-03
+> **Última atualização:** 2026-12-05
 > **Responsável:** a definir
 > **Fonte detalhada:** [Concepção funcional consolidada](./concepcao-funcional-consolidada.md)
 
@@ -85,7 +85,7 @@ O núcleo proposto combina:
 | Estrutura institucional e acesso | F01, F02 | Unidades, responsáveis, papéis, escopos e revisão básica de acesso |
 | Cadastro e implantação | F03, F33 | Cadastro mínimo, famílias/responsáveis, importação assistida e conferência |
 | Grupos e escalas | F09, F10 | Um ou dois grupos/equipes por unidade, escala manual e confirmação |
-| Agenda e descoberta | F14, F15 | Agenda por unidade, visibilidade, recorrência simples e descoberta por lista |
+| Agenda e descoberta | F14, F15 | Agenda por unidade, visibilidade, grade local configurável com presets opcionais, recorrências/exceções e descoberta por lista |
 | Comunicação e experiência móvel | F18, F19 | Avisos segmentados, caixa de avisos, preferência de canal, agenda e grupos no celular |
 | Indicadores básicos | F26 | Cobertura de implantação, uso e pendências, com dados incompletos sinalizados |
 | Rotina administrativa ponta a ponta | F06/F07/F08 ou outra escolhida | Uma rotina real de secretaria definida após diagnóstico |

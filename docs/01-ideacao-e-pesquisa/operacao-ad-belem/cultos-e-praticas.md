@@ -16,6 +16,24 @@ O **Círculo de Oração** tem evidência de abrangência ministerial. Em 2024 a
 | Culto missionário e conscientização missionária | A sede de Jundiaí anuncia conscientização missionária no terceiro domingo às 18h. A grade de Vila Ana inclui culto missionário. | A mobilização também tem reuniões de trabalho. Em maio de 2024, agentes e coordenadores setoriais da Grande São Paulo se reuniram para ouvir missionários e receber orientações para suas áreas. [Agenda local](https://www.adjundiai.org.br/horarios-de-cultos) · [Reunião de Missões e Evangelismo](https://ad.org.br/800-agentes-de-missao-participam-de-reuniao-de-missoes-e-evangelismo/) |
 | Culto de testemunho | Vila Ana, no campo de Jundiaí, publica esse nome para as sextas, das 19h30 às 21h. | A grade confirma o nome e o horário. Como a unidade escolhe participantes e quanto tempo reserva aos testemunhos são perguntas para o dirigente local. [Grade de Vila Ana](https://www.adjundiai.org.br/horarios-de-cultos) |
 
+## Ceia como recorrência local
+
+**Correção de domínio informada pelo usuário em 05/12/2026.** A Ceia do Senhor é um rito recorrente da igreja local, em geral mensal e celebrado em um domingo definido pelo pastor/dirigente local. As diferenças documentadas — primeiro domingo na capital, segundo domingo em Jundiaí e no Setor 14, sábado em Caieiras — devem ser lidas como configurações locais e remanejamentos, não como um rodízio ministerial. Para o produto, a Ceia é uma recorrência local configurável, com data, horário, cancelamento/remanejamento e aviso aos participantes. A validação institucional ainda deve confirmar o alcance formal dessa delegação e as exceções admitidas.
+
+## Programação local definida pela Igreja
+
+**Complemento de domínio informado pelo usuário em 05/12/2026.** A rotina abaixo descreve padrões prováveis de programação na operação das igrejas. Esses padrões devem orientar presets, perguntas de configuração e validação de protótipo — nunca regras obrigatórias do produto. No final, quem define a programação é a Igreja, e todos os elementos precisam ser parametrizáveis.
+
+- **Autoridade:** os pastores definem cultos e horários. A secretaria ou outra pessoa autorizada pode registrar operacionalmente, sem que isso a torne autoridade da programação.
+- **Domingo:** em geral sempre há culto aos domingos. Pode haver mais de um culto no dia; em dia de Ceia, uma das programações pode ser de manhã. A quantidade e os horários são definição da Igreja.
+- **Dias úteis:** em geral há dois a três cultos em dias úteis, normalmente à noite. Combinações possíveis incluem quartas e sextas, terças e quintas ou, em algumas igrejas, segunda-feira. Os dias variam por Igreja.
+- **Culto de ensino:** é uma referência permanente comum da grade, mas sua existência, nome, dia e horário continuam configuráveis.
+- **Culto departamental:** um horário pode pertencer operacionalmente a um departamento ou grupo — senhoras, jovens etc. Nesse caso, o departamento organiza o culto, escala o pregador e cuida das demais participações, sob a autoridade da Igreja.
+- **Oração:** podem existir cultos de oração à noite, reuniões de oração pela manhã em dias específicos, como sábado ou terça, e também oração diária de manhã.
+- **Campanhas:** séries de cultos com tema fixo e ênfase contínua, em geral com um ou mais pregadores convidados. Podem durar uma quantidade definida de dias ou permanecer abertas até decisão da Igreja.
+- **Propósitos temporários:** séries devocionais ou temáticas criadas por um período, como cinco dias sequenciais de gratidão ou doze dias para doze meses de vitória no início do ano.
+- **Congressos:** em geral duram de um a quatro dias, com frequência em finais de semana e podendo incluir quinta e sexta. A data dos congressos departamentais é definida pela Sede Setorial para evitar colisões no setor; a organização local inclui tema, pregador e levantamento de fundos.
+
 ## O que sabemos sobre o culto de oportunidades
 
 **Há uso assembleiano documentado desse nome.** A Igreja Assembleia de Deus Vida em Cristo, no campo de Caucaia (CE), incluiu “Culto de Oportunidades” na escala da igreja Metropolitano I em 09/01/2020, quinta-feira. A mesma linha da escala reserva a segunda à oração e a terça à doutrina. A página da escala pôde ser lida na versão indexada do PDF. O endereço original retornou 404 na conferência de 03/12/2026. Outra igreja, a Assembleia de Deus do Norte do Brasil, publica o culto de oportunidades às quartas na descrição de sua transmissão. [Escala de Caucaia, documento histórico](https://iadvc.com.br/portal/wp-content/uploads/2020/01/Escala-de-Obreiros-da-1%C2%AA-Semana-de-Janeiro-de-2020.pdf#page=1) · [Programação divulgada pela AD do Norte do Brasil](https://www.youtube.com/watch?v=vWwlBv8gzqg)

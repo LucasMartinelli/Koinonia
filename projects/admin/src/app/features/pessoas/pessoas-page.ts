@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { InputText } from 'primeng/inputtext';
 import { Dialog } from 'primeng/dialog';
 import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
@@ -10,12 +10,36 @@ import { DocumentosRepository } from '../../core/data/documentos.repository';
 import { PessoasRepository } from '../../core/data/pessoas.repository';
 import { SolicitacoesRepository } from '../../core/data/solicitacoes.repository';
 import { AppContextService } from '../../core/context/app-context.service';
-import { Person, REQUEST_TYPES } from '../../core/models';
+import { Person, REQUEST_TYPES, VinculoPessoa } from '../../core/models';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
 import { StatusSeverityPipe } from '../../shared/pipes/status-severity.pipe';
 import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 import { inputValue } from '../../shared/input-value';
+import { MOCK_TODAY, somarDias } from '../../core/clock';
+import { apenasDigitos, cpfValido, mascararCpf } from '../../core/identity/cpf';
+
+const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
+  { value: 'membro', label: 'Membro' },
+  { value: 'congregado', label: 'Congregado' },
+  { value: 'visitante', label: 'Visitante' },
+  { value: 'candidato-batismo', label: 'Candidato a batismo' }
+];
+
+function nomeCompletoValidator(control: AbstractControl): ValidationErrors | null {
+  const partes = String(control.value ?? '').trim().split(/\s+/).filter(Boolean);
+  return partes.length >= 2 ? null : { nomeIncompleto: true };
+}
+
+function cpfOpcionalValidator(control: AbstractControl): ValidationErrors | null {
+  const digitos = apenasDigitos(String(control.value ?? ''));
+  if (digitos.length === 0) return null;
+  return cpfValido(digitos) ? null : { cpfInvalido: true };
+}
+
+function normalizarNome(nome: string): string {
+  return nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
 
 @Component({
   selector: 'app-pessoas-page',
@@ -24,9 +48,48 @@ import { inputValue } from '../../shared/input-value';
     <ko-page-header title="Pessoas" description="Cadastro de membros, congregados e candidatos a batismo.">
       <a class="header-link" routerLink="/gestao/pessoas/pre-habilitar">Pré-habilitar acesso</a>
       <ko-button label="Importar lista" appearance="text" (clicked)="openImport()" />
-      <ko-button label="Nova pessoa" appearance="outlined" (clicked)="newOpen.set(true)" />
+      <ko-button label="Nova pessoa" appearance="outlined" (clicked)="openCreate()" />
     </ko-page-header>
 
+    <section class="panel aniversarios">
+      <header class="panel__header">
+        <h2>Aniversariantes — dezembro/2026</h2>
+        <span class="aniversarios-actions">
+          <ko-button label="Exportar lista do mês" appearance="text" size="small" [disabled]="aniversariantesMes().length === 0" (clicked)="exportarAniversariantes()" />
+        </span>
+      </header>
+      <div class="aniversarios-grid">
+        <div>
+          <h3>Esta semana ({{ diaMes(MOCK_TODAY) }} a {{ diaMes(fimDaSemana) }})</h3>
+          @for (item of aniversariantesSemana(); track item.person.id) {
+            <p class="aniversario-line">
+              <span class="mono aniversario-data">{{ item.diaMes }}</span>
+              <span class="avatar avatar--sm" [style.background-image]="item.person.foto ? 'url(' + item.person.foto + ')' : null">{{ item.person.foto ? '' : iniciais(item.person.nome) }}</span>
+              <strong>{{ item.person.nome }}</strong>
+              <small class="muted">{{ base.unitName(item.person.unidadeId) }}</small>
+              @if (menorDeIdade(item.person)) { <ko-tag value="menor de idade" severity="secondary" /> }
+            </p>
+          } @empty {
+            <p class="muted">Nenhum aniversariante nos próximos 7 dias.</p>
+          }
+        </div>
+        <div>
+          <h3>Restante do mês</h3>
+          @for (item of aniversariantesRestanteMes(); track item.person.id) {
+            <p class="aniversario-line">
+              <span class="mono aniversario-data">{{ item.diaMes }}</span>
+              <span class="avatar avatar--sm" [style.background-image]="item.person.foto ? 'url(' + item.person.foto + ')' : null">{{ item.person.foto ? '' : iniciais(item.person.nome) }}</span>
+              <strong>{{ item.person.nome }}</strong>
+              <small class="muted">{{ base.unitName(item.person.unidadeId) }}</small>
+              @if (menorDeIdade(item.person)) { <ko-tag value="menor de idade" severity="secondary" /> }
+            </p>
+          } @empty {
+            <p class="muted">Nenhum outro aniversariante em dezembro.</p>
+          }
+        </div>
+      </div>
+      <p class="aniversarios-nota muted">A lista operacional nunca mostra ano de nascimento nem telefone. Divulgação mais ampla depende de preferência da pessoa e não exibe aniversário de menores — {{ semNascimento() }} cadastro(s) ainda sem data de nascimento.</p>
+    </section>
 
     <div class="filters">
       <input pInputText class="search-input" placeholder="Buscar por nome, cargo ou unidade…" aria-label="Buscar pessoa por nome, cargo ou unidade" [value]="term()" (input)="term.set(inputValue($event))" />
@@ -35,16 +98,27 @@ import { inputValue } from '../../shared/input-value';
 
     <section class="panel table-scroll">
       <table class="dense-table">
-        <thead><tr><th>ID</th><th>Nome</th><th>Cargo</th><th>Unidade</th><th>Situação</th><th>Atualização</th><th class="num">Ações</th></tr></thead>
+        <thead><tr><th>ID</th><th>Nome</th><th>Cargo</th><th>Unidade</th><th>Completude</th><th>Situação</th><th class="num">Ações</th></tr></thead>
         <tbody>
           @for (person of filtered(); track person.id) {
             <tr>
               <td class="mono">{{ person.id }}</td>
-              <td><strong>{{ person.nome }}</strong><br><small class="muted">{{ person.telefone }}</small></td>
+              <td>
+                <span class="pessoa-cell">
+                  <span class="avatar avatar--sm" [style.background-image]="person.foto ? 'url(' + person.foto + ')' : null">{{ person.foto ? '' : iniciais(person.nome) }}</span>
+                  <span><strong>{{ person.nome }}</strong><br><small class="muted">{{ person.telefone || 'sem telefone' }}</small></span>
+                </span>
+              </td>
               <td>{{ person.papel }}<br><small class="muted">{{ person.vinculo }}</small></td>
               <td>{{ base.unitName(person.unidadeId) }}</td>
+              <td>
+                @for (pendencia of pendenciasCadastro(person); track pendencia) {
+                  <ko-tag [value]="'sem ' + pendencia" severity="warn" />
+                } @empty {
+                  <ko-tag value="completo" severity="success" />
+                }
+              </td>
               <td><ko-tag [value]="person.situacao" [severity]="person.situacao | statusSeverity" /></td>
-              <td class="mono">{{ person.atualizadoEm | date:'dd/MM/yyyy' }}</td>
               <td class="row-actions"><ko-button label="Ficha" appearance="text" size="small" (clicked)="selected.set(person)" /></td>
             </tr>
           } @empty {
@@ -56,13 +130,28 @@ import { inputValue } from '../../shared/input-value';
 
     <p-dialog header="Ficha da pessoa" [visible]="selected() !== null" (visibleChange)="!$event && selected.set(null)" [modal]="true" [style]="{width: '38rem'}">
       @if (selected(); as person) {
+        <div class="ficha-topo">
+          <span class="avatar avatar--lg" [style.background-image]="person.foto ? 'url(' + person.foto + ')' : null">{{ person.foto ? '' : iniciais(person.nome) }}</span>
+          <div>
+            <strong>{{ person.nome }}</strong><br>
+            <small class="muted mono">{{ person.id }} · {{ base.unitName(person.unidadeId) }}</small><br>
+            @for (pendencia of pendenciasCadastro(person); track pendencia) {
+              <ko-tag [value]="'sem ' + pendencia" severity="warn" />
+            }
+          </div>
+        </div>
         <div class="form-grid">
-          <p><strong>Nome</strong><br>{{ person.nome }}</p>
-          <p><strong>ID</strong><br><span class="mono">{{ person.id }}</span></p>
-          <p><strong>Unidade</strong><br>{{ base.unitName(person.unidadeId) }}</p>
-          <p><strong>Cargo declarado</strong><br>{{ person.papel }} · {{ person.situacao }}</p>
-          <p><strong>Vínculo / admissão</strong><br>{{ person.vinculo }}@if (person.formaAdmissao) { · {{ person.formaAdmissao }} }@if (person.dataAdmissao) { · {{ person.dataAdmissao | date:'dd/MM/yyyy' }} }</p>
+          <p><strong>Vínculo</strong><br>{{ person.vinculo }} · {{ person.situacao }}@if (person.dataAdmissao) { · desde {{ dataBr(person.dataAdmissao) }} }</p>
+          <p><strong>Nascimento</strong><br>{{ person.nascimento ? dataBr(person.nascimento) : 'não informado' }}</p>
+          <p><strong>Telefone</strong><br>{{ person.telefone || 'não informado' }}</p>
+          <p><strong>E-mail</strong><br>{{ person.email || 'não informado' }}</p>
+          <p><strong>CPF</strong><br><span class="mono">{{ person.cpf ? mascararCpf(person.cpf) : 'não informado' }}</span></p>
+          <p><strong>Cargo declarado</strong><br>{{ person.papel }}</p>
           <p><strong>Código legado</strong><br><span class="mono">{{ person.codigoLegado ?? 'sem código legado' }}</span></p>
+        </div>
+
+        <div class="header-actions">
+          <ko-button label="Editar dados cadastrais" appearance="outlined" size="small" (clicked)="openEdit(person)" />
         </div>
 
         <section class="ficha-section">
@@ -187,32 +276,79 @@ import { inputValue } from '../../shared/input-value';
       </div>
     </p-dialog>
 
-    <p-dialog header="Nova pessoa" [(visible)]="newOpen" [modal]="true" [style]="{width: '36rem'}">
-      <form [formGroup]="form" (ngSubmit)="submitNewPerson()" class="form-grid">
-        <div class="field">
-          <label for="mock-person-name">Nome completo</label>
-          <input id="mock-person-name" formControlName="nome" autocomplete="off" />
-          @if (form.controls.nome.touched && form.controls.nome.invalid) { <small class="field-error">Informe um nome com ao menos 3 caracteres.</small> }
+    <p-dialog [header]="editingId() ? 'Editar dados cadastrais' : 'Nova pessoa'" [(visible)]="newOpen" [modal]="true" [style]="{width: '38rem'}">
+      @if (dedupCandidatos(); as candidatos) {
+        <div class="form-grid">
+          <p class="form-wide"><strong>Possível cadastro já existente.</strong> Antes de gravar, confira se a pessoa já está cadastrada — duplicar cadastro fragmenta histórico, solicitações e movimentações do rol.</p>
+          @for (candidato of candidatos; track candidato.id) {
+            <p class="ficha-line form-wide">
+              <span class="avatar avatar--sm" [style.background-image]="candidato.foto ? 'url(' + candidato.foto + ')' : null">{{ candidato.foto ? '' : iniciais(candidato.nome) }}</span>
+              <span><strong>{{ candidato.nome }}</strong> <span class="mono">{{ candidato.id }}</span><br>
+              <small class="muted">{{ base.unitName(candidato.unidadeId) }}@if (candidato.nascimento) { · nasc. {{ diaMes(candidato.nascimento) }} } · {{ motivoDedup(candidato) }}</small></span>
+              <ko-button label="Abrir ficha" appearance="text" size="small" (clicked)="abrirExistente(candidato)" />
+            </p>
+          }
+          <div class="form-wide header-actions">
+            <ko-button label="Voltar e revisar" appearance="text" (clicked)="dedupCandidatos.set(null)" />
+            <ko-button label="Não é a mesma pessoa — cadastrar" severity="danger" appearance="outlined" (clicked)="confirmarNovoMesmoAssim()" />
+          </div>
         </div>
-        <div class="field">
-          <label for="mock-person-phone">Telefone</label>
-          <input id="mock-person-phone" formControlName="telefone" autocomplete="off" />
-          @if (form.controls.telefone.touched && form.controls.telefone.invalid) { <small class="field-error">Informe um telefone.</small> }
-        </div>
-        <div class="field">
-          <label for="mock-person-unit">Unidade</label>
-          <select id="mock-person-unit" formControlName="unidadeId">
-            @for (unit of operationalUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
-          </select>
-        </div>
-        <div class="field">
-          <label for="mock-person-role">Cargo</label>
-          <input id="mock-person-role" formControlName="papel" autocomplete="off" />
-          @if (form.controls.papel.touched && form.controls.papel.invalid) { <small class="field-error">Informe o cargo.</small> }
-        </div>
-        <p class="muted form-wide">A pessoa entra no cadastro com situação ativa.</p>
-        <div class="form-wide"><ko-button label="Cadastrar pessoa" type="submit" [disabled]="form.invalid" /></div>
-      </form>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submitNewPerson()" class="form-grid">
+          <div class="field form-wide foto-field">
+            <span class="avatar avatar--lg" [style.background-image]="fotoPreview() ? 'url(' + fotoPreview() + ')' : null">{{ fotoPreview() ? '' : iniciais(form.controls.nome.value || '?') }}</span>
+            <span>
+              <label for="person-foto" class="field-label">Foto cadastral</label>
+              <input id="person-foto" type="file" accept="image/*" (change)="fotoSelecionada($event)" />
+              <small class="muted">Uso interno da secretaria — identificação e carteira de membro. Não aparece em listas comemorativas.</small>
+              @if (fotoPreview()) { <button type="button" class="import-review" (click)="fotoPreview.set(null)">remover foto</button> }
+            </span>
+          </div>
+          <div class="field form-wide">
+            <label for="person-nome">Nome completo</label>
+            <input id="person-nome" formControlName="nome" autocomplete="off" />
+            @if (form.controls.nome.touched && form.controls.nome.errors?.['required']) { <small class="field-error">Informe o nome completo.</small> }
+            @if (form.controls.nome.touched && form.controls.nome.errors?.['nomeIncompleto']) { <small class="field-error">Informe nome e sobrenome.</small> }
+          </div>
+          <div class="field">
+            <label for="person-vinculo">Categoria de vínculo</label>
+            <select id="person-vinculo" formControlName="vinculo">
+              @for (opt of vinculoOptions; track opt.value) { <option [value]="opt.value">{{ opt.label }}</option> }
+            </select>
+          </div>
+          <div class="field">
+            <label for="person-inicio">Início do vínculo</label>
+            <input id="person-inicio" type="date" formControlName="dataAdmissao" />
+            @if (form.controls.dataAdmissao.touched && form.controls.dataAdmissao.invalid) { <small class="field-error">Confira a data de início do vínculo.</small> }
+          </div>
+          <div class="field">
+            <label for="person-unit">Unidade</label>
+            <select id="person-unit" formControlName="unidadeId">
+              @for (unit of operationalUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
+            </select>
+          </div>
+          <div class="field">
+            <label for="person-nascimento">Data de nascimento</label>
+            <input id="person-nascimento" type="date" formControlName="nascimento" />
+          </div>
+          <div class="field">
+            <label for="person-telefone">Telefone</label>
+            <input id="person-telefone" formControlName="telefone" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="person-email">E-mail</label>
+            <input id="person-email" type="email" formControlName="email" autocomplete="off" />
+            @if (form.controls.email.touched && form.controls.email.invalid) { <small class="field-error">Confira o endereço de e-mail.</small> }
+          </div>
+          <div class="field">
+            <label for="person-cpf">CPF (opcional)</label>
+            <input id="person-cpf" formControlName="cpf" autocomplete="off" placeholder="somente números" />
+            @if (form.controls.cpf.touched && form.controls.cpf.invalid) { <small class="field-error">Confira os números digitados — este CPF não é válido.</small> }
+          </div>
+          <p class="muted form-wide">Telefone, e-mail e nascimento são opcionais no cadastro inicial, mas alimentam aniversariantes, contato e deduplicação — cadastros incompletos entram no relatório de completude. A pessoa entra com situação ativa.</p>
+          <div class="form-wide"><ko-button [label]="editingId() ? 'Salvar alterações' : 'Cadastrar pessoa'" type="submit" [disabled]="form.invalid" /></div>
+        </form>
+      }
     </p-dialog>
   `,
   styles: [`
@@ -222,6 +358,21 @@ import { inputValue } from '../../shared/input-value';
     .ficha-section h3{margin:0 0 var(--space-2);font-size:13px}
     .ficha-line{display:flex;align-items:center;gap:var(--space-2);margin:0 0 4px;font-size:13px}
     .import-review{display:block;margin-top:3px;border:0;background:transparent;padding:0;color:var(--color-brand-primary-strong);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline}
+    .avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background-color:color-mix(in srgb, var(--color-brand-primary) 14%, var(--color-surface-canvas));background-size:cover;background-position:center;color:var(--color-brand-primary-strong);font-weight:700;text-transform:uppercase}
+    .avatar--sm{width:28px;height:28px;font-size:10px}
+    .avatar--lg{width:56px;height:56px;font-size:18px}
+    .pessoa-cell{display:inline-flex;align-items:center;gap:var(--space-2)}
+    .ficha-topo{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)}
+    .foto-field{display:flex;align-items:center;gap:var(--space-3)}
+    .foto-field input[type=file]{font-size:12px}
+    .aniversarios{margin-bottom:var(--space-3)}
+    .aniversarios-actions{display:inline-flex}
+    .aniversarios-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);padding:0 var(--space-4)}
+    .aniversarios-grid h3{margin:0 0 var(--space-2);font-size:13px}
+    .aniversario-line{display:flex;align-items:center;gap:var(--space-2);margin:0 0 6px;font-size:13px}
+    .aniversario-data{min-width:44px;font-weight:700}
+    .aniversarios-nota{padding:var(--space-2) var(--space-4) var(--space-3);margin:0;font-size:12px}
+    @media (max-width:760px){.aniversarios-grid{grid-template-columns:1fr}}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -234,6 +385,11 @@ export class PessoasPage {
   readonly context = inject(AppContextService);
   private readonly route = inject(ActivatedRoute);
 
+  readonly MOCK_TODAY = MOCK_TODAY;
+  readonly mascararCpf = mascararCpf;
+  readonly vinculoOptions = VINCULO_OPTIONS;
+  readonly fimDaSemana = somarDias(MOCK_TODAY, 6);
+
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const id = params.get('pessoa');
@@ -245,14 +401,21 @@ export class PessoasPage {
   readonly term = signal('');
   readonly selected = signal<Person | null>(null);
   readonly newOpen = signal(false);
+  readonly editingId = signal<string | null>(null);
+  readonly fotoPreview = signal<string | null>(null);
+  readonly dedupCandidatos = signal<Person[] | null>(null);
   readonly requestOpen = signal(false);
   readonly requestPerson = signal<Person | null>(null);
   readonly requestTypes = REQUEST_TYPES;
   readonly form = new FormGroup({
-    nome: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3)] }),
-    telefone: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    nome: new FormControl('', { nonNullable: true, validators: [Validators.required, nomeCompletoValidator] }),
+    vinculo: new FormControl<VinculoPessoa>('membro', { nonNullable: true, validators: [Validators.required] }),
+    dataAdmissao: new FormControl(MOCK_TODAY, { nonNullable: true, validators: [Validators.required] }),
     unidadeId: new FormControl(this.defaultOperationalUnit(), { nonNullable: true, validators: [Validators.required] }),
-    papel: new FormControl('Membro', { nonNullable: true, validators: [Validators.required] })
+    nascimento: new FormControl('', { nonNullable: true }),
+    telefone: new FormControl('', { nonNullable: true }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.email] }),
+    cpf: new FormControl('', { nonNullable: true, validators: [cpfOpcionalValidator] })
   });
   readonly requestForm = new FormGroup({
     tipo: new FormControl<string>(REQUEST_TYPES[0], { nonNullable: true, validators: [Validators.required] }),
@@ -277,6 +440,84 @@ export class PessoasPage {
   });
 
   readonly importValid = computed(() => this.importRows().filter(row => !row.problema || (row.problema === 'duplicado' && row.incluir)));
+
+  private readonly aniversariantesDe = computed(() => this.pessoas.people()
+    .filter(person => person.nascimento && person.situacao !== 'falecido' && person.situacao !== 'excluido')
+    .map(person => ({ person, mmdd: person.nascimento!.slice(5), diaMes: this.diaMes(person.nascimento!) }))
+  );
+
+  readonly aniversariantesSemana = computed(() => {
+    const inicio = MOCK_TODAY.slice(5);
+    const fim = this.fimDaSemana.slice(5);
+    return this.aniversariantesDe()
+      .filter(item => item.mmdd >= inicio && item.mmdd <= fim)
+      .sort((a, b) => a.mmdd.localeCompare(b.mmdd));
+  });
+
+  readonly aniversariantesRestanteMes = computed(() => {
+    const mes = MOCK_TODAY.slice(5, 7);
+    const semana = new Set(this.aniversariantesSemana().map(item => item.person.id));
+    return this.aniversariantesDe()
+      .filter(item => item.mmdd.startsWith(mes) && !semana.has(item.person.id))
+      .sort((a, b) => a.mmdd.localeCompare(b.mmdd));
+  });
+
+  readonly aniversariantesMes = computed(() => [...this.aniversariantesSemana(), ...this.aniversariantesRestanteMes()]);
+
+  readonly semNascimento = computed(() => this.pessoas.people().filter(person => !person.nascimento).length);
+
+  diaMes(iso: string): string {
+    return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+  }
+
+  dataBr(iso: string): string {
+    return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+  }
+
+  iniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return '?';
+    const primeira = partes[0][0];
+    const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+    return `${primeira}${ultima}`;
+  }
+
+  idade(person: Person): number | null {
+    if (!person.nascimento) return null;
+    const ano = Number(person.nascimento.slice(0, 4));
+    const mmddNasc = person.nascimento.slice(5);
+    const mmddHoje = MOCK_TODAY.slice(5);
+    let idade = Number(MOCK_TODAY.slice(0, 4)) - ano;
+    if (mmddHoje < mmddNasc) idade -= 1;
+    return idade;
+  }
+
+  menorDeIdade(person: Person): boolean {
+    const idade = this.idade(person);
+    return idade !== null && idade < 18;
+  }
+
+  pendenciasCadastro(person: Person): string[] {
+    const pendencias: string[] = [];
+    if (!person.nascimento) pendencias.push('nascimento');
+    if (!person.foto) pendencias.push('foto');
+    if (!person.telefone && !person.email) pendencias.push('contato');
+    return pendencias;
+  }
+
+  exportarAniversariantes(): void {
+    const linhas = ['Dia/mes;Nome;Unidade;Menor de idade'];
+    for (const item of this.aniversariantesMes()) {
+      linhas.push(`${item.diaMes};${item.person.nome};${this.base.unitName(item.person.unidadeId)};${this.menorDeIdade(item.person) ? 'sim' : 'nao'}`);
+    }
+    const blob = new Blob(['\uFEFF' + linhas.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aniversariantes-2026-12.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   destinoMissing(): boolean {
     return (this.requestForm.controls.tipo.value === 'Carta de transferência' || this.requestForm.controls.tipo.value === 'Carta de mudança') && !this.requestForm.controls.destinoId.value && this.requestForm.controls.destinoId.touched;
@@ -346,6 +587,111 @@ export class PessoasPage {
     this.requestOpen.set(true);
   }
 
+  openCreate(): void {
+    this.editingId.set(null);
+    this.form.controls.unidadeId.enable();
+    this.fotoPreview.set(null);
+    this.dedupCandidatos.set(null);
+    this.form.reset({ nome: '', vinculo: 'membro', dataAdmissao: MOCK_TODAY, unidadeId: this.defaultOperationalUnit(), nascimento: '', telefone: '', email: '', cpf: '' });
+    this.newOpen.set(true);
+  }
+
+  openEdit(person: Person): void {
+    this.editingId.set(person.id);
+    this.fotoPreview.set(person.foto ?? null);
+    this.dedupCandidatos.set(null);
+    this.form.reset({
+      nome: person.nome,
+      vinculo: person.vinculo,
+      dataAdmissao: person.dataAdmissao ?? MOCK_TODAY,
+      unidadeId: person.unidadeId,
+      nascimento: person.nascimento ?? '',
+      telefone: person.telefone ?? '',
+      email: person.email ?? '',
+      cpf: person.cpf ?? ''
+    });
+    this.form.controls.unidadeId.disable();
+    this.selected.set(null);
+    this.newOpen.set(true);
+  }
+
+  fotoSelecionada(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => this.fotoPreview.set(String(reader.result));
+    reader.readAsDataURL(file);
+  }
+
+  motivoDedup(candidato: Person): string {
+    const cpfDigitos = apenasDigitos(this.form.controls.cpf.value);
+    if (cpfDigitos && candidato.cpf === cpfDigitos) return 'mesmo CPF';
+    if (candidato.nascimento && candidato.nascimento === this.form.controls.nascimento.value) return 'mesmo nome e nascimento';
+    return 'mesmo nome';
+  }
+
+  private buscarDuplicados(nome: string, cpf: string): Person[] {
+    const alvo = normalizarNome(nome);
+    const cpfDigitos = apenasDigitos(cpf);
+    return this.pessoas.people().filter(person => {
+      if (cpfDigitos && person.cpf === cpfDigitos) return true;
+      return normalizarNome(person.nome) === alvo;
+    });
+  }
+
+  abrirExistente(candidato: Person): void {
+    this.newOpen.set(false);
+    this.dedupCandidatos.set(null);
+    this.selected.set(candidato);
+  }
+
+  confirmarNovoMesmoAssim(): void {
+    this.dedupCandidatos.set(null);
+    this.persistir();
+  }
+
+  submitNewPerson(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (!this.editingId()) {
+      const duplicados = this.buscarDuplicados(this.form.controls.nome.value, this.form.controls.cpf.value);
+      if (duplicados.length > 0) {
+        this.dedupCandidatos.set(duplicados);
+        return;
+      }
+    }
+    this.persistir();
+  }
+
+  private persistir(): void {
+    const value = this.form.getRawValue();
+    const foto = this.fotoPreview() ?? undefined;
+    const payload = {
+      nome: value.nome.trim(),
+      telefone: value.telefone,
+      email: value.email,
+      cpf: apenasDigitos(value.cpf),
+      nascimento: value.nascimento || undefined,
+      vinculo: value.vinculo,
+      dataAdmissao: value.dataAdmissao,
+      ...(foto ? { foto } : {})
+    };
+    const editing = this.editingId();
+    if (editing) {
+      this.pessoas.updatePerson(editing, payload);
+    } else {
+      this.pessoas.createPerson({ ...payload, papel: 'Membro', unidadeId: value.unidadeId });
+    }
+    this.newOpen.set(false);
+    this.editingId.set(null);
+    this.dedupCandidatos.set(null);
+    this.form.controls.unidadeId.enable();
+    this.form.reset({ nome: '', vinculo: 'membro', dataAdmissao: MOCK_TODAY, unidadeId: this.defaultOperationalUnit(), nascimento: '', telefone: '', email: '', cpf: '' });
+    this.fotoPreview.set(null);
+  }
+
   submitRequest(): void {
     const person = this.requestPerson();
     const needsDestino = (this.requestForm.controls.tipo.value === 'Carta de transferência' || this.requestForm.controls.tipo.value === 'Carta de mudança') && !this.requestForm.controls.destinoId.value;
@@ -363,15 +709,5 @@ export class PessoasPage {
     });
     this.requestOpen.set(false);
     this.requestForm.reset({ tipo: REQUEST_TYPES[0], destinoId: '', detalhe: '' });
-  }
-
-  submitNewPerson(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.pessoas.createPerson(this.form.getRawValue());
-    this.newOpen.set(false);
-    this.form.reset({ nome: '', telefone: '', unidadeId: this.defaultOperationalUnit(), papel: 'Membro' });
   }
 }

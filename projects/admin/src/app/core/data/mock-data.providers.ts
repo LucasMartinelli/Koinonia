@@ -4,9 +4,11 @@ import { PessoasRepository } from './pessoas.repository';
 import { SolicitacoesRepository } from './solicitacoes.repository';
 import { DocumentosRepository } from './documentos.repository';
 import { AgendaRepository } from './agenda.repository';
+import { BatismoRepository } from './batismo.repository';
 import { GruposRepository } from './grupos.repository';
 import { EscalasRepository } from './escalas.repository';
 import { AvisosRepository } from './avisos.repository';
+import { EbdRepository } from './ebd.repository';
 import { TesourariaRepository } from './tesouraria.repository';
 import { AcessosRepository } from './acessos.repository';
 import { MockDataService } from './mock-data.service';
@@ -19,9 +21,11 @@ export function provideMockDataRepositories(): Provider[] {
     { provide: SolicitacoesRepository, useExisting: MockDataService },
     { provide: DocumentosRepository, useExisting: MockDataService },
     { provide: AgendaRepository, useExisting: MockDataService },
+  { provide: BatismoRepository, useExisting: MockDataService },
     { provide: GruposRepository, useExisting: MockDataService },
     { provide: EscalasRepository, useExisting: MockDataService },
     { provide: AvisosRepository, useExisting: MockDataService },
+    { provide: EbdRepository, useExisting: MockDataService },
     { provide: TesourariaRepository, useExisting: MockDataService },
     { provide: AcessosRepository, useExisting: MockDataService },
   ];

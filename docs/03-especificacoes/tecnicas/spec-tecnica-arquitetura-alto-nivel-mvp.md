@@ -1,6 +1,6 @@
 # Arquitetura de alto nível do Koinonia
 
-**Status** — Em validação · **Atualização** — 2026-12-03 · **Responsável técnico** — a definir
+**Status** — Em validação · **Atualização** — 2026-12-05 · **Responsável técnico** — a definir
 
 O backoffice Angular e o app de membros Flutter terão código de interface, build e publicação próprios. Flutter Web é uma opção para o canal de membros. Ambos consomem uma API REST que concentra as regras de cadastro, acesso e movimentação entre igrejas. **O Cloudflare hospeda o backoffice e o site público. Uma VPS com Docker Compose hospeda a API, o processamento em segundo plano e o PostgreSQL no piloto.** Para identidade, a recomendação é **Firebase Authentication com Identity Platform**, condicionada à aceitação institucional do processamento dos dados de autenticação nos EUA.
 
@@ -123,7 +123,7 @@ A implementação detalhada dessas costuras ocorre na Trilha P do [plano de impl
 | Estrutura e acesso · F01/F02 | Organização, unidades, departamentos, contas e concessões. A Sede Setorial também atua como igreja local usando o mesmo cadastro. A interface explicita o contexto selecionado. A autonomia dos campos depende de D-0001/D-0002. |
 | Pessoas e implantação · F03/F33 | Cadastro mínimo de pessoa, família/responsável, vínculo com vigência e identificador externo. A pessoa pode existir antes da conta. Importação CSV passa por prévia, conferência de homônimos e aprovação de amostra. Chaves de origem estáveis evitam duplicação no reprocessamento. |
 | Grupos e escalas · F09/F10 | Participações, nomeações, atribuições e respostas. Começar com uma ou duas equipes por unidade. Cargo eclesiástico e permissão de software têm registros distintos. |
-| Agenda, descoberta e avisos · F14/F15/F18/F19 | Evento, recorrência simples, visibilidade, avisos segmentados e ciência. Uma publicação pública pode ser retirada pela unidade responsável. |
+| Agenda, descoberta e avisos · F14/F15/F18/F19 | Evento, grade recorrente configurável, exceções/remanejamento, séries temáticas e visibilidade conforme SPEC-F14; avisos segmentados e ciência. Uma publicação pública pode ser retirada pela unidade responsável. |
 | Capacidades adjacentes · Trilha P | Somente costuras, spikes e experimentos mínimos de comunicação multicanal, conteúdo licenciado, offline essencial, pagamentos em sandbox, interação contextual e IA assistiva. Não são produtos completos nem alteram o critério de homologação do núcleo. |
 | Secretaria e indicadores · D-0003/D-0010, F26/F34 | Uma rotina homologada ponta a ponta. Se a escolhida for transferência, a deliberação e a alteração de vínculos são atômicas e preservam o histórico. Indicadores setoriais mostram pendências, cobertura e atualização. |
 

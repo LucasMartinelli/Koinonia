@@ -36,5 +36,6 @@ export const DEPARTMENTS: Department[] = [
   { id: 'dep-coral', nome: 'Coral', tipo: 'grupo-musical' },
   { id: 'dep-ensino', nome: 'Departamento de Ensino', tipo: 'ensino' },
   { id: 'dep-oracao', nome: 'Círculo de oração', tipo: 'departamento' },
+  { id: 'dep-acolhimento', nome: 'Acolhimento', tipo: 'departamento' },
   { id: 'dep-social', nome: 'Ação social', tipo: 'social' }
 ];

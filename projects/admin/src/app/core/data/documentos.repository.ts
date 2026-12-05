@@ -1,10 +1,15 @@
 import { Signal } from '@angular/core';
-import { DocumentItem } from '../models';
+import { DocumentItem, TipoDocumental } from '../models';
 
 export abstract class DocumentosRepository {
   abstract readonly documents: Signal<DocumentItem[]>;
+  abstract readonly tiposDocumentais: Signal<TipoDocumental[]>;
 
   abstract emitDocument(id: string): void;
+  /** Segunda via de documento emitido — nova numeração, vínculo com a via de origem (F8). */
+  abstract emitirSegundaVia(id: string): void;
+  /** Tipo documental da matriz correspondente ao documento, quando existe. */
+  abstract tipoDocumentalDe(doc: DocumentItem): TipoDocumental | undefined;
   /**
    * Verdadeiro quando a emissão do documento está bloqueada por uma solicitação
    * ainda não aprovada — mesma regra que o servidor aplica em emitDocument,

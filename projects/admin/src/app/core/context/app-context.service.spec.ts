@@ -59,7 +59,9 @@ describe('AppContextService — composição nível + perfil', () => {
     context.setLevel('igreja');
     expect(labels()).not.toContain('Unidades');
     expect(labels()).toContain('Acessos');
-    expect(labels()).not.toContain('Relatórios');
+    // SPEC-F26: a emissão de relatórios do próprio escopo não depende de permissão superior —
+    // a secretaria da Igreja emite os relatórios operacionais da sua igreja.
+    expect(labels()).toContain('Relatórios');
     expect(labels()).toEqual(expect.arrayContaining(['Pessoas', 'Solicitações', 'Documentos', 'Agenda', 'Grupos', 'Avisos']));
   });
 

@@ -20,6 +20,8 @@
 | Regional, polo | Abrangência de coordenação definida pelo departamento. O significado depende de quem usa o termo. | A regional central da UMADEB reunia 23 setores em 2024. O CREIO Guarulhos descreve quatro polos **dentro** de um setor. Ao levantar uma “regional”, anotar de qual departamento e quais unidades participam. [UMADEB][umadeb] · [CREIO Guarulhos][creio] |
 | Convenção, convencional, CONFRADESP, CGADB | A convenção organiza vínculos e atos relativos aos ministros. A CONFRADESP é a convenção fraternal ligada ao Belém em SP e é reconhecida pela Convenção Geral, a CGADB. O convencional está vinculado à convenção. | Identificar a entidade emissora ao falar de uma eleição, uma anuidade ou uma credencial. [Estatuto da CONFRADESP, arts. 1º, 4º e 5º][conv] · [Diretório da CGADB][cg] |
 
+**Regional e “sede nacional” no fluxo de batismo.** Correção de domínio informada pelo usuário em 05/12/2026: fora de São Paulo, batismos podem ser organizados por estruturas regionais; a relação dessas regionais com campos, coordenações territoriais e a Sede do Ministério ainda precisa ser confirmada. Quando interlocutores usarem “sede nacional” nesse contexto, registrar se se referem à Sede do Ministério; o termo não deve ser tratado como sinônimo de CGADB. Até essa validação, produto e specs devem falar em organizador territorial configurável, sem presumir que todo batismo é realizado na Sede do Ministério.
+
 ## Pessoas, registros e atos
 
 | Vocabulário | Significado operacional documentado | Pergunta que evita erro no cadastro |

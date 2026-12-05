@@ -5,10 +5,10 @@ export abstract class TesourariaRepository {
   abstract readonly transactions: Signal<TransactionItem[]>;
   abstract readonly prestacoes: Signal<PrestacaoContas[]>;
 
-  abstract createTransaction(input: Pick<TransactionItem, 'descricao' | 'unidadeId' | 'categoria' | 'tipo' | 'valorCentavos'>): void;
+  abstract createTransaction(input: Pick<TransactionItem, 'descricao' | 'unidadeId' | 'categoria' | 'tipo' | 'valorCentavos' | 'data'> & Partial<Pick<TransactionItem, 'comprovanteNome'>>): void;
   abstract updateTransaction(id: string, input: Pick<TransactionItem, 'descricao' | 'categoria' | 'valorCentavos'>): void;
   abstract confirmTransaction(id: string): void;
-  abstract reverseTransaction(id: string): void;
+  abstract reverseTransaction(id: string, motivo: string): void;
   abstract createRepasse(input: { origemId: string; destinoId: string; valorCentavos: number }): void;
   abstract closePrestacao(id: string): void;
   abstract returnPrestacao(id: string, motivo: string): void;

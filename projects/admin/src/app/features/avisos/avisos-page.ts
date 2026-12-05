@@ -43,7 +43,7 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
             <tr>
               <td class="mono">{{ notice.id }}</td><td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}<br><small class="muted">{{ base.departmentName(notice.departamentoId) }}</small></td><td>{{ base.unitName(notice.unidadeId) }}</td><td class="mono">{{ notice.data | date:'dd/MM/yyyy' }}</td>
               <td class="num">{{ destinatarios(notice) }}</td>
-              <td class="num"><span class="ciencia" [class.ciencia--baixa]="notice.ciencia < 50">{{ notice.ciencia / 100 | percent:'1.0-0' }}</span></td>
+              <td class="num"><span class="ciencia" [class.ciencia--baixa]="cienciaExibida(notice) < 50">{{ cienciaExibida(notice) / 100 | percent:'1.0-0' }}</span></td>
               <td class="row-actions">
                 <ko-button label="Detalhe" size="small" appearance="text" (clicked)="selected.set(notice)" />
                 <ko-button label="Registrar ciência" size="small" appearance="text" [disabled]="notice.ciencia >= 100" (clicked)="avisos.markNoticeRead(notice.id)" />
@@ -60,15 +60,32 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
       @if (selected(); as notice) {
         <h3 class="detail-title">{{ notice.titulo }}</h3>
         <p><strong>Audiência:</strong> {{ notice.audiencia }} · <strong>Alcance:</strong> {{ base.unitName(notice.unidadeId) }} e igrejas vinculadas</p>
-        <div class="ciencia-bar" aria-label="Percentual de ciência"><span [style.width.%]="notice.ciencia"></span></div>
-        <p class="muted">{{ notice.ciencia / 100 | percent:'1.0-0' }} de ciência entre {{ destinatarios(notice) }} destinatários estimados.</p>
-        <div class="event-section">
-          <h3>Ciência por unidade</h3>
-          @for (row of cienciaPorUnidade(notice); track row.unidadeId) {
-            <p class="event-line"><strong>{{ base.unitName(row.unidadeId) }}</strong> — {{ row.ciencia / 100 | percent:'1.0-0' }} <span class="muted">({{ row.pessoas }} pessoas)</span></p>
-          }
-        </div>
-        <p class="muted">A ciência é acompanhada de forma consolidada por unidade.</p>
+        <div class="ciencia-bar" aria-label="Percentual de ciência"><span [style.width.%]="cienciaExibida(notice)"></span></div>
+        <p class="muted">{{ cienciaExibida(notice) / 100 | percent:'1.0-0' }} de ciência entre {{ destinatarios(notice) }} destinatários.</p>
+        @if (notice.audiencia !== 'Toda a igreja') {
+          <div class="event-section">
+            <h3>Quem já tomou ciência</h3>
+            @for (row of cienciaIndividual(notice); track row.pessoaId) {
+              <p class="event-line">
+                @if (row.data) {
+                  <span class="ciencia-ok">✓</span> {{ row.nome }} <span class="muted mono">· {{ row.data | date:'dd/MM/yyyy' }}</span>
+                } @else {
+                  <span class="ciencia-pendente">○</span> <span class="muted">{{ row.nome }} — pendente</span>
+                }
+              </p>
+            } @empty {
+              <p class="muted">Nenhum destinatário resolvido para esta audiência.</p>
+            }
+          </div>
+        } @else {
+          <div class="event-section">
+            <h3>Ciência por unidade</h3>
+            @for (row of cienciaPorUnidade(notice); track row.unidadeId) {
+              <p class="event-line"><strong>{{ base.unitName(row.unidadeId) }}</strong> — {{ row.ciencia / 100 | percent:'1.0-0' }} <span class="muted">({{ row.pessoas }} pessoas)</span></p>
+            }
+          </div>
+          <p class="muted">Aviso a toda a igreja: ciência acompanhada de forma consolidada; a individual vale para audiências dirigidas.</p>
+        }
       }
     </p-dialog>
 
@@ -110,6 +127,8 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
     .field-label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
     .grupo-checks{display:flex;flex-direction:column;gap:4px;max-height:10rem;overflow:auto}
     .grupo-check{display:flex;align-items:center;gap:6px;font-size:13px}
+    .ciencia-ok{color:var(--color-status-success,#2e7d32);font-weight:700}
+    .ciencia-pendente{color:var(--color-text-muted);font-weight:700}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -132,19 +151,24 @@ export class AvisosPage {
     data: new FormControl('2026-12-03', { nonNullable: true, validators: [Validators.required] })
   });
 
+  /** Percentual exibido: derivado da ciência individual para audiências dirigidas; consolidado para toda a igreja. */
+  cienciaExibida(notice: NoticeItem): number {
+    if (notice.audiencia === 'Toda a igreja') return notice.ciencia;
+    const total = this.avisos.destinatariosDoAviso(notice).length;
+    if (total === 0) return 0;
+    return Math.round(((notice.ciencias ?? []).length / total) * 100);
+  }
+
+  /** Lista individual de destinatários com status de ciência — "os líderes viram?" respondido nome a nome. */
+  cienciaIndividual(notice: NoticeItem): { pessoaId: string; nome: string; data?: string }[] {
+    return this.avisos.destinatariosDoAviso(notice).map(destinatario => ({
+      ...destinatario,
+      data: (notice.ciencias ?? []).find(c => c.pessoaId === destinatario.pessoaId)?.data
+    }));
+  }
+
   destinatarios(notice: NoticeItem): number {
-    const subtree = subtreeIds(notice.unidadeId);
-    const grupos = this.grupos.groups().filter(g => subtree.has(g.unidadeId));
-    if (notice.audiencia === 'Liderança') {
-      return new Set(grupos.flatMap(g => g.lideres)).size;
-    }
-    if (notice.audiencia === 'Regentes') {
-      return new Set(grupos.flatMap(g => g.regentes)).size;
-    }
-    if (notice.audiencia === 'Grupos específicos') {
-      return grupos.filter(g => notice.grupoIds?.includes(g.id)).reduce((acc, g) => acc + this.grupos.contagemGrupo(g.id), 0);
-    }
-    return this.pessoas.people().filter(p => p.situacao === 'ativo' && subtree.has(p.unidadeId)).length;
+    return this.avisos.destinatariosDoAviso(notice).length;
   }
 
   cienciaPorUnidade(notice: NoticeItem): { unidadeId: string; pessoas: number; ciencia: number }[] {

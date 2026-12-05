@@ -109,7 +109,8 @@ export class UnidadesPage {
   });
 
   leadershipLabel(unitId: string): string {
-    const ativa = this.acessos.nomeacoes().find(item => item.unidadeId === unitId && !item.fim);
+    const administrativa = new Set(['secretaria-local', 'tesoureiro-local', 'coordenador-departamento']);
+    const ativa = this.acessos.nomeacoes().find(item => item.unidadeId === unitId && !item.fim && administrativa.has(item.tipo));
     if (ativa) return `${ativa.pessoa} — ${ativa.funcao}${ativa.interina ? ' (interina)' : ''}`;
     const nominal = UNITS.find(unit => unit.id === unitId)?.responsavel;
     return nominal ?? 'Sem responsável nomeado';

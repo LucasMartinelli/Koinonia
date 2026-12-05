@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import {DatePipe, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MOCK_TODAY } from '../../core/clock';
 import { Dialog } from 'primeng/dialog';
 import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
 import { TesourariaRepository } from '../../core/data/tesouraria.repository';
@@ -73,13 +74,13 @@ import { inputValue } from '../../shared/input-value';
           <tbody>
             @for (tx of filteredTransactions(); track tx.id) {
               <tr>
-                <td class="mono">{{ tx.id }}</td><td class="mono">{{ tx.data | date:'dd/MM/yyyy' }}</td><td><strong>{{ tx.descricao }}</strong></td><td>{{ tx.categoria }}</td><td>{{ base.unitName(tx.unidadeId) }}</td>
+                <td class="mono">{{ tx.id }}</td><td class="mono">{{ tx.data | date:'dd/MM/yyyy' }}</td><td><strong>{{ tx.descricao }}</strong>@if (tx.comprovanteNome) { <br><small class="muted">comprovante: {{ tx.comprovanteNome }}</small> }@if (tx.motivoEstorno) { <br><small class="muted">estornado: {{ tx.motivoEstorno }}</small> }</td><td>{{ tx.categoria }}</td><td>{{ base.unitName(tx.unidadeId) }}</td>
                 <td><ko-tag [value]="tx.status" [severity]="tx.status | statusSeverity" /></td>
                 <td class="num" [style.color]="tx.status === 'estornado' ? 'var(--color-text-secondary)' : tx.tipo === 'saida' ? 'var(--color-status-danger)' : 'var(--color-status-success)'">{{ tx.tipo === 'saida' ? '−' : '+' }}{{ tx.valorCentavos | brlCentavos }}</td>
                 <td class="row-actions">
                   <ko-button label="Editar" size="small" appearance="text" [disabled]="tx.status === 'estornado' || tx.movimentoInterno || !context.can('tesouraria:lancar')" (clicked)="openEdit(tx)" />
                   <ko-button label="Confirmar" size="small" appearance="text" [disabled]="tx.status !== 'pendente' || !context.can('tesouraria:confirmar')" (clicked)="tesouraria.confirmTransaction(tx.id)" />
-                  <ko-button label="Estornar" size="small" appearance="text" severity="danger" [disabled]="tx.status === 'estornado' || !context.can('tesouraria:estornar')" (clicked)="tesouraria.reverseTransaction(tx.id)" />
+                  <ko-button label="Estornar" size="small" appearance="text" severity="danger" [disabled]="tx.status === 'estornado' || !context.can('tesouraria:estornar')" (clicked)="openEstorno(tx)" />
                 </td>
               </tr>
             } @empty {
@@ -109,6 +110,7 @@ import { inputValue } from '../../shared/input-value';
                 <td>
                   @if (row.prestacao; as pc) {
                     <ko-tag [value]="pc.status" [severity]="pc.status | statusSeverity" />
+                    @if (pc.motivoDevolucao) { <br><small class="muted">{{ pc.motivoDevolucao }}</small> }
                   } @else {
                     <ko-tag value="sem lançamentos" severity="secondary" />
                   }
@@ -166,10 +168,42 @@ import { inputValue } from '../../shared/input-value';
         </div>
         <div class="field"><label for="tx-type">Tipo</label><select id="tx-type" formControlName="tipo"><option value="entrada">Entrada</option><option value="saida">Saída</option></select></div>
         <div class="field"><label for="tx-unit">Unidade</label><select id="tx-unit" formControlName="unidadeId">@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
+        @if (!editingId()) {
+          <div class="field"><label for="tx-date">Data do lançamento</label><input id="tx-date" type="date" formControlName="data" />
+            @if (form.controls.data.touched && form.controls.data.invalid) { <small class="field-error">Informe a data do lançamento.</small> }
+          </div>
+          <div class="field"><label for="tx-comprovante">Comprovante</label><input id="tx-comprovante" type="file" (change)="comprovanteSelecionado($event)" />
+            @if (comprovanteNome()) { <small class="muted">Anexado: {{ comprovanteNome() }}</small> }
+          </div>
+        }
         @if (editingId()) { <p class="muted form-wide">Edição de {{ editingId() }}: tipo, unidade e data permanecem inalterados.</p> }
         @else { <p class="muted form-wide">O lançamento entra como pendente de conciliação.</p> }
         <div class="form-wide"><ko-button [label]="editingId() ? 'Salvar alterações' : 'Criar lançamento'" type="submit" [disabled]="form.invalid" /></div>
       </form>
+    </p-dialog>
+
+    <p-dialog header="Estornar lançamento" [visible]="estornoTx() !== null" (visibleChange)="!$event && estornoTx.set(null)" [modal]="true" [style]="{width: '32rem'}">
+      @if (estornoTx(); as tx) {
+        <form class="form-grid" (submit)="confirmarEstorno(); $event.preventDefault()">
+          <p class="form-wide muted">O estorno de <strong>{{ tx.id }}</strong> fica registrado com motivo e, quando existe, estorna também o par interno vinculado. O lançamento original não é apagado — a trilha é preservada.</p>
+          <div class="field form-wide"><label for="estorno-motivo">Motivo do estorno</label><textarea id="estorno-motivo" rows="3" [formControl]="estornoMotivo"></textarea>
+            @if (estornoMotivo.touched && estornoMotivo.invalid) { <small class="field-error">Descreva o motivo com ao menos 6 caracteres.</small> }
+          </div>
+          <div class="form-wide"><ko-button label="Confirmar estorno" severity="danger" type="submit" [disabled]="estornoMotivo.invalid" /></div>
+        </form>
+      }
+    </p-dialog>
+
+    <p-dialog header="Devolver prestação de contas" [visible]="devolucaoPc() !== null" (visibleChange)="!$event && devolucaoPc.set(null)" [modal]="true" [style]="{width: '32rem'}">
+      @if (devolucaoPc(); as pc) {
+        <form class="form-grid" (submit)="confirmarDevolucao(); $event.preventDefault()">
+          <p class="form-wide muted">A devolução de <strong>{{ pc.id }}</strong> ({{ base.unitName(pc.unidadeId) }} — {{ pc.periodo }}) precisa apontar o que a igreja deve ajustar; o motivo fica registrado na trilha e visível para a tesouraria local.</p>
+          <div class="field form-wide"><label for="devolucao-motivo">Motivo da devolução</label><textarea id="devolucao-motivo" rows="3" [formControl]="devolucaoMotivo"></textarea>
+            @if (devolucaoMotivo.touched && devolucaoMotivo.invalid) { <small class="field-error">Descreva o motivo com ao menos 10 caracteres.</small> }
+          </div>
+          <div class="form-wide"><ko-button label="Confirmar devolução" severity="danger" type="submit" [disabled]="devolucaoMotivo.invalid" /></div>
+        </form>
+      }
     </p-dialog>
   `,
   styles: [`
@@ -207,8 +241,14 @@ export class TesourariaPage {
     categoria: new FormControl('Contribuições', { nonNullable: true, validators: [Validators.required] }),
     tipo: new FormControl<'entrada' | 'saida'>('entrada', { nonNullable: true, validators: [Validators.required] }),
     valor: new FormControl(100, { nonNullable: true, validators: [Validators.required, Validators.min(0.01)] }),
-    unidadeId: new FormControl(this.context.unitId(), { nonNullable: true, validators: [Validators.required] })
+    unidadeId: new FormControl(this.context.unitId(), { nonNullable: true, validators: [Validators.required] }),
+    data: new FormControl(MOCK_TODAY, { nonNullable: true, validators: [Validators.required] })
   });
+  readonly comprovanteNome = signal<string | null>(null);
+  readonly estornoTx = signal<TransactionItem | null>(null);
+  readonly estornoMotivo = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(6)] });
+  readonly devolucaoPc = signal<PrestacaoContas | null>(null);
+  readonly devolucaoMotivo = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10)] });
 
   readonly title = computed(() => ({ painel: 'Tesouraria — painel', lancamentos: 'Tesouraria — lançamentos' } as Record<string,string>)[this.view()] ?? 'Tesouraria — prestação de contas');
   readonly elegiveis = computed(() => this.tesouraria.transactions().filter(t => t.status !== 'estornado'));
@@ -260,7 +300,38 @@ export class TesourariaPage {
 
 
   devolverPrestacao(pc: PrestacaoContas): void {
-    this.tesouraria.returnPrestacao(pc.id, 'Ajuste solicitado pela homologação.');
+    this.devolucaoMotivo.reset('');
+    this.devolucaoPc.set(pc);
+  }
+
+  confirmarDevolucao(): void {
+    const pc = this.devolucaoPc();
+    if (!pc || this.devolucaoMotivo.invalid) {
+      this.devolucaoMotivo.markAsTouched();
+      return;
+    }
+    this.tesouraria.returnPrestacao(pc.id, this.devolucaoMotivo.value.trim());
+    this.devolucaoPc.set(null);
+  }
+
+  openEstorno(tx: TransactionItem): void {
+    this.estornoMotivo.reset('');
+    this.estornoTx.set(tx);
+  }
+
+  confirmarEstorno(): void {
+    const tx = this.estornoTx();
+    if (!tx || this.estornoMotivo.invalid) {
+      this.estornoMotivo.markAsTouched();
+      return;
+    }
+    this.tesouraria.reverseTransaction(tx.id, this.estornoMotivo.value.trim());
+    this.estornoTx.set(null);
+  }
+
+  comprovanteSelecionado(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    this.comprovanteNome.set(file ? file.name : null);
   }
 
   constructor() {
@@ -307,13 +378,15 @@ export class TesourariaPage {
     this.editingId.set(null);
     this.form.controls.tipo.enable();
     this.form.controls.unidadeId.enable();
-    this.form.reset({ descricao: '', categoria: 'Contribuições', tipo: 'entrada', valor: 100, unidadeId: this.context.unitId() });
+    this.comprovanteNome.set(null);
+    this.form.reset({ descricao: '', categoria: 'Contribuições', tipo: 'entrada', valor: 100, unidadeId: this.context.unitId(), data: MOCK_TODAY });
     this.newOpen.set(true);
   }
 
   openEdit(tx: TransactionItem): void {
     this.editingId.set(tx.id);
-    this.form.reset({ descricao: tx.descricao, categoria: tx.categoria, tipo: tx.tipo, valor: tx.valorCentavos / 100, unidadeId: tx.unidadeId });
+    this.comprovanteNome.set(null);
+    this.form.reset({ descricao: tx.descricao, categoria: tx.categoria, tipo: tx.tipo, valor: tx.valorCentavos / 100, unidadeId: tx.unidadeId, data: tx.data });
     this.form.controls.tipo.disable();
     this.form.controls.unidadeId.disable();
     this.formTipo.set(tx.tipo);
@@ -329,7 +402,7 @@ export class TesourariaPage {
     if (editing) {
       this.tesouraria.updateTransaction(editing, { descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, valorCentavos: Math.round(this.form.controls.valor.value * 100) });
     } else {
-      this.tesouraria.createTransaction({ descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, tipo: this.form.controls.tipo.value, valorCentavos: Math.round(this.form.controls.valor.value * 100), unidadeId: this.form.controls.unidadeId.value });
+      this.tesouraria.createTransaction({ descricao: this.form.controls.descricao.value, categoria: this.form.controls.categoria.value, tipo: this.form.controls.tipo.value, valorCentavos: Math.round(this.form.controls.valor.value * 100), unidadeId: this.form.controls.unidadeId.value, data: this.form.controls.data.value, ...(this.comprovanteNome() ? { comprovanteNome: this.comprovanteNome()! } : {}) });
     }
     this.editingId.set(null);
     this.newOpen.set(false);

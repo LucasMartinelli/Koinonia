@@ -7,7 +7,7 @@ import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
 import { AgendaRepository } from '../../core/data/agenda.repository';
 import { EscalasRepository } from '../../core/data/escalas.repository';
 import { AppContextService } from '../../core/context/app-context.service';
-import { DEPARTMENTS, EventItem } from '../../core/models';
+import { DEPARTMENTS, EventItem, ItemGrade, PresetGrade, SerieProgramacao } from '../../core/models';
 import { MOCK_TODAY } from '../../core/clock';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
@@ -26,6 +26,14 @@ interface CalendarCell {
   eventos: CellEvent[];
 }
 
+type PresetItemForm = FormGroup<{
+  incluir: FormControl<boolean>;
+  titulo: FormControl<string>;
+  horario: FormControl<string>;
+  horarioFim: FormControl<string>;
+  publico: FormControl<string>;
+}>;
+
 const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 @Component({
@@ -33,7 +41,11 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
   imports: [DatePipe, RouterLink, ReactiveFormsModule, Dialog, KoButtonComponent, KoTagComponent, StatusSeverityPipe, KoPageHeaderComponent],
   template: `
     <ko-page-header title="Agenda" description="Calendário da igreja com eventos por unidade, público e escalas vinculadas.">
-      <ko-button label="Novo evento" appearance="outlined" (clicked)="newOpen.set(true)" />
+      <ko-button label="Grade de programação" appearance="text" (clicked)="gradeOpen.set(true)" />
+      @if (podeGerirGrade()) {
+        <ko-button label="Campanhas e propósitos" appearance="text" (clicked)="seriesOpen.set(true)" />
+        <ko-button label="Novo evento" appearance="outlined" (clicked)="newOpen.set(true)" />
+      }
     </ko-page-header>
 
 
@@ -55,8 +67,8 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
           <div class="cal-cell" [class.cal-cell--out]="!cell.inMonth" [class.cal-cell--today]="cell.data === today">
             <span class="cal-day">{{ cell.dia }}</span>
             @for (cellEvent of cell.eventos; track cellEvent.item.id) {
-              <button type="button" class="cal-event" [class.cal-event--continuation]="cellEvent.continuacao" (click)="selected.set(cellEvent.item)">
-                @if (cellEvent.continuacao) { <span class="cal-event-time mono">↳ cont.</span> } @else { <span class="cal-event-time mono">{{ cellEvent.item.horario }}</span> } {{ cellEvent.item.titulo }}@if (cellEvent.item.status === 'cancelado') { <small> · cancelado</small> }
+              <button type="button" class="cal-event" [class.cal-event--continuation]="cellEvent.continuacao" (click)="openEvent(cellEvent.item)">
+                @if (cellEvent.continuacao) { <span class="cal-event-time mono">↳ cont.</span> } @else { <span class="cal-event-time mono">{{ cellEvent.item.horario }}</span> } {{ cellEvent.item.titulo }}@if (cellEvent.item.status === 'cancelado') { <small> · cancelado</small> }@if (cellEvent.item.status === 'remanejado') { <small> · remanejado</small> }
               </button>
             }
           </div>
@@ -64,7 +76,7 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
       </div>
       <div class="cal-listview">
         @for (event of monthEvents(); track event.id) {
-          <button type="button" class="cal-listitem" (click)="selected.set(event)">
+          <button type="button" class="cal-listitem" (click)="openEvent(event)">
             <span class="cal-listitem-date mono">{{ event.data | date:'dd/MM' }}</span>
             <span class="cal-listitem-time mono">{{ event.horario }}</span>
             <span class="cal-listitem-title">{{ event.titulo }}@if (event.status === 'cancelado') { <small> · cancelado</small> }@if (event.dataFim && event.dataFim !== event.data) { <small> · até {{ event.dataFim | date:'dd/MM' }}</small> }</span>
@@ -86,9 +98,17 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
           <p><strong>Data</strong><br><span class="mono">{{ event.data | date:'dd/MM/yyyy' }} · {{ event.horario }}@if (event.horarioFim) { — @if (event.dataFim && event.dataFim !== event.data) { {{ event.dataFim | date:'dd/MM/yyyy' }} · }{{ event.horarioFim }} }</span></p>
           <p><strong>Organizador</strong><br>{{ base.unitName(event.unidadeId) }}</p>
           <p><strong>Anfitrião</strong><br>{{ base.unitName(event.anfitriaoUnidadeId ?? event.unidadeId) }}</p>
-          <p><strong>Público / status</strong><br>{{ event.publico }} · <ko-tag [value]="event.status" [severity]="event.status === 'cancelado' ? 'danger' : 'info'" /></p>
+          <p><strong>Público / status</strong><br>{{ event.publico }} · <ko-tag [value]="event.status" [severity]="event.status === 'cancelado' || event.status === 'remanejado' ? 'danger' : 'info'" /></p>
+          <p><strong>Tipo / origem</strong><br>{{ tipoNome(event.tipoId) }} · {{ origemLabel(event) }}</p>
+          @if (event.pregadores) { <p class="form-wide"><strong>Pregação</strong><br>{{ event.pregadores }}</p> }
+          @if (event.observacao) { <p class="form-wide"><strong>Observação</strong><br>{{ event.observacao }}</p> }
+          @if (event.status === 'remanejado' && event.remanejadaParaId) { <p class="form-wide"><strong>Remanejada</strong><br>Esta ocorrência foi remanejada; a programação regular da grade permanece inalterada.</p> }
           <p><strong>Departamento</strong><br>{{ base.departmentName(event.departamentoId) }}</p>
           <p class="form-wide"><strong>Local</strong><br>{{ event.local }}</p>
+          @if (conflitosDo(event).length > 0) {
+            <p class="form-wide conflito"><strong>Possível conflito de agenda</strong><br>
+            Há {{ conflitosDo(event).length }} programação(ões) no mesmo local e horário aproximado: @for (conflito of conflitosDo(event); track conflito.id; let last = $last) { {{ conflito.titulo }}{{ last ? '' : ', ' }} }. Nada é bloqueado — a igreja decide.</p>
+          }
         </div>
 
         <section class="event-section">
@@ -102,8 +122,182 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
             <p class="muted">Nenhuma escala vinculada a este evento.</p>
           }
           <p class="muted"><a routerLink="/gestao/escalas">Abrir escalas</a> para confirmar ou substituir participantes.</p>
-          <ko-button label="Cancelar evento" appearance="text" severity="danger" [disabled]="event.status === 'cancelado'" (clicked)="agenda.cancelEvent(event.id); selected.set(null)" />
+          @if (context.can('agenda:gerir')) {
+            <div class="detail-actions">
+              @if (event.status === 'agendado') {
+                <ko-button label="Remanejar esta ocorrência" appearance="text" (clicked)="remanejarAberto.set(!remanejarAberto())" />
+              }
+              <ko-button label="Cancelar evento" appearance="text" severity="danger" [disabled]="event.status !== 'agendado'" (clicked)="agenda.cancelEvent(event.id); selected.set(null)" />
+            </div>
+          }
+          @if (remanejarAberto() && event.status === 'agendado') {
+            <form [formGroup]="remanejarForm" (ngSubmit)="submitRemanejar(event)" class="remanejar-form">
+              <div class="field"><label for="rm-data">Nova data</label><input id="rm-data" type="date" formControlName="novaData" /></div>
+              <div class="field"><label for="rm-hora">Novo horário</label><input id="rm-hora" type="time" formControlName="novoHorario" /></div>
+              <ko-button label="Confirmar remanejamento" type="submit" size="small" [disabled]="remanejarForm.invalid" />
+            </form>
+            <p class="muted">Exceção pontual: só esta ocorrência muda; a grade e as próximas edições não são afetadas.</p>
+          }
         </section>
+      }
+    </p-dialog>
+
+
+    <p-dialog header="Grade de programação" [(visible)]="gradeOpen" [modal]="true" [style]="{width: '44rem'}">
+      <p class="muted">A grade expressa o ritmo normal da igreja — sem datas absolutas. Ocorrências são geradas no horizonte; exceções (cancelar ou remanejar uma data) não quebram a recorrência.</p>
+
+      <section class="event-section">
+        <h3>Itens da grade</h3>
+        @for (item of agenda.grade(); track item.id) {
+          <div class="grade-item">
+            <div class="grade-item-info">
+              <strong>{{ item.titulo }}</strong>
+              <span class="muted">{{ recorrenciaLabel(item) }} · {{ item.horario }}@if (item.horarioFim) {–{{ item.horarioFim }} } · {{ tipoNome(item.tipoId) }}</span>
+            </div>
+            <ko-tag [value]="item.status" [severity]="item.status === 'ativo' ? 'success' : 'warn'" />
+            @if (podeGerirGrade()) {
+              <span class="grade-item-actions">
+                <ko-button label="Editar" appearance="text" size="small" (clicked)="editarItemGrade(item)" />
+                @if (item.status === 'ativo') {
+                  <ko-button label="Suspender" appearance="text" size="small" (clicked)="agenda.mudarStatusItemGrade(item.id, 'suspenso')" />
+                } @else {
+                  <ko-button label="Reativar" appearance="text" size="small" (clicked)="agenda.mudarStatusItemGrade(item.id, 'ativo')" />
+                }
+                @if (item.status !== 'encerrado') {
+                  <ko-button label="Encerrar" appearance="text" size="small" severity="danger" (clicked)="agenda.mudarStatusItemGrade(item.id, 'encerrado')" />
+                }
+              </span>
+            }
+          </div>
+        } @empty {
+          <p class="muted">Nenhum item de grade nesta unidade — a programação está sendo lançada evento a evento. Aplique um preset ou cadastre um item.</p>
+        }
+      </section>
+
+      <section class="event-section">
+        <h3>Aplicar preset</h3>
+        @for (preset of agenda.presetsGrade(); track preset.id) {
+          <div class="grade-item">
+            <div class="grade-item-info">
+              <strong>{{ preset.nome }}</strong>
+              <span class="muted">{{ preset.itens.length }} item(ns): @for (pi of preset.itens; track pi.titulo; let last = $last) { {{ pi.titulo }}{{ last ? '' : ', ' }} }</span>
+            </div>
+            @if (podeGerirGrade()) {
+              <ko-button label="Pré-visualizar" appearance="text" size="small" (clicked)="abrirPreset(preset)" />
+            }
+          </div>
+        }
+        <p class="muted">Presets são copiados para a grade da unidade sem vínculo de sincronização — depois de aplicados, ajuste livremente.</p>
+      </section>
+
+      <section class="event-section">
+        <h3>{{ gradeEditandoId() ? 'Editar item de grade' : 'Novo item de grade' }}</h3>
+        @if (!podeGerirGrade()) {
+          <p class="muted">Somente pastor/dirigente ou secretaria autorizada alteram a grade da própria igreja; este perfil apenas consulta o ritmo da igreja.</p>
+        }
+        @if (podeGerirGrade()) {
+        <form [formGroup]="gradeForm" (ngSubmit)="submitGradeItem()" class="form-grid">
+          <div class="field form-wide"><label for="gi-titulo">Título</label><input id="gi-titulo" formControlName="titulo" autocomplete="off" /></div>
+          <div class="field"><label for="gi-tipo">Tipo</label><select id="gi-tipo" formControlName="tipoId">@for (tipo of agenda.tiposProgramacao(); track tipo.id) { <option [value]="tipo.id">{{ tipo.nome }}</option> }</select></div>
+          <div class="field"><label for="gi-rec">Recorrência</label><select id="gi-rec" formControlName="recorrenciaTipo">
+            <option value="semanal">Semanal</option><option value="mensal-posicao">Mensal (posição da semana)</option><option value="mensal-dia">Mensal (dia do mês)</option><option value="diaria">Diária</option>
+          </select></div>
+          @if (gradeForm.controls.recorrenciaTipo.value !== 'diaria' && gradeForm.controls.recorrenciaTipo.value !== 'mensal-dia') {
+            <div class="field"><label for="gi-dow">Dia da semana</label><select id="gi-dow" formControlName="diaSemana">
+              @for (d of diasSemana; track d.value) { <option [value]="d.value">{{ d.label }}</option> }
+            </select></div>
+          }
+          @if (gradeForm.controls.recorrenciaTipo.value === 'mensal-posicao') {
+            <div class="field"><label for="gi-pos">Posição no mês</label><select id="gi-pos" formControlName="posicao">
+              <option [value]="1">Primeiro(a)</option><option [value]="2">Segundo(a)</option><option [value]="3">Terceiro(a)</option><option [value]="4">Quarto(a)</option>
+            </select></div>
+          }
+          @if (gradeForm.controls.recorrenciaTipo.value === 'mensal-dia') {
+            <div class="field"><label for="gi-dm">Dia do mês</label><input id="gi-dm" type="number" min="1" max="31" formControlName="diaMes" /></div>
+          }
+          <div class="field"><label for="gi-hora">Horário</label><input id="gi-hora" type="time" formControlName="horario" /></div>
+          <div class="field"><label for="gi-fim">Término</label><input id="gi-fim" type="time" formControlName="horarioFim" /></div>
+          <div class="field"><label for="gi-publico">Público</label><select id="gi-publico" formControlName="publico"><option value="Geral">Geral</option><option value="Membros">Membros</option><option value="Liderança">Liderança</option><option value="Equipe">Equipe</option></select></div>
+          <div class="field form-wide"><label for="gi-local">Local</label><input id="gi-local" formControlName="local" autocomplete="off" /></div>
+          <div class="form-wide grade-form-actions">
+            <ko-button [label]="gradeEditandoId() ? 'Salvar alterações' : 'Adicionar à grade'" type="submit" [disabled]="gradeForm.invalid" />
+            @if (gradeEditandoId()) {
+              <ko-button label="Cancelar edição" appearance="text" type="button" (clicked)="cancelarEdicaoGrade()" />
+            }
+          </div>
+        </form>
+        }
+      </section>
+    </p-dialog>
+
+
+    <p-dialog header="Campanhas e propósitos" [(visible)]="seriesOpen" [modal]="true" [style]="{width: '44rem'}">
+      <p class="muted">Séries temáticas não entram na grade permanente: têm início, tema e pregadores, com quantidade prevista ou duração indefinida. No mock, ocorrências são materializadas no mesmo horizonte de demonstração da grade.</p>
+
+      <section class="event-section">
+        <h3>Séries da igreja</h3>
+        @for (serie of agenda.series(); track serie.id) {
+          <div class="grade-item">
+            <div class="grade-item-info">
+              <strong>{{ naturezaSerieLabel(serie) }} — {{ serie.tema }}</strong>
+              <span class="muted">{{ recorrenciaLabel(serie) }} · início {{ serie.dataInicio | date:'dd/MM/yyyy' }} · {{ serie.quantidadeOcorrencias ? serie.quantidadeOcorrencias + ' ocorrência(s) previstas' : 'sem quantidade final definida' }}@if (serie.pregadores) { · {{ serie.pregadores }} }</span>
+            </div>
+            <ko-tag [value]="serie.status" [severity]="serie.status === 'ativa' ? 'success' : 'warn'" />
+            @if (serie.status === 'ativa') {
+              <span class="grade-item-actions">
+                <ko-button label="Encerrar mantendo" appearance="text" size="small" (clicked)="agenda.encerrarSerie(serie.id, 'manter')" />
+                <ko-button label="Cancelar futuras" appearance="text" size="small" severity="danger" (clicked)="agenda.encerrarSerie(serie.id, 'cancelar')" />
+              </span>
+            }
+          </div>
+        } @empty {
+          <p class="muted">Nenhuma campanha ou propósito cadastrado nesta igreja.</p>
+        }
+      </section>
+
+      <section class="event-section">
+        <h3>Nova série</h3>
+        <form [formGroup]="serieForm" (ngSubmit)="submitSerie()" class="form-grid">
+          <div class="field"><label for="sr-natureza">Natureza</label><select id="sr-natureza" formControlName="natureza"><option value="campanha">Campanha</option><option value="proposito">Propósito</option></select></div>
+          <div class="field form-wide"><label for="sr-tema">Tema</label><input id="sr-tema" formControlName="tema" autocomplete="off" placeholder="Ex.: 12 dias para 12 meses de vitória" /></div>
+          <div class="field form-wide"><label for="sr-pregadores">Pregadores</label><input id="sr-pregadores" formControlName="pregadores" autocomplete="off" placeholder="Nome de exibição; convidado externo não exige conta" /></div>
+          <div class="field"><label for="sr-tipo">Tipo</label><select id="sr-tipo" formControlName="tipoId">@for (tipo of agenda.tiposProgramacao(); track tipo.id) { <option [value]="tipo.id">{{ tipo.nome }}</option> }</select></div>
+          <div class="field"><label for="sr-rec">Recorrência</label><select id="sr-rec" formControlName="recorrenciaTipo"><option value="diaria">Diária</option><option value="semanal">Semanal</option></select></div>
+          @if (serieForm.controls.recorrenciaTipo.value === 'semanal') {
+            <div class="field"><label for="sr-dow">Dia da semana</label><select id="sr-dow" formControlName="diaSemana">@for (d of diasSemana; track d.value) { <option [value]="d.value">{{ d.label }}</option> }</select></div>
+          }
+          <div class="field"><label for="sr-inicio">Início</label><input id="sr-inicio" type="date" formControlName="dataInicio" /></div>
+          <div class="field"><label for="sr-quantidade">Quantidade</label><input id="sr-quantidade" type="number" min="1" formControlName="quantidade" placeholder="Vazio = indefinida" /></div>
+          <div class="field"><label for="sr-hora">Horário</label><input id="sr-hora" type="time" formControlName="horario" /></div>
+          <div class="field"><label for="sr-fim">Término</label><input id="sr-fim" type="time" formControlName="horarioFim" /></div>
+          <div class="field"><label for="sr-publico">Público</label><select id="sr-publico" formControlName="publico"><option value="Geral">Geral</option><option value="Membros">Membros</option><option value="Liderança">Liderança</option><option value="Equipe">Equipe</option></select></div>
+          <div class="field form-wide"><label for="sr-local">Local</label><input id="sr-local" formControlName="local" autocomplete="off" /></div>
+          <div class="form-wide"><ko-button label="Criar série" type="submit" [disabled]="serieForm.invalid" /></div>
+        </form>
+      </section>
+    </p-dialog>
+
+    <p-dialog [header]="'Aplicar preset — ' + (presetSelecionado()?.nome ?? '')" [visible]="presetSelecionado() !== null" (visibleChange)="!$event && presetSelecionado.set(null)" [modal]="true" [style]="{width: '42rem'}">
+      @if (presetSelecionado(); as preset) {
+        <p class="muted">Revise a cópia antes de aplicar: é possível remover itens e ajustar título, horário e público. Depois de aplicado, o preset ministerial não sincroniza nem sobrescreve a grade local.</p>
+        @for (itemForm of presetForms(); track itemForm; let index = $index) {
+          <section class="preset-item" [formGroup]="itemForm">
+            <div class="preset-item-head">
+              <label class="preset-check"><input type="checkbox" formControlName="incluir" /> Incluir na grade local</label>
+              <span class="muted">{{ recorrenciaLabel(preset.itens[index]) }} · {{ tipoNome(preset.itens[index].tipoId) }}</span>
+            </div>
+            <div class="form-grid">
+              <div class="field form-wide"><label [for]="'pi-titulo-' + index">Título</label><input [id]="'pi-titulo-' + index" formControlName="titulo" autocomplete="off" /></div>
+              <div class="field"><label [for]="'pi-hora-' + index">Horário</label><input [id]="'pi-hora-' + index" type="time" formControlName="horario" /></div>
+              <div class="field"><label [for]="'pi-fim-' + index">Término</label><input [id]="'pi-fim-' + index" type="time" formControlName="horarioFim" /></div>
+              <div class="field"><label [for]="'pi-publico-' + index">Público</label><select [id]="'pi-publico-' + index" formControlName="publico"><option value="Geral">Geral</option><option value="Membros">Membros</option><option value="Liderança">Liderança</option><option value="Equipe">Equipe</option></select></div>
+            </div>
+          </section>
+        }
+        <div class="preset-actions">
+          <ko-button label="Cancelar" appearance="text" type="button" (clicked)="presetSelecionado.set(null); presetForms.set([])" />
+          <ko-button label="Aplicar cópia local" type="button" (clicked)="aplicarPresetEditado()" />
+        </div>
       }
     </p-dialog>
 
@@ -122,6 +316,7 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
         <div class="field"><label for="ev-host">Anfitrião</label><select id="ev-host" formControlName="anfitriaoUnidadeId"><option value="">Mesmo do organizador</option>@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
         <div class="field"><label for="ev-public">Público</label><select id="ev-public" formControlName="publico"><option value="Geral">Geral</option><option value="Membros">Membros</option><option value="Liderança">Liderança</option><option value="Equipe">Equipe</option></select></div>
         <div class="field"><label for="ev-dept">Departamento</label><select id="ev-dept" formControlName="departamentoId"><option value="">Geral / institucional</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select></div>
+        <div class="field"><label for="ev-tipo">Tipo</label><select id="ev-tipo" formControlName="tipoId">@for (tipo of agenda.tiposProgramacao(); track tipo.id) { <option [value]="tipo.id">{{ tipo.nome }}</option> }</select></div>
         <div class="field form-wide"><label for="ev-local">Local</label><input id="ev-local" formControlName="local" autocomplete="off" /></div>
         <p class="muted form-wide">Para vigílias ou eventos que atravessam a meia-noite, informe a data final.</p>
         <div class="form-wide"><ko-button label="Cadastrar evento" type="submit" [disabled]="form.invalid" /></div>
@@ -148,6 +343,18 @@ const MONTH_NAMES = ['janeiro','fevereiro','março','abril','maio','junho','julh
     .event-section{border-top:1px solid var(--color-border-subtle);margin-top:var(--space-3);padding-top:var(--space-3)}
     .event-section h3{margin:0 0 var(--space-2);font-size:13px}
     .event-line{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;flex-wrap:wrap}
+    .grade-item{display:flex;align-items:center;gap:var(--space-3);padding:8px 0;border-bottom:1px solid var(--color-border-subtle);flex-wrap:wrap}
+    .grade-item:last-child{border-bottom:0}
+    .grade-item-info{flex:1;min-width:12rem;display:flex;flex-direction:column;gap:2px;font-size:13px}
+    .grade-item-actions{display:flex;gap:2px}
+    .detail-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-2)}
+    .grade-form-actions{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+    .preset-item{border:1px solid var(--color-border-subtle);border-radius:var(--radius-md);padding:var(--space-3);margin:var(--space-3) 0;display:grid;gap:var(--space-3)}
+    .preset-item-head{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center;flex-wrap:wrap}
+    .preset-check{display:flex;align-items:center;gap:var(--space-2);font-weight:600;font-size:var(--font-size-sm)}
+    .preset-actions{display:flex;justify-content:flex-end;gap:var(--space-2);margin-top:var(--space-3)}
+    .conflito{border-left:3px solid var(--color-status-warning);background:color-mix(in srgb, var(--color-status-warning) 8%, transparent);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md)}
+    .remanejar-form{display:flex;gap:var(--space-3);align-items:end;margin-top:var(--space-3);flex-wrap:wrap}
     .cal-listview{display:none}
     @media (max-width:700px){
       .cal-cell{min-height:64px}
@@ -175,7 +382,209 @@ export class AgendaPage {
   readonly anoMes = signal('2026-12');
   readonly selected = signal<EventItem | null>(null);
   readonly newOpen = signal(false);
+  readonly gradeOpen = signal(false);
+  readonly seriesOpen = signal(false);
+  readonly remanejarAberto = signal(false);
+  readonly gradeEditandoId = signal<string | null>(null);
+  readonly presetSelecionado = signal<PresetGrade | null>(null);
+  readonly presetForms = signal<PresetItemForm[]>([]);
   readonly departments = DEPARTMENTS;
+  readonly diasSemana = [
+    { value: 0, label: 'Domingo' }, { value: 1, label: 'Segunda' }, { value: 2, label: 'Terça' },
+    { value: 3, label: 'Quarta' }, { value: 4, label: 'Quinta' }, { value: 5, label: 'Sexta' }, { value: 6, label: 'Sábado' }
+  ];
+  readonly remanejarForm = new FormGroup({
+    novaData: new FormControl('2027-01-10', { nonNullable: true, validators: [Validators.required] }),
+    novoHorario: new FormControl('18:00', { nonNullable: true, validators: [Validators.required] })
+  });
+  readonly serieForm = new FormGroup({
+    natureza: new FormControl<'campanha' | 'proposito'>('campanha', { nonNullable: true }),
+    tema: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(4)] }),
+    pregadores: new FormControl('', { nonNullable: true }),
+    tipoId: new FormControl('tp-celebracao', { nonNullable: true, validators: [Validators.required] }),
+    recorrenciaTipo: new FormControl<'diaria' | 'semanal'>('diaria', { nonNullable: true }),
+    diaSemana: new FormControl(5, { nonNullable: true }),
+    dataInicio: new FormControl(MOCK_TODAY, { nonNullable: true, validators: [Validators.required] }),
+    quantidade: new FormControl('', { nonNullable: true }),
+    horario: new FormControl('19:30', { nonNullable: true, validators: [Validators.required] }),
+    horarioFim: new FormControl('21:00', { nonNullable: true }),
+    publico: new FormControl('Geral', { nonNullable: true, validators: [Validators.required] }),
+    local: new FormControl('Igreja', { nonNullable: true, validators: [Validators.required] })
+  });
+
+  readonly gradeForm = new FormGroup({
+    titulo: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(4)] }),
+    tipoId: new FormControl('tp-celebracao', { nonNullable: true, validators: [Validators.required] }),
+    recorrenciaTipo: new FormControl<'semanal' | 'mensal-posicao' | 'mensal-dia' | 'diaria'>('semanal', { nonNullable: true }),
+    diaSemana: new FormControl(0, { nonNullable: true }),
+    posicao: new FormControl(1, { nonNullable: true }),
+    diaMes: new FormControl(1, { nonNullable: true }),
+    horario: new FormControl('19:00', { nonNullable: true, validators: [Validators.required] }),
+    horarioFim: new FormControl('21:00', { nonNullable: true }),
+    publico: new FormControl('Geral', { nonNullable: true, validators: [Validators.required] }),
+    local: new FormControl('', { nonNullable: true, validators: [Validators.required] })
+  });
+
+  podeGerirGrade(): boolean {
+    return this.context.can('agenda:gerir') && this.context.levelId() === 'igreja';
+  }
+
+  openEvent(event: EventItem): void {
+    this.selected.set(event);
+    this.remanejarAberto.set(false);
+    this.remanejarForm.patchValue({ novaData: event.data, novoHorario: event.horario });
+  }
+
+  editarItemGrade(item: ItemGrade): void {
+    const rec = item.recorrencia;
+    this.gradeEditandoId.set(item.id);
+    this.gradeForm.patchValue({
+      titulo: item.titulo,
+      tipoId: item.tipoId,
+      recorrenciaTipo: rec.tipo,
+      diaSemana: 'diaSemana' in rec ? rec.diaSemana : 0,
+      posicao: rec.tipo === 'mensal-posicao' ? rec.posicao : 1,
+      diaMes: rec.tipo === 'mensal-dia' ? rec.diaMes : 1,
+      horario: item.horario,
+      horarioFim: item.horarioFim ?? '',
+      publico: item.publico,
+      local: item.local
+    });
+  }
+
+  cancelarEdicaoGrade(): void {
+    this.gradeEditandoId.set(null);
+    this.gradeForm.reset({ titulo: '', tipoId: 'tp-celebracao', recorrenciaTipo: 'semanal', diaSemana: 0, posicao: 1, diaMes: 1, horario: '19:00', horarioFim: '21:00', publico: 'Geral', local: '' });
+  }
+
+  abrirPreset(preset: PresetGrade): void {
+    this.presetSelecionado.set(preset);
+    this.presetForms.set(preset.itens.map(item => new FormGroup({
+      incluir: new FormControl(true, { nonNullable: true }),
+      titulo: new FormControl(item.titulo, { nonNullable: true, validators: [Validators.required, Validators.minLength(4)] }),
+      horario: new FormControl(item.horario, { nonNullable: true, validators: [Validators.required] }),
+      horarioFim: new FormControl(item.horarioFim ?? '', { nonNullable: true }),
+      publico: new FormControl(item.publico, { nonNullable: true, validators: [Validators.required] })
+    })));
+  }
+
+  aplicarPresetEditado(): void {
+    const preset = this.presetSelecionado();
+    if (!preset) return;
+    const itens = this.presetForms()
+      .map((form, index) => ({ form, original: preset.itens[index] }))
+      .filter(({ form }) => form.controls.incluir.value && form.valid)
+      .map(({ form, original }) => ({
+        tipoId: original.tipoId,
+        titulo: form.controls.titulo.value,
+        recorrencia: original.recorrencia,
+        horario: form.controls.horario.value,
+        horarioFim: form.controls.horarioFim.value || undefined,
+        publico: form.controls.publico.value,
+        ...(original.departamentoId ? { departamentoId: original.departamentoId } : {})
+      }));
+    if (itens.length === 0) return;
+    this.agenda.aplicarPresetGrade(preset.id, this.context.unitId(), itens);
+    this.presetSelecionado.set(null);
+    this.presetForms.set([]);
+  }
+
+  tipoNome(tipoId?: string): string {
+    if (!tipoId) return 'Sem classificação';
+    return this.agenda.tiposProgramacao().find(t => t.id === tipoId)?.nome ?? tipoId;
+  }
+
+  origemLabel(event: EventItem): string {
+    if (event.origem === 'grade') {
+      const item = this.agenda.grade().find(g => g.id === event.gradeItemId);
+      return item ? `Grade — ${item.titulo}` : 'Grade (item encerrado)';
+    }
+    if (event.origem === 'serie') {
+      const serie = this.agenda.series().find(item => item.id === event.serieId);
+      return serie ? `${this.naturezaSerieLabel(serie)} — ${serie.tema}` : 'Série/campanha encerrada';
+    }
+    if (event.origem === 'setorial') return 'Publicação setorial';
+    return 'Lançamento manual';
+  }
+
+  recorrenciaLabel(item: { recorrencia: ItemGrade['recorrencia'] }): string {
+    const rec = item.recorrencia;
+    const dow = this.diasSemana[rec.tipo === 'semanal' || rec.tipo === 'mensal-posicao' ? rec.diaSemana : 0].label;
+    switch (rec.tipo) {
+      case 'diaria': return 'Todos os dias';
+      case 'semanal': return `Toda ${dow.toLowerCase()}`;
+      case 'mensal-dia': return `Todo dia ${rec.diaMes}`;
+      case 'mensal-posicao': {
+        const pos = ['', 'primeiro(a)', 'segundo(a)', 'terceiro(a)', 'quarto(a)'][rec.posicao];
+        return `No ${pos} ${dow.toLowerCase()} do mês`;
+      }
+    }
+  }
+
+  naturezaSerieLabel(serie: SerieProgramacao): string {
+    return serie.natureza === 'campanha' ? 'Campanha' : 'Propósito';
+  }
+
+  submitSerie(): void {
+    if (this.serieForm.invalid) {
+      this.serieForm.markAllAsTouched();
+      return;
+    }
+    const v = this.serieForm.getRawValue();
+    const quantidade = v.quantidade.trim() ? Number(v.quantidade) : undefined;
+    this.agenda.criarSerie({
+      unidadeId: this.context.unitId(),
+      natureza: v.natureza,
+      tema: v.tema,
+      pregadores: v.pregadores || undefined,
+      tipoId: v.tipoId,
+      recorrencia: v.recorrenciaTipo === 'semanal' ? { tipo: 'semanal' as const, diaSemana: Number(v.diaSemana) } : { tipo: 'diaria' as const },
+      dataInicio: v.dataInicio,
+      quantidadeOcorrencias: quantidade,
+      horario: v.horario,
+      horarioFim: v.horarioFim || undefined,
+      local: v.local,
+      publico: v.publico
+    });
+    this.serieForm.reset({ natureza: 'campanha', tema: '', pregadores: '', tipoId: 'tp-celebracao', recorrenciaTipo: 'diaria', diaSemana: 5, dataInicio: MOCK_TODAY, quantidade: '', horario: '19:30', horarioFim: '21:00', publico: 'Geral', local: 'Igreja' });
+  }
+
+  submitRemanejar(event: EventItem): void {
+    if (this.remanejarForm.invalid) return;
+    const { novaData, novoHorario } = this.remanejarForm.getRawValue();
+    this.agenda.remanejarEvento(event.id, novaData, novoHorario);
+    this.remanejarAberto.set(false);
+    this.selected.set(null);
+  }
+
+  submitGradeItem(): void {
+    if (this.gradeForm.invalid) {
+      this.gradeForm.markAllAsTouched();
+      return;
+    }
+    const v = this.gradeForm.getRawValue();
+    const recorrencia =
+      v.recorrenciaTipo === 'semanal' ? { tipo: 'semanal' as const, diaSemana: Number(v.diaSemana) } :
+      v.recorrenciaTipo === 'mensal-posicao' ? { tipo: 'mensal-posicao' as const, posicao: Number(v.posicao) as 1 | 2 | 3 | 4, diaSemana: Number(v.diaSemana) } :
+      v.recorrenciaTipo === 'mensal-dia' ? { tipo: 'mensal-dia' as const, diaMes: Number(v.diaMes) } :
+      { tipo: 'diaria' as const };
+    const dados = {
+      tipoId: v.tipoId,
+      titulo: v.titulo,
+      recorrencia,
+      horario: v.horario,
+      horarioFim: v.horarioFim || undefined,
+      local: v.local,
+      publico: v.publico
+    };
+    const editando = this.gradeEditandoId();
+    if (editando) {
+      this.agenda.editarItemGrade(editando, dados);
+    } else {
+      this.agenda.criarItemGrade({ ...dados, unidadeId: this.context.unitId(), vigenciaInicio: MOCK_TODAY });
+    }
+    this.cancelarEdicaoGrade();
+  }
   readonly form = new FormGroup({
     titulo: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(4)] }),
     unidadeId: new FormControl(this.context.unitId(), { nonNullable: true, validators: [Validators.required] }),
@@ -185,6 +594,7 @@ export class AgendaPage {
     horarioFim: new FormControl('21:00', { nonNullable: true }),
     anfitriaoUnidadeId: new FormControl('', { nonNullable: true }),
     departamentoId: new FormControl('', { nonNullable: true }),
+    tipoId: new FormControl('tp-celebracao', { nonNullable: true, validators: [Validators.required] }),
     local: new FormControl('Igreja', { nonNullable: true, validators: [Validators.required] }),
     publico: new FormControl('Geral', { nonNullable: true, validators: [Validators.required] })
   });
@@ -255,6 +665,24 @@ export class AgendaPage {
     this.anoMes.set(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
   }
 
+  conflitosDo(event: EventItem): EventItem[] {
+    if (event.status !== 'agendado') return [];
+    const a = this.intervaloDo(event);
+    return this.agenda.events().filter(outro => {
+      if (outro.id === event.id || outro.status !== 'agendado') return false;
+      if (outro.local.trim().toLowerCase() !== event.local.trim().toLowerCase()) return false;
+      const b = this.intervaloDo(outro);
+      return a.inicio < b.fim && b.inicio < a.fim;
+    });
+  }
+
+  private intervaloDo(event: EventItem): { inicio: string; fim: string } {
+    return {
+      inicio: `${event.data}T${event.horario}`,
+      fim: `${this.endDateOf(event)}T${event.horarioFim ?? '23:59'}`
+    };
+  }
+
   scalesOf(event: EventItem) {
     return this.escalas.scales().filter(scale => scale.eventoId === event.id);
   }
@@ -280,6 +708,6 @@ export class AgendaPage {
     });
     this.anoMes.set(values.data.slice(0, 7));
     this.newOpen.set(false);
-    this.form.reset({ titulo: '', unidadeId: this.context.unitId(), data: '2026-12-13', dataFim: '', horario: '19:00', horarioFim: '21:00', anfitriaoUnidadeId: '', departamentoId: '', local: 'Igreja', publico: 'Geral' });
+    this.form.reset({ titulo: '', unidadeId: this.context.unitId(), data: '2026-12-13', dataFim: '', horario: '19:00', horarioFim: '21:00', anfitriaoUnidadeId: '', departamentoId: '', tipoId: 'tp-celebracao', local: 'Igreja', publico: 'Geral' });
   }
 }

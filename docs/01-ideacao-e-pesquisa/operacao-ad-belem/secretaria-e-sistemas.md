@@ -34,11 +34,25 @@ O tutorial do ERP de 2016 indica como a secretaria da época trabalhava com o ca
 
 ### Batismo e ingresso no corpo de membros
 
+**Fluxo operacional informado pelo usuário em 05/12/2026.** O batismo em águas segue calendário em geral trimestral. Na área coberta pela Sede do Ministério, a celebração é organizada centralmente; fora de São Paulo, a organização cabe à estrutura regional ou campo correspondente — o nome institucional exato dessa camada ainda precisa ser confirmado antes de virar vocabulário de produto. A referência informal à “sede nacional”, quando usada por interlocutores do ministério, deve ser interpretada neste contexto como a Sede do Ministério, não como a CGADB.
+
+Nesse fluxo, a igreja local:
+
+1. levanta e inscreve os candidatos;
+2. realiza o curso pré-batismo, em geral conduzido pelo pastor local ou por obreiro designado;
+3. valida pastoralmente a preparação — a conclusão do curso, por si só, não autoriza o batismo;
+4. organiza o deslocamento/acompanhamento dos candidatos no dia;
+5. reconcilia inscritos, presentes e pessoas efetivamente batizadas;
+6. atualiza o rol ou aciona a atualização competente; e
+7. emite o certificado de batismo pela secretaria local.
+
+Tratar essas afirmações como correção de domínio a confirmar com secretaria local, Secretaria Geral e um campo/regional antes de homologar modelos, prazos e efeitos automáticos no cadastro. A tabela abaixo permanece como o registro das evidências públicas e das demonstrações ainda necessárias.
+
 | Etapa | O que a sede registrou | O que a secretaria ainda precisa mostrar |
 |---|---|---|
-| Candidatura | A reportagem de 2025 identifica candidatos da sede e de diferentes setores. | Quem inscreve na igreja, quais documentos e orientações se exigem, quem encaminha a ficha, como corrigir a lista e como atender menores. [Batismo de fevereiro de 2025](https://ad.org.br/ad-belem-batiza-1-541-novos-membros/) |
+| Candidatura | A reportagem de 2025 identifica candidatos da sede e de diferentes setores. | Confirmar com a secretaria local quais documentos e orientações se exigem, prazos, quem encaminha a ficha, como corrigir a lista e como atender menores. A correção de domínio já indica a igreja local como responsável por levantar e inscrever os candidatos. [Batismo de fevereiro de 2025](https://ad.org.br/ad-belem-batiza-1-541-novos-membros/) |
 | Recepção na Sede do Ministério | Em fevereiro de 2023 os candidatos marcavam presença na secretaria, com carimbo na ficha, antes de seguirem ao vestiário. Em novembro a sede voltou a descrever o protocolo da ficha. O registro de chegada também aparece em 2025. | O que acontece com a ficha após o carimbo, quando se confere quem de fato se batizou e como tratar ausência. [Fevereiro de 2023](https://ad.org.br/1-409-irmaos-no-primeiro-batismo-em-aguas-de-2023-na-ad-belem/) · [Novembro de 2023](https://ad.org.br/ad-belem-fecha-ano-de-2023-batizando-72-mil-irmaos/) · [Registro de chegada em 2025](https://ad.org.br/ad-belem-batiza-1-541-novos-membros/) |
-| Cerimônia e consolidação | Pastores setoriais realizaram a imersão na edição de fevereiro de 2023. Em 2025 a sede descreve a integração ao corpo de membros e atribui os totais à Secretaria Geral. Em 2026 divulgou totais e recortes por cidade e setor. | Quem libera a atualização do rol e da carteira, como os totais voltam ao setor, como funciona uma segunda via de certificado e como regularizar inscrição em outra unidade. [Celebração de 2023](https://ad.org.br/1-409-irmaos-no-primeiro-batismo-em-aguas-de-2023-na-ad-belem/) · [Integração ao corpo de membros](https://ad.org.br/batismo-nas-aguas-sera-realizado-no-dia-29-de-junho-na-sede-do-ministerio-do-belem/) · [Balanço de 2026](https://ad.org.br/ministerio-do-belem-realiza-segundo-batismo-em-2026/) |
+| Cerimônia e consolidação | Pastores setoriais realizaram a imersão na edição de fevereiro de 2023. Em 2025 a sede descreve a integração ao corpo de membros e atribui os totais à Secretaria Geral. Em 2026 divulgou totais e recortes por cidade e setor. | Quem libera a atualização do rol e da carteira, como os totais voltam ao setor, qual é o modelo, o signatário e a numeração do certificado emitido pela secretaria local, como funciona a segunda via e como regularizar inscrição em outra unidade. [Celebração de 2023](https://ad.org.br/1-409-irmaos-no-primeiro-batismo-em-aguas-de-2023-na-ad-belem/) · [Integração ao corpo de membros](https://ad.org.br/batismo-nas-aguas-sera-realizado-no-dia-29-de-junho-na-sede-do-ministerio-do-belem/) · [Balanço de 2026](https://ad.org.br/ministerio-do-belem-realiza-segundo-batismo-em-2026/) |
 
 ### Carta, transferência e carteira
 

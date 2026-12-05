@@ -329,6 +329,8 @@ Emite documentos a partir de modelos aprovados pela secretaria.
 - **Risco e mitigação:** PDF não equivale a assinatura aceita; restringir consulta de autenticidade e impedir versões obsoletas.
 - **Esforço / prioridade / classificação:** M / P0 recortado / Especializado.
 
+**Configuração de domínio AD Belém:** correção informada pelo usuário em 05/12/2026 — o certificado de batismo é emitido pela secretaria da igreja local. A matriz documental deve distinguir esse certificado da ficha de batismo, da ata ou registro interno da cerimônia e da movimentação que atualiza o rol.
+
 #### F07 — Transferência entre igrejas
 
 Acompanha solicitação, análise e recebimento de uma mudança de vínculo.
@@ -416,7 +418,7 @@ Organiza tarefas, confirmações e horários de equipes e conjuntos.
 - **Quem usa e quando:** Líderes, regentes, músicos, recepção e voluntários antes dos encontros.
 - **Dor e métrica:** Reduzir faltas e conflitos; medir escalas confirmadas e substituições de última hora.
 - **MVP da funcionalidade:** Escala manual, função, confirmação/recusa, ensaio e alerta de conflito de horário.
-- **Depois:** Trocas aprovadas, rodízios e distribuição automática.
+- **Depois:** Trocas aprovadas, rodízios quando aplicáveis à equipe/função e distribuição automática.
 - **Dependências:** 09; agenda; vínculo de participantes.
 - **Risco e mitigação:** Líder não deve visualizar agenda privada de outro grupo; alertar indisponibilidade sem revelar sua causa.
 - **Esforço / prioridade / classificação:** M / P0 recortado / Recorrente.
@@ -459,17 +461,19 @@ Organiza inscrições, turmas e entrega de crianças a responsáveis autorizados
 
 #### F13 — Preparação para batismo, discipulado e EBO
 
-Acompanha inscrições e etapas de forma adequada a cada modalidade de ensino.
+Acompanha inscrições e etapas de forma adequada a cada modalidade de ensino. No batismo, cobre a preparação local do candidato e sua transição para o evento batismal.
 
 - **Onde acessar:** WEB, APP, SEDE.
 - **Nível e alcance:** Turmas locais ou setoriais/principais conforme organização.
-- **Quem usa e quando:** Professores, secretaria e pastores ao formar turmas e preparar cerimônias.
-- **Dor e métrica:** Evitar listas e pré-requisitos perdidos; medir inscrições completas e pendências resolvidas.
-- **MVP da funcionalidade:** Turmas, encontros, presença e validação humana de conclusão.
-- **Depois:** Cursos adicionais, certificados e materiais aprovados.
+- **Quem usa e quando:** Pastor/dirigente local ou obreiro designado na condução do pré-batismo; secretaria ao inscrever e acompanhar candidatos; organizador do batismo ao receber as listas.
+- **Dor e métrica:** Evitar listas e pré-requisitos perdidos; medir inscrições completas, pendências resolvidas e candidatos reconciliados após a cerimônia.
+- **MVP da funcionalidade:** Turmas, encontros, presença, validação humana de conclusão, lista de candidatos aptos, encaminhamento ao evento batismal e reconciliação pós-evento.
+- **Depois:** Cursos adicionais, certificados de conclusão, materiais aprovados e integração com transporte/caravanas.
 - **Dependências:** 03, 06 e base de ensino; critérios institucionais.
 - **Risco e mitigação:** Conclusão de curso não autoriza automaticamente batismo ou função; decisão eclesiástica continua com a liderança.
 - **Esforço / prioridade / classificação:** M / P1 / Recorrente.
+
+**Configuração de domínio AD Belém:** o fluxo de batismo segue a correção registrada na pesquisa operacional — calendário em geral trimestral, candidatura e preparação na igreja local, deslocamento/acompanhamento local, reconciliação dos batizados e certificado emitido pela secretaria local. O núcleo deve permitir outras cadências, organizadores e responsáveis. [Fluxo operacional do batismo](../01-ideacao-e-pesquisa/operacao-ad-belem/secretaria-e-sistemas.md#batismo-e-ingresso-no-corpo-de-membros)
 
 ### M05 — Agenda, eventos, descoberta regional e caravanas
 
@@ -481,13 +485,13 @@ Acompanha inscrições e etapas de forma adequada a cada modalidade de ensino.
 
 #### F14 — Agenda integrada de cultos e atividades
 
-Reúne programações locais, setoriais e ministeriais com origem e público explícitos.
+Reúne programações locais, setoriais e ministeriais com origem e público explícitos. Na configuração AD Belém, a Ceia é recorrência em geral mensal da igreja local, normalmente num domingo definido pelo pastor/dirigente local; a agenda deve permitir exceções e remanejamentos sem duplicar o evento em cada nível. [Ceia como recorrência local](../01-ideacao-e-pesquisa/operacao-ad-belem/cultos-e-praticas.md#ceia-como-recorrência-local)
 
 - **Onde acessar:** WEB, SEDE, APP, PÚBLICO.
 - **Nível e alcance:** Cada organizador publica em seu escopo; audiência é independente do local físico.
 - **Quem usa e quando:** Membros diariamente; secretarias e líderes no planejamento.
 - **Dor e métrica:** Reduzir desencontros; medir eventos atualizados e conflitos resolvidos.
-- **MVP da funcionalidade:** Data, local, organizador, recorrência simples, cancelamento e publicação por escopo.
+- **MVP da funcionalidade:** Grade configurável por unidade com presets não impositivos, tipos locais, recorrências semanais/mensais/diárias finitas ou indefinidas, exceções/remanejamento, cancelamento e publicação por escopo. O recorte local de cultos, séries e delegação departamental está na [SPEC-F14](../03-especificacoes/funcionais/spec-f14-programacao-cultos-e-agenda-local.md).
 - **Depois:** Reservas de recursos e planejamento anual conjunto.
 - **Dependências:** 01, 02 e 09; editores por unidade.
 - **Risco e mitigação:** Evento geral deve ser publicado uma vez e referenciado localmente; evitar cópias divergentes.
@@ -527,7 +531,7 @@ Organiza a participação coletiva de igrejas em eventos maiores.
 
 - **Onde acessar:** WEB, APP, SEDE.
 - **Nível e alcance:** Responsável pela caravana, participantes e organizador dentro da necessidade.
-- **Quem usa e quando:** Líderes de jovens, senhoras e secretaria em congressos e viagens.
+- **Quem usa e quando:** Líderes de jovens, senhoras e secretaria em congressos e viagens; secretaria/pastorado local ao organizar deslocamento e acompanhamento de candidatos ao batismo.
 - **Dor e métrica:** Reduzir listas desencontradas; medir ocupação e participantes confirmados.
 - **MVP da funcionalidade:** Responsável, ponto de saída, lista por veículo e confirmação.
 - **Depois:** Hospedagem, parcelas, autorizações e vagas por igreja.

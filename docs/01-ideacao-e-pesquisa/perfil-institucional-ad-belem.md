@@ -206,6 +206,8 @@ O levantamento das práticas descreve quem dirige ou participa, em que dia a uni
 
 O quadro de horários das igrejas de Jundiaí mostra combinações como domingo, quarta e sexta-feira, além de EBD, círculo de oração e reuniões específicas. Existem diferenças nos dias da Ceia e na distribuição dos cultos com participação dos departamentos. [S24](#s24)
 
+**Correção de domínio informada pelo usuário em 05/12/2026:** apesar das variações documentadas, a Ceia do Senhor deve ser compreendida como recorrência em geral mensal da igreja local, celebrada normalmente num domingo definido pelo pastor/dirigente local e passível de remanejamento. Essa leitura orienta o produto e permanece sujeita à confirmação institucional dos limites formais da delegação. [Ceia como recorrência local](operacao-ad-belem/cultos-e-praticas.md#ceia-como-recorrência-local)
+
 **Não foi encontrada uma medida representativa de quantas vezes por semana cada membro frequenta a igreja.** A frequência dos eventos na agenda não é a frequência individual dos participantes.
 
 **Inferência de produto:** a agenda deve acomodar encontros semanais, regras mensais como “segundo sábado”, exceções, ensaios e eventos com várias sessões. O cadastro não deve restringir a igreja a um único culto por dia.

@@ -15,11 +15,13 @@ Sustentar a operação dominical da Escola Bíblica Dominical da igreja local: o
 
 | Papel | Pode ver | Pode fazer | Escopo/limite |
 |---|---|---|---|
-| Superintendente de EBD (1 a 3) | Todas as salas, matriculados, frequência consolidada | Criar/configurar salas; nomear professores; definir recessos; organizar evento de trimestre; consolidar pedido de revistas | EBD da própria igreja |
+| Superintendente de EBD (1 a 3) | Todas as salas, matriculados, frequência consolidada | **Instituir e destituir professores — autoridade delegada do departamento** (confirmação do usuário, 2026-12-05); criar e dissolver salas; configurar salas; definir recessos; organizar evento de trimestre; consolidar pedido de revistas | EBD da própria igreja |
 | Professor (1 a 3 por sala) | Sua sala, matriculados e frequência | Registrar chamada; definir escala interna de quem ensina; compartilhar material com a sala | Salas em que ensina |
 | Pastor/dirigente local | Tudo, supervisão | Nomear superintendentes; comunicados dirigidos | Própria igreja |
-| Secretaria local | Salas e matrículas | Apoio cadastral de matrículas (mesmo motor de SPEC-F09) | Própria igreja |
+| Secretaria local | Salas e matrículas | Apoio cadastral de matrículas (mesmo motor de SPEC-F09) — **nunca** instituir/destituir professor nem criar/dissolver sala por iniciativa própria: registra a decisão da superintendência | Própria igreja |
 | Aluno/membro | Própria sala, materiais compartilhados | Consultar material e avisos da sala | App de membros |
+
+**Nota — o papel de "secretaria de EBD" e a sua absorção pelo sistema** (input do usuário, 2026-12-05): na prática das igrejas existe quem cuide só dos assuntos de EBD — consolidar relatórios de frequência e de caixa. A consolidação de frequência, porém, é exatamente o que o sistema faz de forma automática e contínua (grade alunos × domingos derivada das chamadas, sem compilação manual). A direção de produto assumida nesta spec: **o trabalho manual da secretaria de EBD é absorvido pelo sistema, e a visão consolidada fica sob gestão direta da superintendência** — o papel deixa de ser operacional e vira, quando muito, delegação de leitura. O caixa de departamento permanece decisão pendente (D-0033); se for formalizado, a mesma lógica vale: consolidação automática sob a superintendência.
 
 Quem **não** acessa: professor não vê frequência de outras salas; tesoureiro local não tem superfície de EBD (caixa de departamento é decisão pendente D-0033); líderes de grupos congregacionais não têm acesso às salas por serem líderes.
 

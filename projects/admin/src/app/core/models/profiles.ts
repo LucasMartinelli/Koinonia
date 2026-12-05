@@ -47,14 +47,17 @@ export const CHURCH_LEVELS: ChurchLevelPreset[] = [
   { id: 'igreja', label: 'Igreja', defaultScopeRootId: 'cong-esperanca' }
 ];
 
-const ADMINISTRACAO_READ: Capability[] = ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','grupos:gerenciar','escalas','avisos','tesouraria','relatorios'];
+const ADMINISTRACAO_READ: Capability[] = ['inicio','pessoas','solicitacoes','documentos','agenda','batismo','grupos','grupos:gerenciar','escalas','avisos','ebd','tesouraria','relatorios','acolhimento'];
 // 'tesouraria' sem ':lancar/:confirmar/:homologar/:estornar' = supervisão somente leitura do módulo financeiro.
-const PASTORAL_BASE: Capability[] = ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','grupos:gerenciar','grupos:nomear','escalas','avisos','tesouraria','relatorios','solicitacoes:aprovar','documentos:emitir','acessos','acessos:conceder','acessos:revogar'];
-const SECRETARIA_LOCAL: Capability[] = ['inicio','pessoas','solicitacoes','documentos','agenda','grupos','grupos:gerenciar','avisos','acessos','acessos:conceder','acessos:revogar'];
+const PASTORAL_BASE: Capability[] = ['inicio','pessoas','solicitacoes','documentos','agenda','agenda:gerir','batismo','grupos','grupos:gerenciar','grupos:nomear','escalas','avisos','ebd','tesouraria','relatorios','solicitacoes:aprovar','documentos:emitir','acessos','acessos:conceder','acessos:revogar','acolhimento'];
+const SECRETARIA_LOCAL: Capability[] = ['inicio','pessoas','solicitacoes','documentos','agenda','agenda:gerir','batismo','grupos','grupos:gerenciar','avisos','ebd','relatorios','acessos','acessos:conceder','acessos:revogar','acolhimento'];
 const SECRETARIA_SUPERIOR: Capability[] = [...SECRETARIA_LOCAL,'estrutura','relatorios','solicitacoes:aprovar','documentos:emitir'];
 const TESOURARIA_LOCAL: Capability[] = ['inicio','tesouraria','relatorios','tesouraria:lancar','tesouraria:confirmar'];
 const TESOURARIA_SUPERIOR: Capability[] = [...TESOURARIA_LOCAL,'tesouraria:estornar','tesouraria:homologar'];
-const OPERACAO_GRUPO: Capability[] = ['inicio','agenda','grupos','escalas','avisos'];
+const OPERACAO_GRUPO: Capability[] = ['inicio','agenda','grupos','escalas','avisos','acolhimento'];
+// Coordenador de ensino representa a superintendência no mock: a gestão de salas/professores
+// fica com a liderança do departamento, não com a secretaria.
+const OPERACAO_ENSINO: Capability[] = [...OPERACAO_GRUPO,'ebd','ebd:gerir'];
 
 export const MOCK_ROLES: MockRolePreset[] = [
   {
@@ -98,9 +101,9 @@ export const MOCK_ROLES: MockRolePreset[] = [
     descricao: 'Agenda, grupos, escalas, avisos e indicadores do departamento no recorte.',
     departamentoId: 'dep-ensino', departamento: 'Departamento de Ensino',
     capabilities: {
-      'sede-ministerio': [...OPERACAO_GRUPO,'relatorios'],
-      'sede-setorial': [...OPERACAO_GRUPO,'relatorios'],
-      igreja: OPERACAO_GRUPO
+      'sede-ministerio': [...OPERACAO_ENSINO,'relatorios'],
+      'sede-setorial': [...OPERACAO_ENSINO,'relatorios'],
+      igreja: OPERACAO_ENSINO
     }
   },
   {
