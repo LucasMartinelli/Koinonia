@@ -5,6 +5,12 @@ export type UnitTipo = 'ministerio' | 'setor' | 'campo' | 'igreja' | 'ponto-preg
 export type UnitFuncao = 'administracao-principal' | 'sede-ministerio' | 'sede-setorial';
 export type UnitSituacao = 'ativa' | 'em-implantacao' | 'inativa';
 
+export interface UnitHorarioCulto {
+  dia: string;
+  titulo: string;
+  horario: string;
+}
+
 export interface Unit {
   id: string;
   nome: string;
@@ -15,6 +21,8 @@ export interface Unit {
   responsavel?: string;
   codigoInstitucional?: string;
   situacao: UnitSituacao;
+  endereco?: string;
+  horariosCulto?: UnitHorarioCulto[];
 }
 
 export interface Department {
@@ -56,7 +64,17 @@ export interface RolMovement {
   observacao?: string;
 }
 
-export type RequestEtapa = 'triagem-origem' | 'aceite-destino' | 'concluida';
+export type RequestEtapa = 'triagem-origem' | 'analise-setorial' | 'analise-ministerio' | 'aceite-destino' | 'concluida';
+
+/** Nível que detém a custódia decisória de um trâmite ou prestação — escopo amplo não é alçada automática. */
+export type NivelCustodia = 'igreja-local' | 'sede-setorial' | 'sede-ministerio' | 'colegiado-ministerio';
+
+export interface CustodiaDecisoria {
+  nivel: NivelCustodia;
+  /** Unidade usada para checar visibilidade operacional; em custódia de nível pode ser o agrupamento institucional. */
+  unidadeId: string;
+  rotulo: string;
+}
 
 export interface RequestItem {
   id: string;
@@ -70,6 +88,9 @@ export interface RequestItem {
   abertura: string;
   detalhe: string;
   devolucao?: string;
+  devolvidaEm?: string;
+  devolvidaPor?: string;
+  devolvidaUnidadeId?: string;
   criadoEm?: string;
   origemAprovadaEm?: string;
   origemAprovadaPor?: string;
@@ -77,6 +98,13 @@ export interface RequestItem {
   aceiteEm?: string;
   aceitePor?: string;
   aceiteUnidadeId?: string;
+  /** Pareceres da cadeia institucional em trâmites que sobem ao setor e ao ministério. */
+  setorParecerEm?: string;
+  setorParecerPor?: string;
+  setorParecerUnidadeId?: string;
+  ministerioAprovadoEm?: string;
+  ministerioAprovadoPor?: string;
+  ministerioAprovadoUnidadeId?: string;
 }
 
 export interface DocumentItem {
@@ -116,6 +144,10 @@ export interface TipoDocumental {
   numerado: boolean;
   validadeMeses?: number;
   segundaVia: boolean;
+  /** Quando verdadeiro, o documento só pode nascer de uma solicitação concluída — nunca de emissão manual direta. */
+  exigeSolicitacao: boolean;
+  /** Quando falso, a peça original nasce de um processo operacional próprio (batismo/reconciliação ou solicitação), ainda que a segunda via possa ser manual. */
+  emissaoDireta: boolean;
   observacao?: string;
 }
 
@@ -426,7 +458,7 @@ export interface NoticeItem {
   ciencias?: NoticeCiencia[];
 }
 
-export type PrestacaoStatus = 'aberta' | 'enviada' | 'devolvida' | 'reaberta' | 'homologada';
+export type PrestacaoStatus = 'aberta' | 'enviada' | 'em-conferencia' | 'devolvida' | 'reaberta' | 'homologada';
 
 export interface TransactionItem {
   id: string;
@@ -441,7 +473,13 @@ export interface TransactionItem {
   parLancamentoId?: string;
   comprovanteNome?: string;
   motivoEstorno?: string;
+  /** Conta fictícia movimentada — caixa físico ou conta bancária da unidade. */
+  conta?: ContaFinanceira;
 }
+
+/** Contas fictícias da demonstração financeira. Na versão conectada, cada unidade nomeia as próprias contas. */
+export type ContaFinanceira = 'Caixa físico' | 'Conta bancária';
+export const CONTAS_FINANCEIRAS: ContaFinanceira[] = ['Caixa físico', 'Conta bancária'];
 
 export interface PrestacaoItem {
   id: string;
@@ -450,10 +488,44 @@ export interface PrestacaoItem {
   competencia?: string;
   fechadaEm?: string;
   status: PrestacaoStatus;
-  pendencias: number;
   valorEsperadoCentavos?: number;
   valorRecebidoCentavos?: number;
   motivoDevolucao?: string;
+  recebidaEm?: string;
+  recebidaPor?: string;
+  homologadaEm?: string;
+  homologadaPor?: string;
+}
+
+/** Relatório ou peça formal que circula da igreja para o nível superior. */
+export type ReportSubmissionStatus = 'enviado' | 'em-conferencia' | 'recebido' | 'devolvido';
+export type ReportDominio = 'secretaria' | 'tesouraria' | 'governo';
+
+export interface ReportSubmission {
+  id: string;
+  tipo: string;
+  dominio: ReportDominio;
+  unidadeId: string;
+  competencia: string;
+  destinoNivel: Extract<NivelCustodia, 'sede-setorial' | 'sede-ministerio'>;
+  status: ReportSubmissionStatus;
+  enviadoEm: string;
+  resumo: string;
+  linhas: number;
+  recebidoEm?: string;
+  recebidoPor?: string;
+  devolucao?: string;
+}
+
+export interface ReportCoverageItem {
+  unidadeId: string;
+  esperados: number;
+  enviados: number;
+  emConferencia: number;
+  recebidos: number;
+  devolvidos: number;
+  pendentes: number;
+  cobertura: number;
 }
 
 export type PapelSoftware = 'LIDER' | 'SECRETARIA' | 'DIRIGENTE' | 'TESOUREIRO' | 'ADMINISTRACAO' | 'SUPORTE';
@@ -642,12 +714,24 @@ export interface EncaminhamentoAcolhimento {
   integradoEm?: string;
 }
 
+/** Consolidado anonimizado de acolhimento para supervisão pastoral — números por igreja, nunca fila nominal. */
+export interface AcolhimentoResumoUnidade {
+  unidadeId: string;
+  emAcompanhamento: number;
+  encaminhados: number;
+  integrados: number;
+  encaminhamentosPendentes: number;
+  novosConvertidos: number;
+  optIns: number;
+}
+
 export type Capability =
   | 'inicio' | 'pessoas' | 'solicitacoes' | 'documentos' | 'agenda' | 'grupos' | 'escalas'
   | 'avisos' | 'tesouraria' | 'estrutura' | 'acessos' | 'relatorios' | 'acolhimento'
-  | 'solicitacoes:aprovar' | 'documentos:emitir' | 'tesouraria:lancar' | 'tesouraria:confirmar'
+  | 'solicitacoes:aprovar' | 'documentos:emitir' | 'relatorios:revisar' | 'relatorios:drilldown' | 'tesouraria:lancar' | 'tesouraria:confirmar'
   | 'tesouraria:estornar' | 'tesouraria:homologar' | 'acessos:conceder' | 'acessos:revogar'
-  | 'grupos:gerenciar' | 'grupos:nomear' | 'ebd' | 'ebd:gerir' | 'batismo' | 'agenda:gerir';
+  | 'grupos:gerenciar' | 'grupos:nomear' | 'ebd' | 'ebd:gerir' | 'batismo' | 'agenda:gerir'
+  | 'batismo:gerir' | 'batismo:validar' | 'batismo:organizar';
 
 export type SimulacaoMode = SimulacaoRede;
 export type PrestacaoContas = PrestacaoItem;
@@ -658,7 +742,8 @@ export const REQUEST_TYPES = [
   'Declaração de vínculo',
   'Carta de recomendação',
   'Atualização cadastral',
-  'Ata de batismo'
+  'Ata de batismo',
+  'Indicação ao ministério'
 ] as const;
 
 export const DOCUMENTAL_REQUEST_TYPES: readonly string[] = [
@@ -672,7 +757,8 @@ export const DOCUMENTAL_REQUEST_TYPES: readonly string[] = [
 export const CAPABILITY_LABELS: Record<Capability, string> = {
   inicio: 'Início', pessoas: 'Pessoas', solicitacoes: 'Solicitações', documentos: 'Documentos',
   agenda: 'Agenda', 'agenda:gerir': 'Gestão da programação local', grupos: 'Grupos', escalas: 'Escalas', avisos: 'Avisos', tesouraria: 'Tesouraria', batismo: 'Batismo',
-  estrutura: 'Unidades', acessos: 'Acessos', relatorios: 'Relatórios', acolhimento: 'Acolhimento', 'grupos:gerenciar': 'Gestão de vínculos de grupos', 'grupos:nomear': 'Instituição de líderes e regentes', ebd: 'Escola bíblica dominical', 'ebd:gerir': 'Gestão de salas e professores da EBD',
+  'batismo:gerir': 'Gestão local de candidaturas ao batismo', 'batismo:validar': 'Validação pastoral de candidatos', 'batismo:organizar': 'Organização de edições batismais',
+  estrutura: 'Unidades', acessos: 'Acessos', relatorios: 'Relatórios', acolhimento: 'Acolhimento', 'relatorios:revisar': 'Receber e conferir relatórios', 'relatorios:drilldown': 'Detalhar relatórios consolidados', 'grupos:gerenciar': 'Gestão de vínculos de grupos', 'grupos:nomear': 'Instituição de líderes e regentes', ebd: 'Escola bíblica dominical', 'ebd:gerir': 'Gestão de salas e professores da EBD',
   'solicitacoes:aprovar': 'Aprovar solicitações', 'documentos:emitir': 'Emitir documentos',
   'tesouraria:lancar': 'Lançar valores', 'tesouraria:confirmar': 'Conciliar lançamentos',
   'tesouraria:estornar': 'Estornar lançamentos', 'tesouraria:homologar': 'Homologar prestações',

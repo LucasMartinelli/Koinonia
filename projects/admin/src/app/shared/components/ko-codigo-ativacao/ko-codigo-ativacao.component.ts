@@ -26,7 +26,7 @@ import { formatarCodigoAtivacao } from '../../../core/identity/cpf';
   styles: [`
     .codigo-card{display:grid;gap:6px}
     .codigo-card__label{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-secondary)}
-    .codigo-card__valor{margin:2px 0 6px;font-family:var(--font-family-mono,monospace);font-size:44px;font-weight:700;letter-spacing:.12em;color:var(--color-brand-primary-strong);line-height:1.1}
+    .codigo-card__valor{margin:2px 0 6px;font-family:var(--font-family-display);font-size:42px;font-variant-numeric:tabular-nums slashed-zero;font-weight:700;letter-spacing:.08em;color:var(--color-brand-primary-strong);line-height:1.05}
     .codigo-card__validade{margin:0;font-size:13px}
     .codigo-card__orientacoes{margin:var(--space-2) 0 0;padding-left:18px;font-size:13px;display:grid;gap:5px;line-height:1.5}
     .muted{color:var(--color-text-secondary)}

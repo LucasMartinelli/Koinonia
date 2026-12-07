@@ -50,6 +50,34 @@ public interface PessoasOperacoes {
      */
     void exigirVinculoOuConcessaoEm(UUID unidadeId);
 
+    /**
+     * Leitura de ficha com escopo mínimo: a própria pessoa ou operador (secretaria,
+     * administração, dirigente) de unidade onde ela tem vínculo ativo e vigente.
+     */
+    PessoaInfo consultarAutorizado(UUID pessoaId);
+
+    /** Pessoas com vínculo ativo e vigente na unidade — operação de secretaria/direção. */
+    List<PessoaInfo> listarAtivasDaUnidade(UUID unidadeId);
+
+    /**
+     * Aniversariantes do mês na unidade — pessoas com vínculo vigente e nascimento
+     * no mês informado. Exposição controlada: nome e dia, nunca o ano — a listagem
+     * circular não pode virar fonte de dados sensíveis.
+     */
+    java.util.List<AniversarianteInfo> aniversariantesDoMes(UUID unidadeId, int mes);
+
+    record AniversarianteInfo(UUID pessoaId, String nome, int dia, int mes) {
+    }
+
+    /**
+     * Efetiva mudança de vínculo aprovada em workflow: encerra o vínculo vigente
+     * na origem na véspera e cria o vínculo de destino. Chamada por orquestradores
+     * já autorizados (solicitações); não revalida alçada nem exige segundo fator —
+     * a cerimônia de autorização aconteceu na aprovação da solicitação.
+     */
+    void efetivarMudancaDeVinculo(UUID pessoaId, UUID unidadeOrigemId, UUID unidadeDestinoId,
+                                  String categoria, java.time.LocalDate inicioVigencia);
+
     record PessoaInfo(UUID id, String nome, LocalDate dataNascimento, String email, String telefone) {
     }
 }

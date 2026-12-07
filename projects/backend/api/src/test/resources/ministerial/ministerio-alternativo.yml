@@ -14,6 +14,18 @@ tiposGrupo:
   - CELULA
   - MINISTERIO_DE_LOUVOR
   - BRIGADA
+departamentos:
+  - LOUVOR
+  - INFANTIL
+  - INTERCESSAO
+cargosEclesiasticos:
+  - FILIADO
+  - OBREIRO
+  - PASTOR_PRESIDENTE
+categoriasFinanceiras:
+  - OFERTA_GERAL
+  - SEMEADURA
+  - ALUGUEL
 identidadeVisual:
   corPrimaria: "#114422"
   corSecundaria: "#DDAA00"

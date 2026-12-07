@@ -26,8 +26,14 @@ public class EstruturaInstitucionalAdapter implements EstruturaInstitucionalPort
     }
 
     @Override
+    public List<UUID> unidadesSubordinadas(UUID unidadeId) {
+        return estrutura.unidadesSubordinadas(unidadeId);
+    }
+
+    @Override
     public UnidadeBasica consultarUnidade(UUID unidadeId) {
         var unidade = estrutura.consultarUnidade(unidadeId);
-        return new UnidadeBasica(unidade.id(), unidade.organizacaoId(), unidade.situacao());
+        return new UnidadeBasica(unidade.id(), unidade.organizacaoId(), unidade.situacao(), unidade.tipo(),
+                unidade.operacional(), unidade.nivelOperacional());
     }
 }

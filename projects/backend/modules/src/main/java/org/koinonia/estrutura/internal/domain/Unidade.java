@@ -35,6 +35,17 @@ public class Unidade {
     @Column(nullable = false)
     private String situacao;
 
+    @Column(name = "codigo_institucional")
+    private String codigoInstitucional;
+
+    /**
+     * Unidade operacional tem rol e caixa próprios — é uma igreja local completa.
+     * Pontos de pregação e agrupamentos administrativos não são operacionais:
+     * seu rol vive na igreja de vínculo e não têm tesouraria própria.
+     */
+    @Column(nullable = false)
+    private boolean operacional = true;
+
     @Column(name = "criado_em", nullable = false)
     private Instant criadoEm;
 
@@ -83,5 +94,21 @@ public class Unidade {
 
     public String getSituacao() {
         return situacao;
+    }
+
+    public String getCodigoInstitucional() {
+        return codigoInstitucional;
+    }
+
+    public boolean isOperacional() {
+        return operacional;
+    }
+
+    public void definirOperacional(boolean operacional) {
+        this.operacional = operacional;
+    }
+
+    public void definirCodigoInstitucional(String codigoInstitucional) {
+        this.codigoInstitucional = codigoInstitucional;
     }
 }

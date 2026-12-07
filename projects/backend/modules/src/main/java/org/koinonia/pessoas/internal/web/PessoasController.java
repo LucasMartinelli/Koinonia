@@ -62,4 +62,11 @@ public class PessoasController {
             return new PessoaResposta(p.id(), p.nome(), p.dataNascimento(), p.email(), p.telefone());
         }
     }
+
+    @GetMapping("/unidades/{unidadeId}/aniversariantes")
+    public java.util.List<PessoasOperacoes.AniversarianteInfo> aniversariantes(
+            @org.springframework.web.bind.annotation.PathVariable java.util.UUID unidadeId,
+            @org.springframework.web.bind.annotation.RequestParam int mes) {
+        return pessoas.aniversariantesDoMes(unidadeId, mes);
+    }
 }

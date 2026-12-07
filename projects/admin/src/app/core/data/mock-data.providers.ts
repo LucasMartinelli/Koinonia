@@ -11,6 +11,8 @@ import { AvisosRepository } from './avisos.repository';
 import { EbdRepository } from './ebd.repository';
 import { TesourariaRepository } from './tesouraria.repository';
 import { AcessosRepository } from './acessos.repository';
+import { AcolhimentoRepository } from './acolhimento.repository';
+import { RelatoriosRepository } from './relatorios.repository';
 import { MockDataService } from './mock-data.service';
 
 export function provideMockDataRepositories(): Provider[] {
@@ -28,5 +30,7 @@ export function provideMockDataRepositories(): Provider[] {
     { provide: EbdRepository, useExisting: MockDataService },
     { provide: TesourariaRepository, useExisting: MockDataService },
     { provide: AcessosRepository, useExisting: MockDataService },
+    { provide: AcolhimentoRepository, useExisting: MockDataService },
+    { provide: RelatoriosRepository, useExisting: MockDataService },
   ];
 }

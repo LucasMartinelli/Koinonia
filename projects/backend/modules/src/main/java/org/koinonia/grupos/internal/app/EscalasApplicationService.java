@@ -16,6 +16,7 @@ import org.koinonia.grupos.internal.domain.Participacao;
 import org.koinonia.grupos.internal.domain.ParticipacaoRepository;
 import org.koinonia.identidade.api.Autorizacao;
 import org.koinonia.identidade.api.ContaAutenticada;
+import org.koinonia.nomeacoes.api.NomeacoesOperacoes;
 import org.koinonia.nucleocomum.api.AgendadorDeJobs;
 import org.koinonia.nucleocomum.api.Auditoria;
 import org.koinonia.nucleocomum.api.Auditoria.ResultadoAuditoria;
@@ -45,12 +46,13 @@ public class EscalasApplicationService {
     private final Autorizacao autorizacao;
     private final Auditoria auditoria;
     private final AgendadorDeJobs agendador;
+    private final NomeacoesOperacoes nomeacoes;
 
     public EscalasApplicationService(EscalaRepository escalaRepository, AtribuicaoRepository atribuicaoRepository,
                                      GrupoRepository grupoRepository, ParticipacaoRepository participacaoRepository,
                                      GruposApplicationService gruposService, EstruturaOperacoes estrutura,
                                      PessoasOperacoes pessoas, Autorizacao autorizacao, Auditoria auditoria,
-                                     AgendadorDeJobs agendador) {
+                                     AgendadorDeJobs agendador, NomeacoesOperacoes nomeacoes) {
         this.escalaRepository = escalaRepository;
         this.atribuicaoRepository = atribuicaoRepository;
         this.grupoRepository = grupoRepository;
@@ -61,13 +63,14 @@ public class EscalasApplicationService {
         this.autorizacao = autorizacao;
         this.auditoria = auditoria;
         this.agendador = agendador;
+        this.nomeacoes = nomeacoes;
     }
 
     public Escala criarEscala(UUID grupoId, String titulo, Instant inicioEm, Instant fimEm,
                               List<NovaAtribuicao> atribuicoes) {
         Grupo grupo = grupoRepository.findById(grupoId)
                 .orElseThrow(() -> ErroDominio.de(CodigoErro.GRUPO_NAO_ENCONTRADO));
-        gruposService.exigirGestorDoGrupo(grupo);
+        gruposService.exigirGestorDeEscalasDoGrupo(grupo);
         if (atribuicoes == null || atribuicoes.isEmpty()) {
             throw ErroDominio.de(CodigoErro.ESCALA_SEM_ATRIBUICOES);
         }
@@ -110,7 +113,7 @@ public class EscalasApplicationService {
         Escala escala = escalaRepository.findById(escalaId)
                 .orElseThrow(() -> ErroDominio.de(CodigoErro.ESCALA_NAO_ENCONTRADA));
         Grupo grupo = grupoRepository.findById(escala.getGrupoId()).orElseThrow();
-        gruposService.exigirGestorDoGrupo(grupo);
+        gruposService.exigirGestorDeEscalasDoGrupo(grupo);
         if (atribuicaoRepository.findByEscalaId(escalaId).isEmpty()) {
             throw ErroDominio.de(CodigoErro.ESCALA_SEM_ATRIBUICOES);
         }
@@ -169,17 +172,17 @@ public class EscalasApplicationService {
      * e-mail cadastrado; a chave de idempotência torna o reagendamento um no-op.
      */
     private void agendarNotificacaoLideres(Grupo grupo, Escala escala, Atribuicao atribuicao, UUID membroPessoaId) {
-        var lideres = participacaoRepository.findByGrupoIdAndFuncao(grupo.getId(), "LIDER").stream()
-                .filter(p -> p.vigenteEm(java.time.LocalDate.now()))
+        var lideres = nomeacoes.nomeacoesVigentesDoColetivo(grupo.getId()).stream()
+                .filter(n -> "LIDER_COLETIVO".equals(n.tipo()) || "REGENTE_COLETIVO".equals(n.tipo()))
                 .toList();
         // membro + líderes resolvidos numa única consulta — nunca um round trip por líder
-        var pessoaIds = new java.util.ArrayList<>(lideres.stream().map(Participacao::getPessoaId).toList());
+        var pessoaIds = new java.util.ArrayList<>(lideres.stream().map(NomeacoesOperacoes.NomeacaoInfo::pessoaId).toList());
         pessoaIds.add(membroPessoaId);
         var pessoasPorId = new java.util.HashMap<UUID, PessoasOperacoes.PessoaInfo>();
         pessoas.consultarPorIds(pessoaIds).forEach(info -> pessoasPorId.put(info.id(), info));
         String nomeMembro = pessoasPorId.containsKey(membroPessoaId) ? pessoasPorId.get(membroPessoaId).nome() : "";
-        for (Participacao lider : lideres) {
-            var info = pessoasPorId.get(lider.getPessoaId());
+        for (var lider : lideres) {
+            var info = pessoasPorId.get(lider.pessoaId());
             String email = info == null ? null : info.email();
             if (email == null || email.isBlank()) {
                 continue;
@@ -187,7 +190,7 @@ public class EscalasApplicationService {
             var payload = new NotificacaoRespostaEscalaPayload(email, nomeMembro, escala.getTitulo(),
                     atribuicao.getResposta());
             agendador.agendar(NotificacaoRespostaEscalaPayload.TIPO_JOB,
-                    "resposta-atribuicao:" + atribuicao.getId() + ":lider:" + lider.getId(),
+                    "resposta-atribuicao:" + atribuicao.getId() + ":lider:" + lider.id(),
                     payload, Duration.ZERO);
         }
     }

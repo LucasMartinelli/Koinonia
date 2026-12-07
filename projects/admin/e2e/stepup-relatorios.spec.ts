@@ -2,22 +2,26 @@ import { expect, test } from '@playwright/test';
 import { loginAs } from './helpers';
 
 test.describe('step-up e relatórios computados', () => {
-  test('homologar prestação exige verificação adicional antes de aplicar', async ({ page }) => {
-    await loginAs(page, 'tesouraria-setorial');
+  test('homologar prestação exige recebimento e verificação adicional antes de aplicar', async ({ page }) => {
+    await loginAs(page, 'tesouraria:sede-ministerio');
     await page.goto('/gestao/tesouraria/prestacao-contas');
-    const horebe = page.locator('tbody tr', { hasText: 'Monte Horebe' });
-    await horebe.getByRole('button', { name: 'Fechar' }).click();
-    await expect(horebe.getByText('enviada')).toBeVisible();
+    const sedeSetorial = page.locator('tbody tr').filter({ has: page.locator('td:first-child', { hasText: 'Sede Setorial Cidade Ademar' }) });
+    await expect(sedeSetorial.getByText('enviada')).toBeVisible();
 
-    await horebe.getByRole('button', { name: 'Homologar' }).click();
+    // homologar exige recebimento prévio — recebimento e homologação são atos distintos
+    await expect(sedeSetorial.getByRole('button', { name: 'Homologar' })).toBeDisabled();
+    await sedeSetorial.getByRole('button', { name: 'Receber' }).click();
+    await expect(sedeSetorial.getByText('em-conferencia')).toBeVisible();
+
+    await sedeSetorial.getByRole('button', { name: 'Homologar' }).click();
     await expect(page.getByText('Confirmo minha identidade')).toBeVisible();
-    await expect(page.getByText(/Homologar a prestação de contas de Igreja Monte Horebe/)).toBeVisible();
+    await expect(page.getByText(/Homologar a prestação de contas de Sede Setorial Cidade Ademar/)).toBeVisible();
 
     // sem declarar, o botão de confirmação fica desabilitado e nada é aplicado
     await expect(page.getByRole('button', { name: 'Confirmar e executar' })).toBeDisabled();
     await page.getByText('Confirmo minha identidade').click();
     await page.getByRole('button', { name: 'Confirmar e executar' }).click();
-    await expect(horebe.getByText('homologada')).toBeVisible();
+    await expect(sedeSetorial.getByText('homologada')).toBeVisible();
   });
 
   test('concessão de acesso passa pelo step-up e cancelamento não concede', async ({ page }) => {
@@ -37,7 +41,7 @@ test.describe('step-up e relatórios computados', () => {
     await expect(page.getByRole('heading', { name: 'Pessoas por unidade' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Solicitações por status' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Tesouraria por categoria' })).toBeVisible();
-    await expect(page.getByText('Igreja Esperança').first()).toBeVisible();
+    await expect(page.getByText('Igreja de Vila Constância').first()).toBeVisible();
     await expect(page.getByText(/pendente/).first()).toBeVisible();
   });
 });

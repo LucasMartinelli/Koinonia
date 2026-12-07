@@ -44,7 +44,17 @@ Numa quinta rodada, três capacidades de produto/fechamento:
 2. **Relatórios computados:** a página saiu do nível N1 — pessoas por unidade, solicitações por status, tesouraria por categoria (com sinal entrada/saída) e painel de operação (escalas confirmadas, ciência média, eventos, grupos), tudo derivado das fixtures com barras proporcionais e reagindo ao recorte e às mutações.
 3. **White-label ao vivo:** a configuração ministerial ganhou presets de tema que redefinem os aliases semânticos na raiz do documento — o shell inteiro muda de cor sem tocar em componentes, recombinando apenas primitivos existentes do design system (zero hex novo); persiste em sessionStorage, com restauração do padrão AD Belém. Vocabulário por ministério tem prévia estática.
 
-Também há 36 testes unitários e 30 testes E2E Playwright cobrindo toda a superfície do mock.
+A suíte cresceu acompanhando as rodadas — hoje são 97 testes unitários e 55 testes E2E Playwright cobrindo toda a superfície do mock.
+
+Numa rodada de enriquecimento funcional da tesouraria (após auditoria que encontrou bugs e fluxos incompletos), integrada ao modelo de custódia decisória dos fluxos da igreja local:
+
+1. **Ciclo de competência vivo:** as prestações deixaram de ser fixtures fixas — o seletor de competência deriva dos meses com movimento, prestações existentes e o mês corrente; métricas do fechamento (entradas, saídas, pendências, conciliação) são computadas **por competência**; qualquer unidade operacional do recorte pode ter a prestação da competência **iniciada** pela tesouraria, com divergência esperado × recebido semeada nas fixtures.
+2. **Ciclo de vida completo da prestação com custódia:** aberta → enviada → em conferência → homologada (ou devolvida → reaberta → reenviada). Recebimento e homologação são atos distintos da tesouraria superior — o nível revisor é derivado da hierarquia (igreja local → sede setorial do próprio setor; sede setorial → sede do ministério; sede do ministério → colegiado), e botões refletem o que o perfil atual pode fazer em cada prestação. Homologação revalida pendências antes de aplicar.
+3. **Inadimplência visível:** a tabela de fechamento parte das igrejas operacionais do recorte — unidade sem prestação iniciada aparece como “não iniciada”, ordenada por urgência (devolvidas e aguardando homologação primeiro). Drill-down por unidade mostra lançamentos da competência, totais, divergência esperado × recebido e a trilha de auditoria da prestação.
+4. **Integridade da máquina de estados:** competência enviada/em conferência/homologada congela lançamento, edição e estorno na unidade; editar valor ou categoria de lançamento conciliado o devolve a pendente (anexar comprovante ou corrigir descrição não reinicia a conciliação); lançamento não entra em data futura nem em unidade sem caixa próprio (agrupamentos administrativos e pontos de pregação saíram dos seletores).
+5. **Repasse direcional e conciliação por lado:** repasses seguem a hierarquia — igreja ↔ sede setorial do próprio setor, sede setorial ↔ sede do ministério — incluindo o fluxo ascendente (igreja repassa à sede) sem exigir escopo no destino; a conciliação deixou de ser em cascata: cada tesouraria concilia o próprio lado do par interno.
+6. **Modelo financeiro enriquecido:** lançamentos ganham conta fictícia (caixa físico/conta bancária) e comprovante anexável na criação e na edição; o plano de contas passou a vir do repositório (governança) em vez de literal no componente; painel local exibe “saldo em caixa” incluindo repasses internos recebidos — dinheiro real no livro da unidade — enquanto a visão consolidada continua excluindo movimentos internos.
+7. **Superfícies de atenção:** cockpit da home e painel da tesouraria passaram a contar prestações devolvidas (ação corretiva do tesoureiro local), enviadas/em conferência aguardando homologação (caixa de entrada da superior) e lançamentos sem comprovante; estados terminais ganharam severity correta (homologada em verde, estornado neutro, enviada/em conferência informativa) e botões de header respeitam capabilities de leitura.
 
 Numa terceira rodada, de hardening de interface após auditoria completa (código, verificação técnica e inspeção visual em três viewports):
 
@@ -331,7 +341,7 @@ Regras das fixtures:
 Diretrizes visuais e operacionais:
 
 - densidade adequada a ferramenta administrativa: tabelas compactas, filtros visíveis e ações próximas ao contexto;
-- números com `tabular-nums`; IDs e timestamps em fonte mono quando fizerem sentido;
+- números, IDs e timestamps com `tabular-nums` na família tipográfica comum do produto;
 - breadcrumbs ou título claro de área em fluxos profundos;
 - atalhos de teclado somente se forem realmente implementados e visíveis;
 - navegação por teclado, foco visível e contraste conforme o design system;

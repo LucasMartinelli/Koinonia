@@ -9,7 +9,10 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 /**
- * Participação de pessoa em grupo, com função (PARTICIPANTE ou LIDER) e vigência.
+ * Vínculo de participação de pessoa em coletivo, com vigência. Participação é
+ * apenas vínculo — liderança, regência e professorado são nomeações tipadas no
+ * módulo de nomeações, nunca atributo da participação. A mesma entidade serve
+ * matrícula de sala de EBD: as populações são independentes por coletivo.
  */
 @Entity
 @Table(name = "participacao")
@@ -24,9 +27,6 @@ public class Participacao {
     @Column(name = "pessoa_id", nullable = false)
     private UUID pessoaId;
 
-    @Column(nullable = false)
-    private String funcao;
-
     @Column(name = "inicio_vigencia", nullable = false)
     private LocalDate inicioVigencia;
 
@@ -39,13 +39,35 @@ public class Participacao {
     protected Participacao() {
     }
 
-    public Participacao(UUID grupoId, UUID pessoaId, String funcao, LocalDate inicioVigencia) {
+    public Participacao(UUID grupoId, UUID pessoaId, LocalDate inicioVigencia) {
         this.id = UUID.randomUUID();
         this.grupoId = grupoId;
         this.pessoaId = pessoaId;
-        this.funcao = funcao;
         this.inicioVigencia = inicioVigencia;
         this.criadoEm = Instant.now();
+    }
+
+    public void encerrar(LocalDate fim) {
+        if (fim.isBefore(inicioVigencia)) {
+            throw new IllegalArgumentException("fim de vigência anterior ao início");
+        }
+        this.fimVigencia = fim;
+    }
+
+    /**
+     * Reativação reaproveita o vínculo encerrado: novo início, fim limpo — a
+     * pessoa que retorna ao coletivo não vira cadastro duplicado nem perde a
+     * identidade do vínculo anterior.
+     */
+    public void reabrir(LocalDate novoInicio) {
+        if (fimVigencia == null) {
+            throw new IllegalStateException("somente vínculo encerrado pode ser reaberto");
+        }
+        if (novoInicio.isBefore(fimVigencia)) {
+            throw new IllegalArgumentException("reabertura não pode ser anterior ao encerramento");
+        }
+        this.inicioVigencia = novoInicio;
+        this.fimVigencia = null;
     }
 
     public boolean vigenteEm(LocalDate data) {
@@ -62,10 +84,6 @@ public class Participacao {
 
     public UUID getPessoaId() {
         return pessoaId;
-    }
-
-    public String getFuncao() {
-        return funcao;
     }
 
     public LocalDate getInicioVigencia() {

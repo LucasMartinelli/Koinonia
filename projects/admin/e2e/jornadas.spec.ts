@@ -1,40 +1,50 @@
 import { expect, test } from '@playwright/test';
-import { loginAs } from './helpers';
+import { choosePSelect, loginAs } from './helpers';
 
 test.describe('jornadas do backoffice mockado', () => {
   test('7.1 — secretaria: da ficha da pessoa à solicitação aprovada com documento emitido', async ({ page }) => {
     await loginAs(page, 'secretaria-setorial');
     await page.goto('/gestao/pessoas');
-    await page.locator('tbody tr', { hasText: 'P-0001' }).getByRole('button', { name: 'Ficha' }).click();
-    await expect(page.getByText('Solicitações desta pessoa')).toBeVisible();
+    await page.locator('tbody tr', { hasText: 'Maria Fernanda Ribeiro' }).filter({ hasText: 'Igreja de Vila Constância' }).first().locator('.person-name-button').click();
+    await expect(page.getByRole('dialog', { name: 'Ficha da pessoa' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Solicitações' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Iniciar solicitação/documento' }).click();
-    await page.locator('#request-type').selectOption('Declaração de vínculo');
+    await choosePSelect(page, 'request-type', 'Declaração de vínculo');
     await page.locator('#request-detail').fill('Declaração para conferência cadastral E2E.');
     await page.getByRole('button', { name: 'Abrir solicitação' }).click();
     await expect(page.getByText(/Solicitação S-.* aberta/).first()).toBeVisible();
 
     await page.getByRole('link', { name: 'Solicitações', exact: true }).click();
-    const row = page.locator('tbody tr', { hasText: 'Declaração para conferência cadastral E2E.' });
+    const row = page.locator('tbody tr', { hasText: 'Declaração de vínculo' }).filter({ hasText: 'Maria Fernanda Ribeiro' }).first();
     await expect(row).toBeVisible();
-    await expect(row.getByText('pendente')).toBeVisible();
+    await expect(row.getByText('Em análise na Igreja de origem')).toBeVisible();
 
-    await row.getByRole('button', { name: 'Aprovar' }).click();
+    await row.getByRole('button', { name: /Abrir detalhes/ }).click();
+    await page.getByRole('button', { name: 'Aprovar' }).click();
     await expect(page.getByText(/Solicitação S-.* aprovada/).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Fechar detalhes' }).click();
 
     await page.getByRole('link', { name: 'Documentos', exact: true }).click();
-    await expect(page.locator('tbody tr', { hasText: 'Declaração de vínculo' }).getByText('emitido').first()).toBeVisible();
+    const documentRow = page.locator('tbody tr', { hasText: 'Declaração de vínculo' }).filter({ hasText: 'Maria Fernanda Ribeiro' }).first();
+    await expect(documentRow.getByText('Aguardando emissão')).toBeVisible();
+    await documentRow.getByRole('button', { name: 'Emitir' }).click();
+    await expect(documentRow.getByText('Emitido')).toBeVisible();
+    await expect(documentRow.getByText(/DV-2026\//)).toBeVisible();
   });
 
   test('7.1 — devolução exige motivo e registra na solicitação', async ({ page }) => {
     await loginAs(page, 'secretaria-setorial');
     await page.goto('/gestao/solicitacoes');
     const row = page.locator('tbody tr', { hasText: 'S-1042' });
-    await row.getByRole('button', { name: 'Devolver' }).click();
+    await row.getByRole('button', { name: /Abrir detalhes/ }).click();
+    await page.getByRole('button', { name: 'Devolver' }).click();
     await page.locator('#return-reason').fill('Falta comprovante de endereço.');
     await page.getByRole('button', { name: 'Confirmar devolução' }).click();
-    await expect(row.getByText('devolvida')).toBeVisible();
-    await expect(page.getByText(/Devolução: Falta comprovante/)).toBeVisible();
+    await page.getByRole('button', { name: /Devolvidas/ }).click();
+    await expect(row.getByText('Devolvida para complementação')).toBeVisible();
+    await row.getByRole('button', { name: /Abrir detalhes/ }).click();
+    await expect(page.locator('.timeline-detail')).toContainText('Falta comprovante de endereço.');
   });
 
   test('7.3 — líder substitui participante escolhendo substituto e publica rascunho', async ({ page }) => {
@@ -59,23 +69,23 @@ test.describe('jornadas do backoffice mockado', () => {
   test('7.4 — tesouraria cria, confirma, filtra e estorna lançamento', async ({ page }) => {
     await loginAs(page, 'tesouraria-setorial');
     await page.goto('/gestao/tesouraria/lancamentos');
-    await expect(page.locator('tbody tr')).toHaveCount(6);
+    await expect(page.locator('tbody tr')).toHaveCount(9);
 
     await page.getByRole('button', { name: 'Novo lançamento' }).click();
     await page.locator('#tx-description').fill('Oferta E2E');
     await page.locator('#tx-value').fill('250');
     await page.getByRole('button', { name: 'Criar lançamento' }).click();
-    await expect(page.locator('tbody tr')).toHaveCount(7);
+    await expect(page.locator('tbody tr')).toHaveCount(10);
 
     const created = page.locator('tbody tr', { hasText: 'Oferta E2E' });
     await created.getByRole('button', { name: 'Confirmar' }).click();
     await expect(page.getByText(/Lançamento L-.* conciliado/).first()).toBeVisible();
     await expect(created.getByText('conciliado')).toBeVisible();
 
-    await page.locator('tbody tr', { hasText: 'L-501' }).getByRole('button', { name: 'Estornar' }).click();
+    await created.getByRole('button', { name: 'Estornar' }).click();
     await page.locator('#estorno-motivo').fill('Lançamento registrado em duplicidade no culto.');
     await page.getByRole('button', { name: 'Confirmar estorno' }).click();
-    await expect(page.getByText(/Lançamento L-501 estornado/).first()).toBeVisible();
+    await expect(created.getByText('estornado', { exact: true })).toBeVisible();
 
     const filters = page.locator('.filters', { hasText: 'Período' });
     await filters.locator('select').first().selectOption('2026-11');

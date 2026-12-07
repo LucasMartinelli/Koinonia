@@ -5,6 +5,10 @@ import { Tag } from 'primeng/tag';
   selector: 'ko-tag',
   imports: [Tag],
   template: '<p-tag [value]="value()" [severity]="severity()" />',
+  styles: [`
+    :host{display:inline-flex}
+    :host .p-tag{transition:color var(--motion-duration-fast) var(--motion-ease-standard),background-color var(--motion-duration-fast) var(--motion-ease-standard),border-color var(--motion-duration-fast) var(--motion-ease-standard)}
+  `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class KoTagComponent {

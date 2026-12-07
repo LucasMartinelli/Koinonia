@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { ComoChegouVisita, ContatoAcolhimento, DesfechoContato, EncaminhamentoAcolhimento, FaixaEtariaVisita, PessoaAcolhida } from '../models';
+import { ComoChegouVisita, ContatoAcolhimento, DesfechoContato, EncaminhamentoAcolhimento, FaixaEtariaVisita, PessoaAcolhida, AcolhimentoResumoUnidade } from '../models';
 
 /**
  * Acolhimento e integração de visitantes (SPEC-F22): caderno de contatos consentidos,
@@ -10,6 +10,8 @@ export abstract class AcolhimentoRepository {
   abstract readonly acolhidos: Signal<PessoaAcolhida[]>;
   abstract readonly contatosAcolhimento: Signal<ContatoAcolhimento[]>;
   abstract readonly encaminhamentos: Signal<EncaminhamentoAcolhimento[]>;
+  /** Consolidado anonimizado por igreja — leitura pastoral/hierárquica sem fila nominal. */
+  abstract readonly resumoAgregado: Signal<AcolhimentoResumoUnidade[]>;
 
   abstract acolhidoPorId(id: string): PessoaAcolhida | undefined;
   abstract contatosDe(acolhidoId: string): ContatoAcolhimento[];

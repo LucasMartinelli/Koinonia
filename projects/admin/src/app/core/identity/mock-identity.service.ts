@@ -26,7 +26,7 @@ const CONTAS_SEED: ContaAcesso[] = [
 const CODIGOS_SEED: CodigoAtivacao[] = [
   { id: 'CD-0001', contaId: 'CT-0007', codigo: '417082', criadoEm: '2026-12-02', expiraEm: '2026-12-05', tentativasRestantes: MAX_TENTATIVAS_ATIVACAO, estado: 'vigente', emitidoPor: 'Secretaria da Igreja Betel' },
   { id: 'CD-0002', contaId: 'CT-0008', codigo: '628394', criadoEm: '2026-12-02', expiraEm: '2026-12-05', tentativasRestantes: MAX_TENTATIVAS_ATIVACAO, estado: 'vigente', emitidoPor: 'Secretaria da Igreja Betel' },
-  { id: 'CD-0003', contaId: 'CT-0009', codigo: '552716', criadoEm: '2026-12-01', expiraEm: '2026-12-04', tentativasRestantes: MAX_TENTATIVAS_ATIVACAO, estado: 'vigente', emitidoPor: 'Secretaria da Igreja Esperança' },
+  { id: 'CD-0003', contaId: 'CT-0009', codigo: '552716', criadoEm: '2026-12-01', expiraEm: '2026-12-04', tentativasRestantes: MAX_TENTATIVAS_ATIVACAO, estado: 'vigente', emitidoPor: 'Secretaria da Igreja de Vila Constância' },
   { id: 'CD-0004', contaId: 'CT-0010', codigo: '910345', criadoEm: '2026-11-27', expiraEm: '2026-11-30', tentativasRestantes: MAX_TENTATIVAS_ATIVACAO, estado: 'vigente', emitidoPor: 'Secretaria da Igreja Monte Horebe' }
 ];
 

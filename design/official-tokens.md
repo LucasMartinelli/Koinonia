@@ -138,7 +138,7 @@ Método: análise de pixels opacos em PNG/WebP oficiais. Percentuais indicam fre
 | `brand.crest.bronze` | `#A86402` | `168 100 2` | sombras/detalhes metálicos | 1,69% |
 | `brand.flame.yellow` | `#FBED1D` | `251 237 29` | núcleo/acento da chama | baixa |
 | `brand.flame.red` | `#D64012` | `214 64 18` | acento quente da chama | baixa |
-| `brand.mono.ink` | `#1D1D1B` | `29 29 27` | versão monocromática oficial | — |
+| `brand.ink` | `#1D1D1B` | `29 29 27` | versão monocromática oficial | — |
 | `brand.crest.cyan.legacy` | `#26A9E0` | `38 169 224` | azul da versão antiga/horizontal com gradientes | — |
 
 ### 5.2 Brasão moderno — igreja/palmeiras usado no app
@@ -266,7 +266,7 @@ Essas fontes parecem escolhas editoriais/de produção gráfica e **não devem s
   --adb-crest-green: #008F47;
   --adb-crest-gold: #E09E2D;
   --adb-crest-yellow: #FFC20D;
-  --adb-mono-ink: #1D1D1B;
+  --adb-ink-900: #1D1D1B;
 
   /* Primitivos do brasão moderno/app: documentação cromática, não necessariamente tokens de UI */
   --adb-modern-light: #D0D1D3;
@@ -451,7 +451,7 @@ Como não há manual público específico:
 3. Para cabeçalhos institucionais no padrão do site atual, use o lockup horizontal/clássico em fundo claro.
 4. Para avatar/ícone de produto digital, a evidência mais próxima é o brasão moderno do app; ainda assim, confirme antes de uso público.
 5. Para fundos escuros, use a versão negativa branca oficial quando houver espaço ou necessidade de simplicidade.
-6. Para impressão monocromática ou bordas de UI, use a versão mono `#1D1D1B`.
+6. Para impressão monocromática ou bordas de UI, use a versão monocromática `#1D1D1B`.
 7. Evite extrair o brasão do app/ícone quando o lockup horizontal for mais apropriado.
 8. Não aplique cores de CADB/ADMSP/CGADB ao brasão do Ministério do Belém.
 9. Não assuma licença livre: os assets são públicos na web, mas o uso institucional deve ser autorizado pelo ministério/departamento de comunicação.

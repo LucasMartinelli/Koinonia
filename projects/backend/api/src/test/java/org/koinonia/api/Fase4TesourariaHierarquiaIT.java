@@ -26,8 +26,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Fase 4 ponta a ponta: hierarquia de três níveis (sede → setorial → igreja),
- * fluxo completo de tesouraria — lançamento, trava pós-prestação, aprovação somente
- * pelo superior e consolidação hierárquica —, fila operacional de secretaria e
+ * fluxo completo de tesouraria — lançamento, conciliação, envio com trava, recebimento
+ * e homologação pelo superior imediato —, fila operacional de secretaria e
  * calendário consolidado.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -112,6 +112,8 @@ class Fase4TesourariaHierarquiaIT {
                 "tipo", "ENTRADA", "categoria", "DIZIMO", "valorCentavos", 150000,
                 "dataLancamento", "2026-12-01", "descricao", "Dízimos fictícios da semana"), "dev:tesoureiro::mfa");
         assertThat(entrada.statusCode()).isEqualTo(201);
+        var lancamentoId = (String) json.readValue(entrada.body(), Map.class).get("id");
+        assertThat(json.readValue(entrada.body(), Map.class).get("status")).isEqualTo("PENDENTE");
 
         // categoria fora do pacote ministerial é recusada
         var invalida = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/lancamentos", Map.of(
@@ -125,10 +127,20 @@ class Fase4TesourariaHierarquiaIT {
                 "dataLancamento", "2026-12-01"), "dev:membro");
         assertThat(proibido.statusCode()).isEqualTo(403);
 
-        // presta o mês — trava os lançamentos
-        var prestacao = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/prestacao",
+        // envio com pendência de conciliação é recusado — fechar mês por conferir não pode
+        var envioPendente = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/envio",
+                null, "dev:tesoureiro::mfa");
+        assertThat(envioPendente.statusCode()).isEqualTo(409);
+
+        // concilia e envia — a competência congela
+        var conciliacao = executar("POST", "/api/v1/tesouraria/lancamentos/" + lancamentoId + "/conciliacao",
+                Map.of("conciliado", true), "dev:tesoureiro::mfa");
+        assertThat(conciliacao.statusCode()).isEqualTo(200);
+
+        var prestacao = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/envio",
                 null, "dev:tesoureiro::mfa");
         assertThat(prestacao.statusCode()).isEqualTo(200);
+        assertThat(json.readValue(prestacao.body(), Map.class).get("status")).isEqualTo("ENVIADA");
 
         // mês travado recusa escrita
         var travado = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/lancamentos", Map.of(
@@ -136,12 +148,25 @@ class Fase4TesourariaHierarquiaIT {
                 "dataLancamento", "2026-12-15"), "dev:tesoureiro::mfa");
         assertThat(travado.statusCode()).isEqualTo(409);
 
-        // a unidade NÃO aprova a própria prestação — tesoureiro tem concessão na norte?
-        // (não tem: a concessão dele é sede+setorial, então aqui aprova como superior)
-        var aprovacao = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/aprovacao",
+        // homologar antes do recebimento é fora do fluxo
+        var homologacaoPrecoce = executar("POST",
+                "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/homologacao",
                 null, "dev:tesoureiro::mfa");
-        assertThat(aprovacao.statusCode()).isEqualTo(200);
-        assertThat(json.readValue(aprovacao.body(), Map.class).get("status")).isEqualTo("APROVADO");
+        assertThat(homologacaoPrecoce.statusCode()).isEqualTo(409);
+
+        // o tesoureiro da setorial (superior imediata da norte) recebe — ciência, não homologação
+        var recebimento = executar("POST",
+                "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/recebimento",
+                Map.of("valorRecebidoCentavos", 150000), "dev:tesoureiro::mfa");
+        assertThat(recebimento.statusCode()).isEqualTo(200);
+        assertThat(json.readValue(recebimento.body(), Map.class).get("status")).isEqualTo("EM_CONFERENCIA");
+
+        // e então homologa, com segundo fator
+        var homologacao = executar("POST",
+                "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/homologacao",
+                null, "dev:tesoureiro::mfa");
+        assertThat(homologacao.statusCode()).isEqualTo(200);
+        assertThat(json.readValue(homologacao.body(), Map.class).get("status")).isEqualTo("HOMOLOGADA");
     }
 
     @Test
@@ -150,7 +175,7 @@ class Fase4TesourariaHierarquiaIT {
         // secretaria registra e presta na igreja sul — sem tesoureiro superior com
         // concessão, a secretaria da própria unidade não pode aprovar: espera-se 403.
         // (secretaria tem concessão sede+norte, não na sul — então nem prestar pode)
-        var semEscopo = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/prestacao",
+        var semEscopo = executar("POST", "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2026/12/envio",
                 null, "dev:membro");
         assertThat(semEscopo.statusCode()).isEqualTo(403);
     }
@@ -175,7 +200,7 @@ class Fase4TesourariaHierarquiaIT {
         @SuppressWarnings("unchecked")
         var fechamentos = (List<Map<String, Object>>) consolidado.get("fechamentos");
         assertThat(fechamentos.stream()
-                .anyMatch(f -> NORTE.toString().equals(f.get("unidadeId")) && "APROVADO".equals(f.get("status"))))
+                .anyMatch(f -> NORTE.toString().equals(f.get("unidadeId")) && "HOMOLOGADA".equals(f.get("status"))))
                 .isTrue();
     }
 

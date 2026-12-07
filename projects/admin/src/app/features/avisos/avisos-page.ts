@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, PercentPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Dialog } from 'primeng/dialog';
+import { ActivatedRoute } from '@angular/router';
+import { KoDialogActionsDirective, KoDialogComponent } from '../../shared/components/ko-dialog/ko-dialog.component';
+import { Select } from 'primeng/select';
 import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
 import { AvisosRepository } from '../../core/data/avisos.repository';
 import { GruposRepository } from '../../core/data/grupos.repository';
@@ -9,7 +12,9 @@ import { PessoasRepository } from '../../core/data/pessoas.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { DEPARTMENTS, NoticeItem, UNITS } from '../../core/models';
+import { MOCK_TODAY } from '../../core/clock';
 import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
+import { KoViewTabsComponent } from '../../shared/components/ko-view-tabs/ko-view-tabs.component';
 
 function subtreeIds(rootId: string): Set<string> {
   const visible = new Set([rootId]);
@@ -30,18 +35,20 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
 
 @Component({
   selector: 'app-avisos-page',
-  imports: [DatePipe, PercentPipe, KoButtonComponent, ReactiveFormsModule, Dialog, KoPageHeaderComponent],
+  imports: [DatePipe, PercentPipe, KoButtonComponent, ReactiveFormsModule, KoDialogComponent, KoDialogActionsDirective, Select, KoPageHeaderComponent, KoViewTabsComponent],
   template: `
-    <ko-page-header title="Avisos" description="Avisos segmentados por público, com alcance por unidade e acompanhamento de ciência.">
-      <ko-button label="Novo aviso" appearance="outlined" (clicked)="newOpen.set(true)" />
+    <ko-page-header title="Avisos">
+      <ko-button label="Novo aviso" icon="pi pi-plus" size="small" (clicked)="newOpen.set(true)" />
     </ko-page-header>
+    <ko-view-tabs ariaLabel="Visões por ciência" [tabs]="cienciaTabs()" [value]="cienciaFilter()" (valueChange)="setCienciaFilter($event)" />
+
     <section class="panel table-scroll">
       <table class="dense-table">
-        <thead><tr><th>ID</th><th>Título</th><th>Audiência</th><th>Unidade</th><th>Data</th><th class="num">Destinatários</th><th class="num">Ciência</th><th class="num">Ações</th></tr></thead>
+        <thead><tr><th>Título</th><th>Audiência</th><th>Unidade</th><th>Data</th><th class="num">Destinatários</th><th class="num">Ciência</th><th class="num">Ações</th></tr></thead>
         <tbody>
-          @for (notice of avisos.notices(); track notice.id) {
-            <tr>
-              <td class="mono">{{ notice.id }}</td><td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}<br><small class="muted">{{ base.departmentName(notice.departamentoId) }}</small></td><td>{{ base.unitName(notice.unidadeId) }}</td><td class="mono">{{ notice.data | date:'dd/MM/yyyy' }}</td>
+          @for (notice of filteredNotices(); track notice.id) {
+            <tr [animate.enter]="'ko-enter-fade'" [animate.leave]="'ko-leave-fade'">
+              <td><strong>{{ notice.titulo }}</strong></td><td>{{ notice.audiencia }}<br><small class="muted">{{ base.departmentName(notice.departamentoId) }}</small></td><td>{{ base.unitName(notice.unidadeId) }}</td><td class="meta">{{ notice.data | date:'dd/MM/yyyy' }}</td>
               <td class="num">{{ destinatarios(notice) }}</td>
               <td class="num"><span class="ciencia" [class.ciencia--baixa]="cienciaExibida(notice) < 50">{{ cienciaExibida(notice) / 100 | percent:'1.0-0' }}</span></td>
               <td class="row-actions">
@@ -50,13 +57,13 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="8" class="muted">Nenhum aviso publicado.</td></tr>
+            <tr><td colspan="7" class="muted">Nenhum aviso encontrado para este filtro.</td></tr>
           }
         </tbody>
       </table>
     </section>
 
-    <p-dialog header="Detalhe do aviso" [visible]="selected() !== null" (visibleChange)="selected.set(null)" [modal]="true" [style]="{width: '32rem'}">
+    <ko-dialog header="Detalhe do aviso" [visible]="selected() !== null" (visibleChange)="selected.set(null)" size="md">
       @if (selected(); as notice) {
         <h3 class="detail-title">{{ notice.titulo }}</h3>
         <p><strong>Audiência:</strong> {{ notice.audiencia }} · <strong>Alcance:</strong> {{ base.unitName(notice.unidadeId) }} e igrejas vinculadas</p>
@@ -68,7 +75,7 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
             @for (row of cienciaIndividual(notice); track row.pessoaId) {
               <p class="event-line">
                 @if (row.data) {
-                  <span class="ciencia-ok">✓</span> {{ row.nome }} <span class="muted mono">· {{ row.data | date:'dd/MM/yyyy' }}</span>
+                  <span class="ciencia-ok">✓</span> {{ row.nome }} <span class="muted meta">· {{ row.data | date:'dd/MM/yyyy' }}</span>
                 } @else {
                   <span class="ciencia-pendente">○</span> <span class="muted">{{ row.nome }} — pendente</span>
                 }
@@ -87,16 +94,24 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
           <p class="muted">Aviso a toda a igreja: ciência acompanhada de forma consolidada; a individual vale para audiências dirigidas.</p>
         }
       }
-    </p-dialog>
+    </ko-dialog>
 
-    <p-dialog header="Novo aviso" [(visible)]="newOpen" [modal]="true" [style]="{width: '34rem'}">
-      <form [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
+    <ko-dialog header="Novo aviso" [(visible)]="newOpen" size="md">
+      <form #avisoForm [formGroup]="form" (ngSubmit)="submit()" class="form-grid">
         <div class="field form-wide"><label for="av-title">Título do aviso</label><input id="av-title" formControlName="titulo" autocomplete="off" />
           @if (form.controls.titulo.touched && form.controls.titulo.invalid) { <small class="field-error">Informe ao menos 5 caracteres.</small> }
         </div>
-        <div class="field"><label for="av-aud">Audiência</label><select id="av-aud" formControlName="audiencia">@for (aud of audiencias; track aud) { <option [value]="aud">{{ aud }}</option> }</select></div>
-        <div class="field"><label for="av-unit">Unidade de alcance</label><select id="av-unit" formControlName="unidadeId">@for (unit of context.allowedUnits(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }</select></div>
-        <div class="field"><label for="av-dep">Departamento</label><select id="av-dep" formControlName="departamentoId"><option value="">Geral / institucional</option>@for (dep of departments; track dep.id) { <option [value]="dep.id">{{ dep.nome }}</option> }</select></div>
+        <div class="field"><label for="av-aud">Audiência</label><p-select inputId="av-aud" [options]="audiencias()" formControlName="audiencia" appendTo="body" /></div>
+        <div class="field"><label for="av-unit">Unidade de alcance</label><p-select inputId="av-unit" [options]="context.allowedUnits()" optionLabel="nome" optionValue="id" formControlName="unidadeId" appendTo="body" /></div>
+        @if (departamental(); as depFixo) {
+          <div class="field"><span class="field-label">Departamento</span><input type="text" [value]="nomeDepartamento(depFixo)" disabled aria-label="Departamento" />
+            <small class="muted">A liderança departamental avisa dentro do próprio departamento.</small>
+          </div>
+        } @else {
+          <div class="field"><label for="av-dep">Departamento</label><p-select inputId="av-dep" [options]="departamentoOpcoes" optionLabel="label" optionValue="value" formControlName="departamentoId" appendTo="body" />
+            @if (form.controls.departamentoId.touched && form.controls.departamentoId.invalid) { <small class="field-error">Escolha o departamento destinatário do aviso.</small> }
+          </div>
+        }
         @if (form.controls.audiencia.value === 'Grupos específicos') {
           <div class="field form-wide">
             <span class="field-label">Grupos destinatários</span>
@@ -112,11 +127,16 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
         }
         <div class="field"><label for="av-date">Data de publicação</label><input id="av-date" type="date" formControlName="data" /></div>
         <p class="muted form-wide">O aviso alcança a audiência escolhida na unidade e nas igrejas vinculadas; a ciência começa em 0%.</p>
-        <div class="form-wide"><ko-button label="Publicar aviso" type="submit" [disabled]="form.invalid || (form.controls.audiencia.value === 'Grupos específicos' && grupoIds().length === 0)" /></div>
-      </form>
-    </p-dialog>
+        </form>
+      <ng-template koDialogActions>
+        <ko-button label="Publicar aviso" [disabled]="form.invalid || (form.controls.audiencia.value === 'Grupos específicos' && grupoIds().length === 0)" (clicked)="avisoForm.requestSubmit()" />
+      </ng-template>
+    </ko-dialog>
   `,
   styles: [`
+    .chip{border:1px solid var(--color-border-subtle);background:var(--color-surface-canvas);border-radius:var(--radius-button);padding:6px 10px;color:var(--color-text-secondary);font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+    .chip--active{border-color:var(--color-brand-primary);color:var(--color-brand-primary-strong);background:color-mix(in srgb,var(--color-brand-primary) 8%,var(--color-surface-canvas))}
+    .filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
     .ciencia--baixa{color:var(--color-status-danger);font-weight:700}
     .ciencia-bar{height:8px;border-radius:5px;background:var(--color-surface-muted);overflow:hidden;margin:10px 0 6px}
     .ciencia-bar span{display:block;height:100%;background:var(--color-brand-primary)}
@@ -128,12 +148,13 @@ const AUDIENCIAS = ['Toda a igreja', 'Liderança', 'Regentes', 'Grupos específi
     .grupo-checks{display:flex;flex-direction:column;gap:4px;max-height:10rem;overflow:auto}
     .grupo-check{display:flex;align-items:center;gap:6px;font-size:13px}
     .ciencia-ok{color:var(--color-status-success,#2e7d32);font-weight:700}
-    .ciencia-pendente{color:var(--color-text-muted);font-weight:700}
+    .ciencia-pendente{color:var(--color-text-secondary);font-weight:700}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AvisosPage {
-    readonly base = inject(GestaoBaseRepository);
+  private readonly route = inject(ActivatedRoute);
+  readonly base = inject(GestaoBaseRepository);
   readonly avisos = inject(AvisosRepository);
   readonly grupos = inject(GruposRepository);
   readonly pessoas = inject(PessoasRepository);
@@ -141,15 +162,61 @@ export class AvisosPage {
   readonly selected = signal<NoticeItem | null>(null);
   readonly newOpen = signal(false);
   readonly grupoIds = signal<string[]>([]);
-  readonly audiencias = AUDIENCIAS;
+  readonly cienciaFilter = signal<'todos' | 'baixa'>('todos');
+  readonly cienciaOptions: { value: 'todos' | 'baixa'; label: string }[] = [
+    { value: 'todos', label: 'Todos' },
+    { value: 'baixa', label: 'Ciência baixa' }
+  ];
   readonly departments = DEPARTMENTS;
+  readonly departamentoOpcoes = [
+    { label: 'Geral / institucional', value: '' },
+    ...DEPARTMENTS.map(dep => ({ label: dep.nome, value: dep.id }))
+  ];
+
+  /** Recorte departamental (SPEC-F09): líder avisa aos grupos do seu departamento; coordenador também ao departamento inteiro. Comunicação institucional ampla é ato pastoral/secretaria. */
+  readonly departamental = computed(() => this.context.profile().departamentoId);
+  readonly audiencias = computed(() => {
+    if (!this.departamental()) return AUDIENCIAS;
+    return this.context.roleId() === 'lider' ? ['Grupos específicos'] : ['Grupos específicos', 'Departamento'];
+  });
+
   readonly form = new FormGroup({
     titulo: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5)] }),
-    audiencia: new FormControl(AUDIENCIAS[0], { nonNullable: true, validators: [Validators.required] }),
+    audiencia: new FormControl(this.context.profile().departamentoId ? 'Grupos específicos' : AUDIENCIAS[0], { nonNullable: true, validators: [Validators.required] }),
     unidadeId: new FormControl(this.context.unitId(), { nonNullable: true, validators: [Validators.required] }),
-    departamentoId: new FormControl('', { nonNullable: true }),
-    data: new FormControl('2026-12-03', { nonNullable: true, validators: [Validators.required] })
+    departamentoId: new FormControl(this.context.profile().departamentoId ?? '', { nonNullable: true }),
+    data: new FormControl(MOCK_TODAY, { nonNullable: true, validators: [Validators.required] })
   });
+
+  readonly cienciaTabs = computed(() => this.cienciaOptions.map(option => ({ ...option, count: this.countByCiencia(option.value) })));
+
+  readonly filteredNotices = computed(() => this.avisos.notices().filter(notice => this.cienciaFilter() === 'todos' || this.cienciaExibida(notice) < 50));
+
+  setCienciaFilter(value: string): void {
+    if (value !== 'todos' && value !== 'baixa') return;
+    this.cienciaFilter.set(value);
+  }
+
+  countByCiencia(filter: 'todos' | 'baixa'): number {
+    return this.avisos.notices().filter(notice => filter === 'todos' || this.cienciaExibida(notice) < 50).length;
+  }
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      if (params.get('acao') === 'novo') this.newOpen.set(true);
+      if (params.get('ciencia') === 'baixa') this.cienciaFilter.set('baixa');
+    });
+    // Trocar a unidade invalida a seleção de grupos — os grupos exibidos pertencem à árvore da unidade escolhida.
+    this.form.controls.unidadeId.valueChanges.subscribe(() => this.grupoIds.set([]));
+    this.form.controls.audiencia.valueChanges.subscribe(audiencia => {
+      if (audiencia !== 'Grupos específicos') this.grupoIds.set([]);
+      if (audiencia !== 'Departamento') this.form.controls.departamentoId.setErrors(null);
+    });
+  }
+
+  nomeDepartamento(id: string): string {
+    return DEPARTMENTS.find(dep => dep.id === id)?.nome ?? id;
+  }
 
   /** Percentual exibido: derivado da ciência individual para audiências dirigidas; consolidado para toda a igreja. */
   cienciaExibida(notice: NoticeItem): number {
@@ -183,8 +250,10 @@ export class AvisosPage {
       .filter(row => row.pessoas > 0);
   }
 
+  /** Grupos selecionáveis: somente os da árvore da unidade de alcance — marcar grupo de fora publicaria um aviso sem destinatários. */
   gruposDaUnidade() {
-    return this.grupos.groups();
+    const alcance = subtreeIds(this.form.controls.unidadeId.value);
+    return this.grupos.groupsInScope().filter(grupo => alcance.has(grupo.unidadeId));
   }
 
   grupoSelecionado(id: string): boolean {
@@ -196,14 +265,23 @@ export class AvisosPage {
   }
 
   submit(): void {
+    const value = this.form.getRawValue();
+    if (value.audiencia === 'Departamento' && !value.departamentoId) {
+      this.form.controls.departamentoId.setErrors({ required: true });
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    const value = this.form.getRawValue();
     this.avisos.createNotice({ ...value, grupoIds: value.audiencia === 'Grupos específicos' ? this.grupoIds() : undefined });
     this.newOpen.set(false);
     this.grupoIds.set([]);
-    this.form.reset({ titulo: '', audiencia: AUDIENCIAS[0], unidadeId: this.context.unitId(), departamentoId: '', data: '2026-12-03' });
+    this.form.reset({
+      titulo: '',
+      audiencia: this.context.profile().departamentoId ? 'Grupos específicos' : AUDIENCIAS[0],
+      unidadeId: this.context.unitId(),
+      departamentoId: this.context.profile().departamentoId ?? '',
+      data: MOCK_TODAY
+    });
   }
 }

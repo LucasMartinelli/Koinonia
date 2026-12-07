@@ -12,10 +12,18 @@ const primary = k('brand-primary');
 const primaryStrong = k('brand-primary-strong');
 const surface = k('surface-canvas');
 const surfaceMuted = k('surface-muted');
+const surfaceField = k('surface-field');
+const surfaceSunken = k('surface-sunken');
+const surfaceInteractive = k('surface-interactive');
+const surfaceOverlay = k('surface-overlay');
 const text = k('text-primary');
 const textSecondary = k('text-secondary');
+const textTertiary = k('text-tertiary');
+const textPlaceholder = k('text-placeholder');
+const textDisabled = k('text-disabled');
 const inverse = k('text-inverse');
 const border = k('border-subtle');
+const borderStrong = k('border-strong');
 const focus = k('focus-ring');
 
 const sameForBothSchemes = <T>(scheme: T) => ({ light: scheme, dark: scheme });
@@ -32,6 +40,12 @@ const feedback = (tone: 'info' | 'success' | 'warning' | 'danger') => ({
   borderColor: mix(k(`status-${tone}`), surface, 62),
   color: tone === 'warning' ? text : mix(k(`status-${tone}`), text, 28),
 });
+
+const dangerAction = {
+  color: k('status-danger'),
+  hoverBackground: mix(k('status-danger'), surface, 93),
+  activeBackground: mix(k('status-danger'), surface, 88),
+};
 
 export const koinoniaPrimeNgPreset = {
   semantic: {
@@ -57,21 +71,21 @@ export const koinoniaPrimeNgPreset = {
       style: 'solid',
       color: focus,
       offset: '2px',
-      shadow: `0 0 0 3px ${mix(focus, surface, 78)}`,
+      shadow: `0 0 0 4px ${mix(focus, surface, 84)}`,
     },
     formField: {
       borderRadius: 'var(--radius-button)',
       paddingX: 'var(--space-3)',
-      paddingY: '11px',
-      sm: { fontSize: '0.875rem', paddingX: '0.625rem', paddingY: '8px' },
+      paddingY: '10px',
+      sm: { fontSize: '0.875rem', paddingX: '0.625rem', paddingY: '7px' },
     },
     colorScheme: sameForBothSchemes({
       primary: action,
       surface: {
         0: surface,
         50: surfaceMuted,
-        100: mix(surfaceMuted, text, 4),
-        200: mix(surfaceMuted, text, 8),
+        100: mix(surfaceMuted, text, 3),
+        200: mix(surfaceMuted, text, 6),
         300: border,
         400: mix(border, text, 18),
         500: textSecondary,
@@ -84,56 +98,59 @@ export const koinoniaPrimeNgPreset = {
       text: { color: text, hoverColor: text, mutedColor: textSecondary, hoverMutedColor: text },
       content: {
         background: surface,
-        hoverBackground: surfaceMuted,
+        hoverBackground: surfaceInteractive,
         borderColor: border,
         color: text,
         hoverColor: text,
       },
       formField: {
-        background: surface,
-        disabledBackground: surfaceMuted,
-        borderColor: border,
-        hoverBorderColor: mix(primary, border, 42),
+        background: surfaceField,
+        disabledBackground: surfaceSunken,
+        borderColor: mix(borderStrong, border, 45),
+        hoverBorderColor: mix(primary, borderStrong, 32),
         focusBorderColor: focus,
         invalidBorderColor: k('status-danger'),
         color: text,
-        disabledColor: textSecondary,
-        placeholderColor: textSecondary,
+        disabledColor: textDisabled,
+        placeholderColor: textPlaceholder,
       },
       overlay: {
-        select: { background: surface, borderColor: border, color: text },
-        popover: { background: surface, borderColor: border, color: text },
-        modal: { background: surface, borderColor: border, color: text },
+        select: { background: surfaceOverlay, borderColor: border, color: text },
+        popover: { background: surfaceOverlay, borderColor: border, color: text },
+        modal: { background: surfaceOverlay, borderColor: border, color: text },
       },
       list: {
         option: {
           color: text,
-          focusBackground: surfaceMuted,
+          focusBackground: surfaceInteractive,
           focusColor: text,
-          icon: { color: textSecondary, focusColor: text },
+          icon: { color: textTertiary, focusColor: text },
         },
       },
       navigation: {
         item: {
           color: text,
-          focusBackground: surfaceMuted,
+          focusBackground: surfaceInteractive,
           focusColor: text,
-          activeBackground: mix(primary, surface, 9),
+          activeBackground: mix(primary, surface, 8),
           activeColor: primaryStrong,
-          icon: { color: textSecondary, focusColor: text, activeColor: primaryStrong },
+          icon: { color: textTertiary, focusColor: text, activeColor: primaryStrong },
         },
       },
       highlight: {
-        background: mix(primary, surface, 9),
-        focusBackground: mix(primary, surface, 14),
+        background: mix(primary, surface, 8),
+        focusBackground: mix(primary, surface, 13),
         color: primaryStrong,
         focusColor: primaryStrong,
       },
-      mask: { background: 'rgb(15 46 90 / 0.32)' },
+      mask: { background: `color-mix(in srgb, ${k('surface-inverse')} 34%, transparent)` },
     }),
   },
   components: {
     button: {
+      root: {
+        sm: { fontSize: '12px', paddingX: '10px', paddingY: '8px', iconOnlyWidth: '2rem' },
+      },
       colorScheme: sameForBothSchemes({
         root: {
           primary: {
@@ -156,15 +173,21 @@ export const koinoniaPrimeNgPreset = {
             color: inverse,
           },
         },
+        outlined: {
+          danger: { ...dangerAction, borderColor: mix(k('status-danger'), surface, 52) },
+        },
+        text: {
+          danger: dangerAction,
+        },
       }),
     },
     tag: {
       root: {
-        fontSize: '11px',
+        fontSize: '10.5px',
         fontWeight: '700',
-        padding: '2px 6px',
+        padding: '3px 7px',
         gap: '4px',
-        borderRadius: 'var(--radius-button)',
+        borderRadius: 'calc(var(--radius-button) - 2px)',
       },
       colorScheme: sameForBothSchemes({
         info: feedback('info'),

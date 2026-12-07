@@ -21,18 +21,19 @@ export interface MenuItem {
   label: string;
   route: string;
   capability: Capability;
-  group: string;
+  group?: string;
 }
 
 const MENU: MenuItem[] = [
-  { label: 'Início', route: '/gestao/inicio', capability: 'inicio', group: 'Principal', icon: 'home' },
+  { label: 'Início', route: '/gestao/inicio', capability: 'inicio', icon: 'home' },
   { label: 'Pessoas', route: '/gestao/pessoas', capability: 'pessoas', group: 'Secretaria', icon: 'users' },
   { label: 'Solicitações', route: '/gestao/solicitacoes', capability: 'solicitacoes', group: 'Secretaria', icon: 'inbox' },
   { label: 'Documentos', route: '/gestao/documentos', capability: 'documentos', group: 'Secretaria', icon: 'file' },
   { label: 'Agenda', route: '/gestao/agenda', capability: 'agenda', group: 'Operação', icon: 'calendar' },
-  { label: 'Batismo', route: '/gestao/batismo', capability: 'batismo', group: 'Secretaria', icon: 'file' },
+  { label: 'Batismo', route: '/gestao/batismo', capability: 'batismo', group: 'Secretaria', icon: 'droplets' },
   { label: 'Grupos', route: '/gestao/grupos', capability: 'grupos', group: 'Operação', icon: 'sitemap' },
   { label: 'Escalas', route: '/gestao/escalas', capability: 'escalas', group: 'Operação', icon: 'list-check' },
+  { label: 'Acolhimento', route: '/gestao/acolhimento', capability: 'acolhimento', group: 'Operação', icon: 'handshake' },
   { label: 'EBD', route: '/gestao/ebd', capability: 'ebd', group: 'Operação', icon: 'book' },
   { label: 'Avisos', route: '/gestao/avisos', capability: 'avisos', group: 'Operação', icon: 'megaphone' },
   { label: 'Painel financeiro', route: '/gestao/tesouraria/painel', capability: 'tesouraria', group: 'Tesouraria', icon: 'chart-line' },
@@ -49,8 +50,8 @@ export class AppContextService {
   readonly profileId = signal(this.readProfile());
   readonly unitId = signal(this.initialScopeUnit());
   readonly session = signal<'autenticado' | 'expirada' | 'anon'>(this.readSession());
-  /** Conta de acesso vinculada à sessão quando a entrada foi por CPF (não pelo atalho de demonstração). */
-  readonly conta = signal<ContaAcesso | null>(null);
+  /** Conta de acesso vinculada à sessão quando a entrada foi por CPF (não pelo atalho de demonstração). Persistida como a sessão: um recarregamento a reidrata, como o token faria na versão conectada. */
+  readonly conta = signal<ContaAcesso | null>(this.readConta());
   readonly mfaPendente = computed(() => {
     const conta = this.conta();
     return Boolean(conta && conta.privilegiada && !conta.mfaConfigurado);
@@ -78,9 +79,10 @@ export class AppContextService {
   readonly groupedMenu = computed(() => {
     const groups = new Map<string, MenuItem[]>();
     for (const item of this.menu()) {
-      groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
+      const group = item.group ?? '';
+      groups.set(group, [...(groups.get(group) ?? []), item]);
     }
-    return [...groups.entries()].map(([label, items]) => ({ label, items }));
+    return [...groups.entries()].map(([label, items]) => ({ label: label === '' ? undefined : label, items }));
   });
 
   readonly allowedUnits = computed<Unit[]>(() => {
@@ -95,7 +97,7 @@ export class AppContextService {
   readonly roleOptions = MOCK_ROLES.map(role => ({ label: role.label, value: role.id }));
 
   entrar(profileId: string): void {
-    this.conta.set(null);
+    this.writeConta(null);
     this.setProfile(profileId);
     this.writeSession('autenticado');
   }
@@ -105,16 +107,28 @@ export class AppContextService {
       this.setProfile(conta.profileId);
     }
     this.writeSession('autenticado');
-    this.conta.set(conta);
+    this.writeConta(conta);
   }
 
   marcarMfaConfigurado(): void {
     const conta = this.conta();
-    if (conta) this.conta.set({ ...conta, mfaConfigurado: true });
+    if (conta) this.writeConta({ ...conta, mfaConfigurado: true });
+  }
+
+  /** Reidrata a conta da sessão a partir das fixtures restauradas, como o token faria na versão conectada; se a conta deixou de existir, a sessão se encerra. */
+  ressincronizarConta(contas: ContaAcesso[]): void {
+    const conta = this.conta();
+    if (!conta) return;
+    const restaurada = contas.find(item => item.id === conta.id);
+    if (restaurada) {
+      this.writeConta(restaurada);
+    } else {
+      this.sair();
+    }
   }
 
   entrarComContexto(nivel: ChurchLevel, role: MockRole): void {
-    this.conta.set(null);
+    this.writeConta(null);
     this.setMockContext(nivel, role);
     this.writeSession('autenticado');
   }
@@ -169,7 +183,7 @@ export class AppContextService {
   }
 
   sair(): void {
-    this.conta.set(null);
+    this.writeConta(null);
     this.writeSession('anon');
   }
 
@@ -200,6 +214,28 @@ export class AppContextService {
     } catch {
       // sessionStorage indisponível: mantém apenas em memória
     }
+  }
+
+  private readConta(): ContaAcesso | null {
+    try {
+      const stored = sessionStorage.getItem('ko-conta');
+      if (!stored) return null;
+      const parsed = JSON.parse(stored) as Partial<ContaAcesso>;
+      if (typeof parsed.id !== 'string' || typeof parsed.cpf !== 'string' || typeof parsed.pessoaId !== 'string') return null;
+      return parsed as ContaAcesso;
+    } catch {
+      return null;
+    }
+  }
+
+  private writeConta(conta: ContaAcesso | null): void {
+    try {
+      if (conta) sessionStorage.setItem('ko-conta', JSON.stringify(conta));
+      else sessionStorage.removeItem('ko-conta');
+    } catch {
+      // sessionStorage indisponível: mantém apenas em memória
+    }
+    this.conta.set(conta);
   }
 
   private readSession(): 'autenticado' | 'expirada' | 'anon' {

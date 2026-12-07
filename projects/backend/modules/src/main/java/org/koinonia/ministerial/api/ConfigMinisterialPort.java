@@ -14,6 +14,7 @@ public interface ConfigMinisterialPort {
 
     record ConfiguracaoMinisterial(String slug, String nomeExibido, List<String> tiposUnidade,
                                    List<String> categoriasVinculo, List<String> tiposGrupo,
+                                   List<String> departamentos, List<String> cargosEclesiasticos,
                                    List<String> categoriasFinanceiras,
                                    IdentidadeVisual identidadeVisual) {
     }

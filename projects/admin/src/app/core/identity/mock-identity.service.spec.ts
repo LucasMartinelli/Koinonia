@@ -94,7 +94,7 @@ describe('MockIdentityService', () => {
     context.setProfile('lider:igreja');
     expect(identity.emitirCodigo('P-0001').tipo).toBe('negado');
 
-    context.setProfile('secretaria:igreja'); // escopo padrão: Igreja Esperança
+    context.setProfile('secretaria:igreja'); // escopo padrão: Igreja de Vila Constância
     expect(identity.emitirCodigo('P-0004').tipo).toBe('negado'); // Monte Horebe: fora do escopo local
 
     const emitido = identity.emitirCodigo('P-0001');
@@ -125,17 +125,17 @@ describe('MockIdentityService', () => {
     context.setProfile('secretaria:igreja');
     const resultado = identity.emitirCodigo('P-0010'); // Marcos tem CPF seed; usar uma sem CPF
     expect(resultado.tipo).not.toBe('negado');
-    const semCpf = identity.emitirCodigo('P-0007'); // Rute: sem CPF na seed — mas fora da Igreja Esperança
+    const semCpf = identity.emitirCodigo('P-0007'); // Rute: sem CPF na seed — mas fora da Igreja de Vila Constância
     expect(semCpf.tipo).toBe('negado');
   });
 
   it('contasNoEscopo filtra pela delegação do operador', () => {
-    context.setProfile('secretaria:igreja'); // Igreja Esperança
+    context.setProfile('secretaria:igreja'); // Igreja de Vila Constância
     const locais = identity.contasNoEscopo();
     expect(locais.some(item => item.conta.id === 'CT-0004')).toBe(true); // Sônia, Esperança
     expect(locais.some(item => item.conta.id === 'CT-0008')).toBe(false); // Solange, Betel
 
-    context.setProfile('secretaria:sede-setorial'); // Setor Norte inteiro
+    context.setProfile('secretaria:sede-setorial'); // Setor 8 — Cidade Ademar inteiro
     const setoriais = identity.contasNoEscopo();
     expect(setoriais.some(item => item.conta.id === 'CT-0008')).toBe(true);
     expect(setoriais.some(item => item.conta.id === 'CT-0001')).toBe(false); // Cícero, sede

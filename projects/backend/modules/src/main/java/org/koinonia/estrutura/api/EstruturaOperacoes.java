@@ -21,6 +21,28 @@ public interface EstruturaOperacoes {
     List<UUID> unidadesSuperiores(UUID unidadeId);
 
     record UnidadeInfo(UUID id, UUID organizacaoId, String tipo, String nome, String bairro,
-                       String cidade, String uf, String situacao) {
+                       String cidade, String uf, String situacao, String codigoInstitucional,
+                       boolean operacional, List<String> funcoesVigentes) {
+
+        /**
+         * Nível operacional da unidade na hierarquia institucional. Função vigente
+         * vence o tipo legado: uma igreja com função de sede setorial é sede setorial
+         * mesmo que seu tipo seja IGREJA — toda unidade é antes uma igreja local.
+         */
+        public String nivelOperacional() {
+            if (funcoesVigentes.contains("SEDE_MINISTERIO") || "SEDE_DO_MINISTERIO".equals(tipo)) {
+                return "SEDE_MINISTERIO";
+            }
+            if (funcoesVigentes.contains("SEDE_SETORIAL") || "SEDE_SETORIAL".equals(tipo)) {
+                return "SEDE_SETORIAL";
+            }
+            if ("IGREJA".equals(tipo)) {
+                return "IGREJA";
+            }
+            return "OUTRO";
+        }
     }
+
+    /** Unidade superior imediata por subordinação vigente, quando existir. */
+    java.util.Optional<UUID> unidadeSuperiorImediata(UUID unidadeId);
 }

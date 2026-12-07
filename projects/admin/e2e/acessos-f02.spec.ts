@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { loginAs, openLoginDemo } from './helpers';
+import { choosePSelect, loginAs } from './helpers';
 
 /**
  * Jornadas da SPEC-F02 — papéis e acessos.
@@ -9,7 +9,7 @@ import { loginAs, openLoginDemo } from './helpers';
  *  CT-0007 Tiago Henrique Ferreira 789.012.345-05 + 417-082 — pendente, não privilegiada (cong-betel)
  *  CT-0008 Solange Aparecida Diniz 890.123.456-42 + 628-394 — pendente, privilegiada (cong-betel)
  *  CT-0010 Luiza Fernandes Costa 012.345.678-90 + 910-345 — pendente, código expirado
- *  P-0001 Maria Fernanda Ribeiro 111.444.777-35 — com CPF, sem conta (cong-esperanca)
+ *  P-0001 Maria Fernanda Ribeiro 111.444.777-35 — com CPF, sem conta (cong-vila-constancia)
  */
 
 async function stepupConfirmar(page: import('@playwright/test').Page): Promise<void> {
@@ -20,10 +20,10 @@ async function stepupConfirmar(page: import('@playwright/test').Page): Promise<v
 // Navega para /primeiro-acesso sem recarregar a página (via router Angular),
 // preservando as mutações em memória do mock — sair + link de primeiro acesso.
 async function irParaPrimeiroAcessoSemReload(page: import('@playwright/test').Page): Promise<void> {
-  await page.getByRole('button', { name: 'Abrir menu do usuário' }).click();
+  await page.getByRole('button', { name: 'Abrir menu da conta' }).click();
   await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page).toHaveURL(/\/entrar/);
-  await page.getByRole('link', { name: 'Ative sua conta' }).click();
+  await page.getByRole('link', { name: 'Ativar conta' }).click();
   await expect(page).toHaveURL(/\/primeiro-acesso/);
 }
 
@@ -56,16 +56,12 @@ test.describe('login realista (mock)', () => {
     await page.goto('/entrar');
     await page.locator('#login-cpf').fill('789.012.345-05');
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page.locator('.login-alert')).toContainText('ainda não foi ativada');
+    await expect(page.locator('.auth-notice')).toContainText('ainda não foi ativada');
     await expect(page.getByRole('link', { name: 'primeiro acesso' })).toBeVisible();
   });
 
   test('atalho de demonstração continua funcional', async ({ page }) => {
-    await page.goto('/entrar');
-    await openLoginDemo(page);
-    await page.locator('#login-level').selectOption('igreja');
-    await page.locator('#login-role').selectOption('lider');
-    await page.getByRole('button', { name: 'Entrar' }).click();
+    await loginAs(page, 'lider-ministerio');
     await expect(page).toHaveURL(/\/gestao\/inicio/);
   });
 });
@@ -78,7 +74,7 @@ test.describe('primeiro acesso (ativação)', () => {
     await page.getByRole('button', { name: 'Validar e continuar' }).click();
 
     // confirmação de identidade com dados parciais/mascarados
-    const confirmacao = page.locator('.unlock-card');
+    const confirmacao = page.locator('.auth-unlock');
     await expect(confirmacao).toContainText('É você?');
     await expect(confirmacao).toContainText('Solange D.');
     await expect(confirmacao).toContainText('•••');
@@ -122,8 +118,8 @@ test.describe('primeiro acesso (ativação)', () => {
     await page.locator('#ativacao-cpf').fill('012.345.678-90'); // Luiza — código expirado
     await page.locator('#ativacao-codigo').fill('910-345');
     await page.getByRole('button', { name: 'Validar e continuar' }).click();
-    await expect(page.locator('.login-alert')).toContainText('não está mais válido');
-    await expect(page.locator('.login-alert')).toContainText('secretaria');
+    await expect(page.locator('.auth-notice')).toContainText('não está mais válido');
+    await expect(page.locator('.auth-notice')).toContainText('secretaria');
   });
 
   test('conta já ativada orienta o login normal', async ({ page }) => {
@@ -131,7 +127,7 @@ test.describe('primeiro acesso (ativação)', () => {
     await page.locator('#ativacao-cpf').fill('123.456.789-09'); // Cícero — ativa
     await page.locator('#ativacao-codigo').fill('417-082');
     await page.getByRole('button', { name: 'Validar e continuar' }).click();
-    await expect(page.locator('.login-alert')).toContainText('já foi ativada');
+    await expect(page.locator('.auth-notice')).toContainText('já foi ativada');
   });
 
   test('cinco tentativas erradas bloqueiam o código', async ({ page }) => {
@@ -152,11 +148,12 @@ test.describe('pré-habilitação (operador)', () => {
 
   test('wizard emite código uma única vez para pessoa nova e ele ativa de fato', async ({ page }) => {
     await page.goto('/gestao/pessoas');
-    await page.getByRole('link', { name: 'Pré-habilitar acesso' }).click();
+    await page.getByRole('button', { name: 'Ações administrativas' }).click();
+    await page.getByRole('menuitem', { name: 'Pré-habilitar acesso' }).click();
     await expect(page).toHaveURL(/\/gestao\/pessoas\/pre-habilitar/);
 
     // passo 1: unidade + CPF novo
-    await page.locator('#pre-unit').selectOption('cong-esperanca');
+    await choosePSelect(page, 'pre-unit', 'Igreja de Vila Constância');
     await page.locator('#pre-cpf').fill('529.982.247-25'); // válido, não cadastrado
     await page.getByRole('button', { name: 'Consultar CPF' }).click();
 
@@ -190,12 +187,12 @@ test.describe('pré-habilitação (operador)', () => {
     await page.locator('#ativacao-cpf').fill('529.982.247-25');
     await page.locator('#ativacao-codigo').fill(codigo);
     await page.getByRole('button', { name: 'Validar e continuar' }).click();
-    await expect(page.locator('.unlock-card')).toContainText('Testemunha F.');
+    await expect(page.locator('.auth-unlock')).toContainText('Testemunha F.');
   });
 
   test('CPF conciliado no escopo reutiliza cadastro sem duplicar', async ({ page }) => {
     await page.goto('/gestao/pessoas/pre-habilitar');
-    await page.locator('#pre-unit').selectOption('cong-esperanca');
+    await choosePSelect(page, 'pre-unit', 'Igreja de Vila Constância');
     await page.locator('#pre-cpf').fill('111.444.777-35'); // Maria Fernanda — com CPF, sem conta
     await page.getByRole('button', { name: 'Consultar CPF' }).click();
 
@@ -207,7 +204,7 @@ test.describe('pré-habilitação (operador)', () => {
 
   test('CPF de unidade fora do escopo recebe orientação neutra sem expor cadastro', async ({ page }) => {
     await page.goto('/gestao/pessoas/pre-habilitar');
-    await page.locator('#pre-unit').selectOption('cong-esperanca');
+    await choosePSelect(page, 'pre-unit', 'Igreja de Vila Constância');
     await page.locator('#pre-cpf').fill('123.456.789-09'); // Cícero — sede, fora do escopo da secretaria setorial
     await page.getByRole('button', { name: 'Consultar CPF' }).click();
 
@@ -268,12 +265,12 @@ test.describe('gestão de acessos (operador)', () => {
     await page.locator('#ativacao-cpf').fill('789.012.345-05');
     await page.locator('#ativacao-codigo').fill('417-082');
     await page.getByRole('button', { name: 'Validar e continuar' }).click();
-    await expect(page.locator('.login-alert')).toContainText('não está mais válido');
+    await expect(page.locator('.auth-notice')).toContainText('não está mais válido');
 
     await page.locator('#ativacao-cpf').fill('789.012.345-05');
     await page.locator('#ativacao-codigo').fill(novoCodigo);
     await page.getByRole('button', { name: 'Validar e continuar' }).click();
-    await expect(page.locator('.unlock-card')).toContainText('Tiago F.');
+    await expect(page.locator('.auth-unlock')).toContainText('Tiago F.');
   });
 
   test('matriz de delegação limita papéis e abrangência por perfil', async ({ page }) => {

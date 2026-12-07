@@ -17,7 +17,7 @@ import { LucideDynamicIcon, LucideTriangleAlert } from '@lucide/angular';
     </div>
   `,
   styles: [`
-    .error-state{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1px solid color-mix(in srgb, var(--color-status-danger) 30%, var(--color-border-subtle));border-radius:var(--radius-card);background:color-mix(in srgb, var(--color-status-danger) 5%, var(--color-surface-canvas));color:var(--color-text-primary)}
+    .error-state{display:flex;animation:ko-rise-in var(--motion-duration-base) var(--motion-ease-fluid) both;align-items:flex-start;gap:10px;padding:14px;border:1px solid color-mix(in srgb, var(--color-status-danger) 30%, var(--color-border-subtle));border-radius:var(--radius-card);background:color-mix(in srgb, var(--color-status-danger) 5%, var(--color-surface-canvas));color:var(--color-text-primary)}
     .error-state--compact{align-items:center;padding:10px 14px;border-radius:8px;background:color-mix(in srgb, var(--color-status-danger) 6%, var(--color-surface-canvas))}
     .error-state__icon{flex:0 0 auto;margin-top:1px;color:var(--color-status-danger)}
     .error-state__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px;font-size:13px;line-height:1.45}

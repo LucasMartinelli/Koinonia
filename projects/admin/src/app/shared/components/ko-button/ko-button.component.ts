@@ -4,6 +4,10 @@ import { Button } from 'primeng/button';
 @Component({
   selector: 'ko-button',
   imports: [Button],
+  host: {
+    '[style.display]': 'fluid() ? "flex" : null',
+    '[style.width]': 'fluid() ? "100%" : null'
+  },
   template: `
     <p-button
       [label]="label()"
@@ -19,6 +23,13 @@ import { Button } from 'primeng/button';
       (onClick)="clicked.emit($event)"
     />
   `,
+  styles: [`
+    :host{display:inline-flex}
+    :host:has(.p-button-fluid) p-button{flex:1 1 auto;width:100%}
+    :host button{transition:background-color var(--motion-duration-fast) var(--motion-ease-standard),border-color var(--motion-duration-fast) var(--motion-ease-standard),color var(--motion-duration-fast) var(--motion-ease-standard),box-shadow var(--motion-duration-fast) var(--motion-ease-standard),transform var(--motion-duration-instant) var(--motion-ease-standard)}
+    :host button:active:not(:disabled){transform:translateY(var(--motion-distance-xs))}
+    :host button:disabled{cursor:not-allowed}
+  `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class KoButtonComponent {

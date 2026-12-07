@@ -27,7 +27,7 @@ class ArquiteturaModulosTest {
     /** Lista canônica de módulos de domínio — ao criar módulo novo, registre aqui. */
     static final List<String> MODULOS = List.of(
             "agenda", "estrutura", "grupos", "identidade", "importacao",
-            "indicadores", "ministerial", "pessoas", "tesouraria");
+            "acolhimento", "batismo", "ebd", "indicadores", "ministerial", "nomeacoes", "pessoas", "relatorios", "secretaria", "tesouraria");
 
     /** Pacote raiz de cada módulo, exceto nucleocomum (que é infraestrutura, não domínio). */
     private static ArchRule regraInternosInacessiveis() {

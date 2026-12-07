@@ -247,4 +247,45 @@ public class PessoasApplicationService implements PessoasOperacoes {
                 .toList();
         return consultarPorIds(pessoaIds);
     }
+
+    /** Efetivação sem cerimônia de alçada — quem chama (workflow de solicitações) já autorizou. */
+    @Override
+    public void efetivarMudancaDeVinculo(UUID pessoaId, UUID unidadeOrigemId, UUID unidadeDestinoId,
+                                         String categoria, java.time.LocalDate inicioVigencia) {
+        var vinculoOrigem = vinculoRepository.findByPessoaId(pessoaId).stream()
+                .filter(v -> v.getUnidadeId().equals(unidadeOrigemId) && v.vigenteEm(java.time.LocalDate.now()))
+                .findFirst()
+                .orElseThrow(() -> ErroDominio.de(CodigoErro.SEM_VINCULO_VIGENTE));
+        vinculoOrigem.encerrar(inicioVigencia.minusDays(1));
+        vinculoRepository.save(vinculoOrigem);
+        var categoriaEfetiva = categoria != null ? categoria : vinculoOrigem.getCategoria();
+        vinculoRepository.save(new Vinculo(pessoaId, unidadeDestinoId, categoriaEfetiva, inicioVigencia));
+    }
+
+
+    @Override
+    public java.util.List<AniversarianteInfo> aniversariantesDoMes(UUID unidadeId, int mes) {
+        autorizacao.exigirPapel(unidadeId, org.koinonia.identidade.api.Papel.SECRETARIA,
+                org.koinonia.identidade.api.Papel.DIRIGENTE, org.koinonia.identidade.api.Papel.ADMINISTRACAO,
+                org.koinonia.identidade.api.Papel.LIDER);
+        if (mes < 1 || mes > 12) {
+            throw ErroDominio.validacao("mes", "mês deve estar entre 1 e 12");
+        }
+        var hoje = java.time.LocalDate.now();
+        var resultado = new java.util.ArrayList<AniversarianteInfo>();
+        for (var vinculo : vinculoRepository.findByUnidadeId(unidadeId)) {
+            if (!vinculo.getUnidadeId().equals(unidadeId) || !vinculo.vigenteEm(hoje)) {
+                continue;
+            }
+            var pessoa = pessoaRepository.findById(vinculo.getPessoaId()).orElse(null);
+            if (pessoa != null && pessoa.getDataNascimento() != null
+                    && pessoa.getDataNascimento().getMonthValue() == mes) {
+                resultado.add(new AniversarianteInfo(pessoa.getId(), pessoa.getNome(),
+                        pessoa.getDataNascimento().getDayOfMonth(), mes));
+            }
+        }
+        resultado.sort(java.util.Comparator.comparingInt(AniversarianteInfo::dia));
+        return resultado;
+    }
+
 }

@@ -13,6 +13,7 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       { path: 'sem-acesso', loadComponent: () => import('./features/sem-acesso/sem-acesso-page').then(m => m.SemAcessoPage) },
+      { path: 'minha-conta', loadComponent: () => import('./features/minha-conta/minha-conta-page').then(m => m.MinhaContaPage) },
       { path: 'bem-vindo', loadComponent: () => import('./features/bem-vindo/bem-vindo-page').then(m => m.BemVindoPage) },
       { path: 'inicio', canActivate: [capabilityGuard], data: { capability: 'inicio' }, loadComponent: () => import('./features/inicio/inicio-page').then(m => m.InicioPage) },
       { path: 'pessoas', canActivate: [capabilityGuard], data: { capability: 'pessoas' }, loadComponent: () => import('./features/pessoas/pessoas-page').then(m => m.PessoasPage) },
@@ -23,6 +24,7 @@ export const routes: Routes = [
       { path: 'batismo', canActivate: [capabilityGuard], data: { capability: 'batismo' }, loadComponent: () => import('./features/batismo/batismo-page').then(m => m.BatismoPage) },
       { path: 'grupos', canActivate: [capabilityGuard], data: { capability: 'grupos' }, loadComponent: () => import('./features/grupos/grupos-page').then(m => m.GruposPage) },
       { path: 'escalas', canActivate: [capabilityGuard], data: { capability: 'escalas' }, loadComponent: () => import('./features/escalas/escalas-page').then(m => m.EscalasPage) },
+      { path: 'acolhimento', canActivate: [capabilityGuard], data: { capability: 'acolhimento' }, loadComponent: () => import('./features/acolhimento/acolhimento-page').then(m => m.AcolhimentoPage) },
       { path: 'ebd', canActivate: [capabilityGuard], data: { capability: 'ebd' }, loadComponent: () => import('./features/ebd/ebd-page').then(m => m.EbdPage) },
       { path: 'avisos', canActivate: [capabilityGuard], data: { capability: 'avisos' }, loadComponent: () => import('./features/avisos/avisos-page').then(m => m.AvisosPage) },
       { path: 'tesouraria', pathMatch: 'full', redirectTo: 'tesouraria/painel' },

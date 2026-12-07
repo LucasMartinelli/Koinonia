@@ -16,6 +16,7 @@ falhar() { echo "FALHA: $1" >&2; exit 1; }
 auth_secretaria=(-H "Authorization: Bearer dev:secretaria::mfa" -H "Content-Type: application/json")
 auth_lider=(-H "Authorization: Bearer dev:lider" -H "Content-Type: application/json")
 auth_membro=(-H "Authorization: Bearer dev:membro" -H "Content-Type: application/json")
+auth_tesoureiro=(-H "Authorization: Bearer dev:tesoureiro::mfa" -H "Content-Type: application/json")
 
 passo "1. secretaria cadastra pessoa"
 resp=$(curl -sS -o /tmp/smoke-pessoa.json -w "%{http_code}" -X POST "$BASE/pessoas" "${auth_secretaria[@]}" \
@@ -62,4 +63,75 @@ passo "8. líder não acessa grupos da igreja norte (isolamento)"
 resp=$(curl -sS -o /dev/null -w "%{http_code}" "$BASE/unidades/00000000-0000-0000-0000-000000000102/grupos" "${auth_lider[@]}")
 [ "$resp" = "403" ] || falhar "isolamento deveria ser 403, retornou $resp"
 
+passo "9. capabilities efetivas da conta"
+curl -sS "$BASE/me/capabilities" "${auth_secretaria[@]}" -o /tmp/smoke-caps.json
+python3 -c "
+import json,sys
+d=json.load(open('/tmp/smoke-caps.json'))
+concessoes=d.get('concessoes',[])
+caps=[c for concessao in concessoes for c in concessao.get('capabilities',[])]
+sys.exit(0 if 'PESSOAS' in caps and 'SOLICITACOES' in caps else 1)" || falhar "capabilities de secretaria incompletas"
+
+passo "10. tesouraria: lançamento, conciliação e envio com trava"
+MES_ANO=$(date +%Y); MES=$(date +%-m)
+HOJE=$(date +%F)
+resp=$(curl -sS -o /tmp/smoke-lanc.json -w "%{http_code}" -X POST "$BASE/unidades/$SEDE/tesouraria/lancamentos" "${auth_tesoureiro[@]}" \
+  -d "{\"tipo\":\"ENTRADA\",\"categoria\":\"OFERTA\",\"valorCentavos\":10000,\"dataLancamento\":\"$HOJE\",\"descricao\":\"smoke fictício\"}")
+[ "$resp" = "201" ] || falhar "lançamento deveria ser 201, retornou $resp"
+LANC=$(python3 -c "import json;print(json.load(open('/tmp/smoke-lanc.json'))['id'])")
+
+resp=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$BASE/unidades/$SEDE/tesouraria/fechamentos/$MES_ANO/$MES/envio" "${auth_tesoureiro[@]}")
+[ "$resp" = "409" ] || falhar "envio com pendência deveria ser 409, retornou $resp"
+
+resp=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$BASE/tesouraria/lancamentos/$LANC/conciliacao" "${auth_tesoureiro[@]}" \
+  -d '{"conciliado":true}')
+[ "$resp" = "200" ] || falhar "conciliação deveria ser 200, retornou $resp"
+
+passo "11. repasse interno pareado sede setorial -> sede"
+resp=$(curl -sS -o /tmp/smoke-repasse.json -w "%{http_code}" -X POST "$BASE/unidades/00000000-0000-0000-0000-000000000104/tesouraria/repasses" "${auth_tesoureiro[@]}" \
+  -d "{\"destinoId\":\"$SEDE\",\"valorCentavos\":5000,\"dataLancamento\":\"$HOJE\",\"descricao\":\"repasse smoke fictício\"}")
+[ "$resp" = "201" ] || falhar "repasse deveria ser 201, retornou $resp"
+python3 -c "
+import json,sys
+d=json.load(open('/tmp/smoke-repasse.json'))
+sys.exit(0 if d['saida']['movimentoInterno'] and d['entrada']['movimentoInterno'] else 1)" || falhar "repasse deveria nascer pareado como movimento interno"
+
+passo "12. solicitação de transferência não duplica"
+resp=$(curl -sS -o /tmp/smoke-sol1.json -w "%{http_code}" -X POST "$BASE/unidades/$SEDE/solicitacoes" "${auth_secretaria[@]}" \
+  -d '{"tipo":"INDICACAO_MINISTERIO","pessoaId":"00000000-0000-0000-0000-000000000303","detalhe":"smoke fictício"}')
+[ "$resp" = "201" ] || falhar "solicitação deveria ser 201, retornou $resp"
+SOL=$(python3 -c "import json;print(json.load(open('/tmp/smoke-sol1.json'))['id'])")
+resp=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$BASE/unidades/$SEDE/solicitacoes" "${auth_secretaria[@]}" \
+  -d '{"tipo":"INDICACAO_MINISTERIO","pessoaId":"00000000-0000-0000-0000-000000000303"}')
+[ "$resp" = "409" ] || falhar "duplicidade deveria ser 409, retornou $resp"
+curl -sS -o /dev/null -X POST "$BASE/solicitacoes/$SOL/cancelamento" "${auth_secretaria[@]}"
+
+passo "13. documento numerado e segunda via"
+resp=$(curl -sS -o /tmp/smoke-doc.json -w "%{http_code}" -X POST "$BASE/unidades/$SEDE/documentos" "${auth_secretaria[@]}" \
+  -d '{"tipo":"DECLARACAO_MEMBRO","pessoaId":"00000000-0000-0000-0000-000000000303"}')
+[ "$resp" = "201" ] || falhar "documento deveria ser 201, retornou $resp"
+DOC=$(python3 -c "import json;print(json.load(open('/tmp/smoke-doc.json'))['id'])")
+resp=$(curl -sS -o /tmp/smoke-via.json -w "%{http_code}" -X POST "$BASE/documentos/$DOC/segunda-via" "${auth_secretaria[@]}")
+[ "$resp" = "201" ] || falhar "segunda via deveria ser 201, retornou $resp"
+
+passo "14. ebd: recesso bloqueia chamada; batismo inscreve"
+DOM=$(python3 -c "
+import datetime
+hoje=datetime.date.today()
+print(hoje + datetime.timedelta(days=(6-hoje.weekday())%7 or 7))")
+resp=$(curl -sS -o /tmp/smoke-sala.json -w "%{http_code}" -X POST "$BASE/grupos" "${auth_secretaria[@]}" \
+  -d "{"unidadeId":"$SEDE","tipo":"SALA_EBD","nome":"Sala Smoke Fictícia","departamento":"ENSINO"}")
+if [ "$resp" = "201" ]; then
+  SALA=$(python3 -c "import json;print(json.load(open('/tmp/smoke-sala.json'))['id'])")
+  curl -sS -o /dev/null -X POST "$BASE/unidades/$SEDE/ebd/recessos" "${auth_secretaria[@]}" \
+    -d "{"data":"$DOM","motivo":"recesso smoke"}" || true
+  resp=$(curl -sS -o /dev/null -w "%{http_code}" -X PUT "$BASE/ebd/salas/$SALA/chamadas/$DOM" "${auth_secretaria[@]}" \
+    -d '{"registros":[]}')
+  [ "$resp" = "409" ] || falhar "chamada em recesso deveria ser 409, retornou $resp"
+fi
+resp=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$BASE/unidades/$SEDE/batismo/candidatos" "${auth_secretaria[@]}" \
+  -d '{"pessoaId":"00000000-0000-0000-0000-000000000303","tipoEntrada":"BATISMO"}')
+[ "$resp" = "201" ] || [ "$resp" = "409" ] || falhar "inscrição de batismo deveria ser 201 (ou 409 de rodada anterior), retornou $resp"
+
 echo "SMOKE OK — jornada completa verificada em $BASE"
+

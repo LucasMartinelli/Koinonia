@@ -12,13 +12,22 @@ abstract final class KdsColorValues {
   static const brandAccent = 0xFFEB8747; // --color-brand-accent
   static const brandActionWarm = 0xFFEB8747; // --color-brand-action-warm
   static const surfaceCanvas = 0xFFFFFFFF; // --color-surface-canvas
-  static const surfaceMuted = 0xFFF5F7FA; // --color-surface-muted
+  static const surfaceMuted = 0xFFEDF1F5; // --color-surface-muted
   static const surfaceInverse = 0xFF0F2E5A; // --color-surface-inverse
-  static const textPrimary = 0xFF343132; // --color-text-primary
-  static const textSecondary = 0xFF555555; // --color-text-secondary
+  static const surfaceApp = 0xFFF5F7FA; // --color-surface-app
+  static const surfaceField = 0xFFFBFCFD; // --color-surface-field
+  static const surfaceSunken = 0xFFE1E7ED; // --color-surface-sunken
+  static const surfaceInteractive = 0xFFEDF1F5; // --color-surface-interactive
+  static const surfaceOverlay = 0xFFFFFFFF; // --color-surface-overlay
+  static const textPrimary = 0xFF242B35; // --color-text-primary
+  static const textSecondary = 0xFF5B6672; // --color-text-secondary
+  static const textTertiary = 0xFF697684; // --color-text-tertiary
+  static const textPlaceholder = 0xFF697684; // --color-text-placeholder
+  static const textDisabled = 0xFF9AA6B2; // --color-text-disabled
   static const textInverse = 0xFFFFFFFF; // --color-text-inverse
-  static const textOnAccent = 0xFF343132; // --color-text-on-accent
-  static const borderSubtle = 0xFFD3D4D6; // --color-border-subtle
+  static const textOnAccent = 0xFF242B35; // --color-text-on-accent
+  static const borderSubtle = 0xFFCBD3DC; // --color-border-subtle
+  static const borderStrong = 0xFF9AA6B2; // --color-border-strong
   static const focusRing = 0xFF005AAA; // --color-focus-ring
   static const statusInfo = 0xFF005AAA; // --color-status-info
   static const statusSuccess = 0xFF00933C; // --color-status-success
@@ -35,11 +44,20 @@ abstract final class KdsDarkColorValues {
   static const surfaceCanvas = 0xFF101725; // --color-surface-canvas
   static const surfaceMuted = 0xFF1B2436; // --color-surface-muted
   static const surfaceInverse = 0xFF1D3F73; // --color-surface-inverse
+  static const surfaceApp = 0xFF0B111C; // --color-surface-app
+  static const surfaceField = 0xFF17202F; // --color-surface-field
+  static const surfaceSunken = 0xFF17202F; // --color-surface-sunken
+  static const surfaceInteractive = 0xFF2E3A52; // --color-surface-interactive
+  static const surfaceOverlay = 0xFF1B2436; // --color-surface-overlay
   static const textPrimary = 0xFFF5F7FA; // --color-text-primary
-  static const textSecondary = 0xFFD3D4D6; // --color-text-secondary
+  static const textSecondary = 0xFFCBD3DC; // --color-text-secondary
+  static const textTertiary = 0xFF9AA6B2; // --color-text-tertiary
+  static const textPlaceholder = 0xFF9AA6B2; // --color-text-placeholder
+  static const textDisabled = 0xFF52627A; // --color-text-disabled
   static const textInverse = 0xFFFFFFFF; // --color-text-inverse
-  static const textOnAccent = 0xFF343132; // --color-text-on-accent
+  static const textOnAccent = 0xFF242B35; // --color-text-on-accent
   static const borderSubtle = 0xFF2E3A52; // --color-border-subtle
+  static const borderStrong = 0xFF52627A; // --color-border-strong
   static const focusRing = 0xFF64A9DF; // --color-focus-ring
   static const statusInfo = 0xFF64A9DF; // --color-status-info
   static const statusSuccess = 0xFF00933C; // --color-status-success
@@ -52,11 +70,11 @@ abstract final class KdsTypographyValues {
   static const fontFamilyDisplay = "Montserrat"; // --font-family-display
   static const fontFamilyBody = "Nunito"; // --font-family-body
   static const fontSizeDisplayLg = 47.0; // --font-size-display-lg
+  static const fontSizeDisplayMd = 32.0; // --font-size-display-md
+  static const fontSizeDisplaySm = 26.0; // --font-size-display-sm
   static const fontSizeTitleMd = 19.0; // --font-size-title-md
   static const fontSizeBodyMd = 15.0; // --font-size-body-md
   static const fontSizeLabelMd = 15.0; // --font-size-label-md
-  static const fontSizeDisplayMd = 32.0; // --font-size-display-md
-  static const fontSizeDisplaySm = 26.0; // --font-size-display-sm
   static const fontWeightDisplay = 600; // --font-weight-display
   static const fontWeightTitle = 600; // --font-weight-title
   static const fontWeightBody = 500; // --font-weight-body
@@ -82,8 +100,9 @@ abstract final class KdsSpacingValues {
 
 /// Raios de borda em logical pixels.
 abstract final class KdsRadiusValues {
-  static const button = 7.0; // --radius-button
-  static const card = 10.0; // --radius-card
+  static const button = 8.0; // --radius-button
+  static const card = 12.0; // --radius-card
+  static const modal = 16.0; // --radius-modal
   static const pill = 999.0; // --radius-pill
 }
 
@@ -96,12 +115,16 @@ abstract final class KdsLayoutValues {
 
 /// Movimento: durações em ms inteiros e curvas cubic-bezier como [x1, y1, x2, y2].
 abstract final class KdsMotionValues {
-  static const durationFast = 120; // --motion-duration-fast
-  static const durationBase = 180; // --motion-duration-base
-  static const durationSlow = 280; // --motion-duration-slow
-  static const durationEmphasized = 400; // --motion-duration-emphasized
-  static const durationExpressive = 500; // --motion-duration-expressive
+  static const durationFast = 190; // --motion-duration-fast
+  static const durationBase = 280; // --motion-duration-base
+  static const durationSlow = 440; // --motion-duration-slow
+  static const durationEmphasized = 600; // --motion-duration-emphasized
+  static const durationExpressive = 780; // --motion-duration-expressive
+  static const durationInstant = 110; // --motion-duration-instant
   static const easeStandard = [0.2, 0.0, 0.2, 1.0]; // --motion-ease-standard
+  static const easeFluid = [0.22, 1.0, 0.36, 1.0]; // --motion-ease-fluid
+  static const easeEmphasized = [0.2, 0.0, 0.0, 1.0]; // --motion-ease-emphasized
+  static const easeSettle = [0.34, 1.45, 0.64, 1.0]; // --motion-ease-settle
 }
 
 /// Uma camada de sombra convertida de box-shadow CSS.
@@ -129,10 +152,11 @@ abstract final class KdsShadowValues {
     KdsShadowLayer(dx: 0.0, dy: 0.0, blur: 5.0, spread: 0.0, color: 0x80000000),
   ];
   static const cardProposed = [ // --shadow-card-proposed
-    KdsShadowLayer(dx: 0.0, dy: 1.0, blur: 2.0, spread: 0.0, color: 0x140F2E5A),
-    KdsShadowLayer(dx: 0.0, dy: 8.0, blur: 24.0, spread: 0.0, color: 0x140F2E5A),
+    KdsShadowLayer(dx: 0.0, dy: 1.0, blur: 2.0, spread: 0.0, color: 0x0A0F2E5A),
+    KdsShadowLayer(dx: 0.0, dy: 10.0, blur: 28.0, spread: 0.0, color: 0x0D0F2E5A),
   ];
   static const overlayProposed = [ // --shadow-overlay-proposed
-    KdsShadowLayer(dx: 0.0, dy: 12.0, blur: 40.0, spread: 0.0, color: 0x2E0F2E5A),
+    KdsShadowLayer(dx: 0.0, dy: 2.0, blur: 6.0, spread: 0.0, color: 0x140F2E5A),
+    KdsShadowLayer(dx: 0.0, dy: 20.0, blur: 56.0, spread: 0.0, color: 0x290F2E5A),
   ];
 }

@@ -14,10 +14,30 @@ categoriasVinculo:
   - VISITANTE
   - AUXILIAR
 tiposGrupo:
-  - DEPARTAMENTO
+  - GRUPO_CONGREGACIONAL
+  - GRUPO_MUSICAL
+  - SALA_EBD
   - EQUIPE
-  - CLASSE
-  - CONJUNTO
+  - COLETIVO
+departamentos:
+  - SENHORAS
+  - HOMENS
+  - JOVENS
+  - ADOLESCENTES
+  - CRIANCAS
+  - CORAL
+  - ENSINO
+  - ORACAO
+  - ACOLHIMENTO
+  - ACAO_SOCIAL
+cargosEclesiasticos:
+  - MEMBRO
+  - AUXILIAR
+  - DIACONO
+  - PRESBITERO
+  - EVANGELISTA
+  - MISSIONARIO
+  - PASTOR
 categoriasFinanceiras:
   - DIZIMO
   - OFERTA

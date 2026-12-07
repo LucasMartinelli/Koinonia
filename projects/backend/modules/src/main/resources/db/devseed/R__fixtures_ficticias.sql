@@ -109,9 +109,42 @@ insert into grupo (id, unidade_id, tipo, nome, criado_em) values
      'Equipe de Apoio Fictícia', now())
 on conflict do nothing;
 
-insert into participacao (id, grupo_id, pessoa_id, funcao, inicio_vigencia, criado_em) values
+insert into participacao (id, grupo_id, pessoa_id, inicio_vigencia, criado_em) values
     ('00000000-0000-0000-0000-000000000801', '00000000-0000-0000-0000-000000000701',
-     '00000000-0000-0000-0000-000000000302', 'LIDER', date '2020-01-01', now()),
+     '00000000-0000-0000-0000-000000000302', date '2020-01-01', now()),
     ('00000000-0000-0000-0000-000000000802', '00000000-0000-0000-0000-000000000701',
-     '00000000-0000-0000-0000-000000000303', 'PARTICIPANTE', date '2020-01-01', now())
+     '00000000-0000-0000-0000-000000000303', date '2020-01-01', now())
+on conflict do nothing;
+
+-- Liderança do líder fictício é nomeação tipada, nunca atributo do vínculo.
+insert into nomeacao (id, pessoa_id, unidade_id, tipo, grupo_id, funcao_exibicao, inicio_vigencia, autoridade, criado_em) values
+    ('00000000-0000-0000-0000-000000000901', '00000000-0000-0000-0000-000000000302',
+     '00000000-0000-0000-0000-000000000101', 'LIDER_COLETIVO', '00000000-0000-0000-0000-000000000701',
+     'Líder da equipe de apoio', date '2020-01-01', 'Dirigente fictício', now())
+on conflict do nothing;
+
+-- Funções territoriais das sedes: a unidade é antes uma igreja local; a função é a camada adicional.
+insert into unidade_funcao (id, unidade_id, funcao, inicio_vigencia, criado_em) values
+    ('00000000-0000-0000-0000-000000000a01', '00000000-0000-0000-0000-000000000101',
+     'SEDE_MINISTERIO', date '2020-01-01', now()),
+    ('00000000-0000-0000-0000-000000000a02', '00000000-0000-0000-0000-000000000104',
+     'SEDE_SETORIAL', date '2020-01-01', now())
+on conflict do nothing;
+
+-- Sala de EBD fictícia com professor nomeado — exploração manual do módulo de EBD.
+insert into grupo (id, unidade_id, tipo, nome, departamento, criado_em) values
+    ('00000000-0000-0000-0000-000000000702', '00000000-0000-0000-0000-000000000101', 'SALA_EBD',
+     'Sala de Jovens Fictícia', 'ENSINO', now())
+on conflict do nothing;
+
+insert into participacao (id, grupo_id, pessoa_id, inicio_vigencia, criado_em) values
+    ('00000000-0000-0000-0000-000000000803', '00000000-0000-0000-0000-000000000702',
+     '00000000-0000-0000-0000-000000000303', date '2020-01-01', now())
+on conflict do nothing;
+
+insert into nomeacao (id, pessoa_id, unidade_id, tipo, departamento, grupo_id, funcao_exibicao,
+                      inicio_vigencia, autoridade, interina, criado_em) values
+    ('00000000-0000-0000-0000-000000000902', '00000000-0000-0000-0000-000000000302',
+     '00000000-0000-0000-0000-000000000101', 'PROFESSOR_EBD', 'ENSINO', '00000000-0000-0000-0000-000000000702',
+     'Professor de EBD', date '2020-01-01', 'secretaria fictícia', false, now())
 on conflict do nothing;

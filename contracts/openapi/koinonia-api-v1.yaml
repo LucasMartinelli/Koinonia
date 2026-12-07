@@ -578,31 +578,6 @@ paths:
           schema: {type: integer}
       responses:
         '200': {description: Lista de lançamentos}
-  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/prestacao:
-    post:
-      summary: Presta o mês — trava os lançamentos, aguarda aprovação do superior
-      tags: [tesouraria]
-      security: [{bearerAuth: []}]
-      parameters:
-        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
-        - {name: ano, in: path, required: true, schema: {type: integer}}
-        - {name: mes, in: path, required: true, schema: {type: integer}}
-      responses:
-        '200': {description: Fechamento prestado}
-        '409': {description: Fechamento não está aberto}
-  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/aprovacao:
-    post:
-      summary: Aprova prestação — exige concessão em unidade ANCESTRAL, nunca na própria
-      tags: [tesouraria]
-      security: [{bearerAuth: []}]
-      parameters:
-        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
-        - {name: ano, in: path, required: true, schema: {type: integer}}
-        - {name: mes, in: path, required: true, schema: {type: integer}}
-      responses:
-        '200': {description: Fechamento aprovado}
-        '403': {description: Sem concessão em unidade superior}
-        '409': {description: Só se aprova fechamento prestado}
   /unidades/{unidadeId}/tesouraria/consolidado:
     get:
       summary: Consolidado hierárquico do mês — unidade e toda a subárvore, por unidade e categoria
@@ -825,6 +800,683 @@ paths:
               schema: { $ref: '#/components/schemas/Concessao' }
         '403': { $ref: '#/components/responses/NaoAutorizado' }
         '422': { $ref: '#/components/responses/Validacao' }
+
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}:
+    get:
+      summary: Detalhe da prestação do mês — estado, totais e lançamentos
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Prestação detalhada}
+        '404': {description: Mês sem prestação iniciada}
+
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/envio:
+    post:
+      summary: Fecha e envia a prestação — exige todos os lançamentos conciliados
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Prestação enviada ao nível revisor}
+        '409': {description: Pendências de conciliação ou estado incompatível}
+
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/recebimento:
+    post:
+      summary: Superior imediato registra recebimento — distinto de homologação
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Recebimento registrado, prestação em conferência}
+        '403': {description: Sem concessão na unidade superior imediata}
+        '409': {description: Estado incompatível}
+
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/devolucao:
+    post:
+      summary: Devolve a prestação com motivo obrigatório — reabre a competência
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Prestação devolvida para correção}
+        '422': {description: Motivo obrigatório ausente}
+        '409': {description: Estado incompatível}
+
+  /unidades/{unidadeId}/tesouraria/fechamentos/{ano}/{mes}/homologacao:
+    post:
+      summary: Homologa a prestação — ato final do superior imediato, exige MFA
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: mes, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Prestação homologada, competência congelada}
+        '403': {description: Sem concessão na unidade superior imediata ou MFA ausente}
+        '409': {description: Estado incompatível — homologação exige conferência}
+
+  /unidades/{unidadeId}/tesouraria/repasses:
+    post:
+      summary: Repasse interno pareado — saída na origem e entrada no destino na mesma transação
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Par de lançamentos internos criado, ambos pendentes}
+        '409': {description: Hierarquia inválida — repasse só sobe ou desce um nível}
+
+  /tesouraria/lancamentos/{lancamentoId}:
+    patch:
+      summary: Edita lançamento pendente — mudança de valor/categoria reinicia conciliação
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: lancamentoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Lançamento atualizado}
+        '409': {description: Lançamento conciliado ou competência congelada}
+
+  /tesouraria/lancamentos/{lancamentoId}/conciliacao:
+    post:
+      summary: Marca ou desmarca conciliação — cada tesouraria concilia o seu lado do repasse
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: lancamentoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Conciliação registrada}
+        '409': {description: Competência congelada}
+
+  /tesouraria/lancamentos/{lancamentoId}/estorno:
+    post:
+      summary: Estorna lançamento com motivo — estorno de repasse afeta o par
+      tags: [tesouraria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: lancamentoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Lançamento estornado}
+        '422': {description: Motivo obrigatório ausente}
+        '409': {description: Já estornado ou competência homologada}
+
+  /unidades/{unidadeId}/solicitacoes:
+    post:
+      summary: Abre solicitação processual — transferência, indicação ou documental
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Solicitação aberta na triagem da origem}
+        '409': {description: Já existe solicitação aberta do mesmo tipo para a pessoa}
+    get:
+      summary: Lista solicitações da unidade com filtro de status
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Solicitações da unidade}
+
+  /unidades/{unidadeId}/solicitacoes/abertas:
+    get:
+      summary: Solicitações abertas da unidade — visão de trabalho da secretaria
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Solicitações abertas}
+
+  /unidades/{unidadeId}/solicitacoes/fila:
+    get:
+      summary: Fila de custódia — solicitações aguardando ato desta unidade
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Fila decisória da unidade}
+
+  /solicitacoes/{solicitacaoId}:
+    get:
+      summary: Detalhe da solicitação com etapa e custódia atuais
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: solicitacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Solicitação detalhada}
+        '404': {description: Solicitação não encontrada}
+
+  /solicitacoes/{solicitacaoId}/aprovacao:
+    post:
+      summary: Aprova a etapa atual — exige concessão na unidade que detém a custódia
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: solicitacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Etapa aprovada, custódia avançada}
+        '403': {description: Custódia em outra unidade — visibilidade não é alçada}
+        '409': {description: Solicitação não está aberta}
+
+  /solicitacoes/{solicitacaoId}/devolucao:
+    post:
+      summary: Devolve a solicitação à etapa anterior com motivo
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: solicitacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Solicitação devolvida}
+        '422': {description: Motivo obrigatório ausente}
+
+  /solicitacoes/{solicitacaoId}/recusa:
+    post:
+      summary: Recusa terminal da solicitação com motivo
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: solicitacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Solicitação recusada}
+        '422': {description: Motivo obrigatório ausente}
+
+  /solicitacoes/{solicitacaoId}/cancelamento:
+    post:
+      summary: Cancelamento pelo próprio solicitante/origem enquanto aberta
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: solicitacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Solicitação cancelada}
+
+  /solicitacoes/{solicitacaoId}/trilha:
+    get:
+      summary: Trilha de atos da solicitação — quem agiu, quando, com qual parecer
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: solicitacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Trilha completa de atos}
+
+  /unidades/{unidadeId}/documentos:
+    post:
+      summary: Emite documento numerado conforme a matriz documental do tipo
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Documento emitido com numeração tipo/unidade/ano}
+        '409': {description: Tipo bloqueado por solicitação pendente ou duplicidade}
+    get:
+      summary: Lista documentos emitidos pela unidade
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Documentos da unidade}
+
+  /unidades/{unidadeId}/pessoas/{pessoaId}/documentos:
+    get:
+      summary: Documentos de uma pessoa na unidade
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: pessoaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Documentos da pessoa}
+
+  /documentos/{documentoId}/segunda-via:
+    post:
+      summary: Emite segunda via vinculada ao documento original
+      tags: [secretaria]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: documentoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Segunda via emitida}
+        '409': {description: Documento bloqueado ou cancelado}
+
+  /unidades/{unidadeId}/ebd/recessos:
+    post:
+      summary: Declara recesso dominical — chamada não existe em recesso e não conta falta
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Recesso registrado}
+        '409': {description: Já existe recesso na data}
+    get:
+      summary: Recessos da unidade
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Recessos declarados}
+
+  /ebd/recessos/{recessoId}:
+    delete:
+      summary: Remove recesso declarado por engano
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: recessoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '204': {description: Recesso removido}
+
+  /ebd/salas/{salaId}/chamadas/{data}:
+    put:
+      summary: Registra ou corrige a chamada dominical da sala — upsert por sala/data
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: salaId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: data, in: path, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: Chamada registrada}
+        '409': {description: Data em recesso — chamada não existe em recesso}
+    get:
+      summary: Chamada da sala na data
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: salaId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: data, in: path, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: Chamada com registros individuais}
+        '404': {description: Sem chamada na data}
+
+  /ebd/salas/{salaId}/faltas:
+    get:
+      summary: Grade de frequência derivada — faltas consecutivas nunca armazenadas
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: salaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Frequência por matrícula}
+
+  /unidades/{unidadeId}/ebd/pedidos-revistas/{ano}/{trimestre}:
+    get:
+      summary: Pedido trimestral de revistas — rascunho editável ou snapshot congelado
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: trimestre, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Pedido com itens por sala}
+
+  /unidades/{unidadeId}/ebd/pedidos-revistas/{ano}/{trimestre}/itens/{salaId}:
+    put:
+      summary: Ajusta a quantidade de revistas de uma sala no rascunho
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: trimestre, in: path, required: true, schema: {type: integer}}
+        - {name: salaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Item atualizado}
+        '409': {description: Pedido já enviado — snapshot congelado}
+
+  /unidades/{unidadeId}/ebd/pedidos-revistas/{ano}/{trimestre}/envio:
+    post:
+      summary: Envia o pedido — congela o snapshot das quantidades
+      tags: [ebd]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: ano, in: path, required: true, schema: {type: integer}}
+        - {name: trimestre, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: Pedido enviado e congelado}
+
+  /unidades/{unidadeId}/batismo/candidatos:
+    post:
+      summary: Inscreve candidato no pipeline batismal ou de reconciliação
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Candidato inscrito}
+        '409': {description: Já existe candidatura em aberto}
+    get:
+      summary: Pipeline batismal da unidade por etapa
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Candidatos por etapa}
+
+  /batismo/candidatos/{candidatoId}/avanco:
+    post:
+      summary: Avança o candidato de etapa no pipeline
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: candidatoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Etapa avançada}
+        '409': {description: Candidatura encerrada}
+
+  /batismo/candidatos/{candidatoId}/encaminhamento:
+    post:
+      summary: Encaminha candidato validado para uma edição batismal
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: candidatoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Candidato encaminhado}
+        '409': {description: Edição realizada ou candidatura em etapa incompatível}
+
+  /batismo/candidatos/{candidatoId}/desistencia:
+    post:
+      summary: Registra desistência com motivo
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: candidatoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Desistência registrada}
+
+  /unidades/{unidadeId}/batismo/edicoes:
+    post:
+      summary: Agenda edição batismal da unidade organizadora
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Edição agendada}
+    get:
+      summary: Edições batismais da unidade
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Edições agendadas e realizadas}
+
+  /batismo/edicoes/{edicaoId}/realizacao:
+    post:
+      summary: Realiza a edição — batizados mudam de vínculo e ata/certificados se habilitam
+      tags: [batismo]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: edicaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Edição realizada, candidatos batizados}
+        '409': {description: Edição já realizada}
+
+  /unidades/{unidadeId}/acolhimento/pessoas:
+    post:
+      summary: Registra pessoa acolhida pré-cadastral — não vira membro automaticamente
+      tags: [acolhimento]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Pessoa acolhida registrada}
+    get:
+      summary: Pessoas em acolhimento na unidade
+      tags: [acolhimento]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Pessoas acolhidas}
+
+  /acolhimento/pessoas/{acolhidaId}/passagens:
+    post:
+      summary: Registra passagem de acompanhamento — contato, visita, retorno
+      tags: [acolhimento]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: acolhidaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Passagem registrada}
+
+  /acolhimento/pessoas/{acolhidaId}/encaminhamentos:
+    post:
+      summary: Encaminha pessoa acolhida a um coletivo da unidade
+      tags: [acolhimento]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: acolhidaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Encaminhamento criado, pendente de resposta}
+        '409': {description: Já existe encaminhamento pendente}
+
+  /acolhimento/encaminhamentos/{encaminhamentoId}/resposta:
+    post:
+      summary: Coletivo aceita ou devolve o encaminhamento — líder vigente responde
+      tags: [acolhimento]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: encaminhamentoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Resposta registrada}
+        '422': {description: Devolução exige motivo}
+
+  /grupos/{grupoId}/acolhimento/pendentes:
+    get:
+      summary: Encaminhamentos pendentes do coletivo — fila de resposta do líder
+      tags: [acolhimento]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: grupoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Encaminhamentos aguardando resposta}
+
+  /unidades/{unidadeId}/relatorios:
+    post:
+      summary: Emite relatório formal com parâmetros e trilha
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Relatório emitido}
+    get:
+      summary: Relatórios emitidos pela unidade com filtro de status
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Relatórios da unidade}
+
+  /unidades/{unidadeId}/relatorios/cobertura:
+    get:
+      summary: Cobertura de envio por igreja — quem enviou, quem está inadimplente
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Cobertura consolidada do recorte}
+
+  /relatorios/{relatorioId}/envio:
+    post:
+      summary: Envia o relatório ao nível superior
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: relatorioId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Relatório enviado}
+        '409': {description: Estado incompatível}
+
+  /relatorios/{relatorioId}/recebimento:
+    post:
+      summary: Superior registra recebimento — distinto de conferência
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: relatorioId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Recebimento registrado}
+
+  /relatorios/{relatorioId}/conferencia:
+    post:
+      summary: Conferência formal do relatório pelo nível revisor
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: relatorioId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Relatório conferido}
+
+  /relatorios/{relatorioId}/devolucao:
+    post:
+      summary: Devolve relatório com motivo obrigatório
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: relatorioId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Relatório devolvido}
+        '422': {description: Motivo obrigatório ausente}
+
+  /relatorios/{relatorioId}/reemissao:
+    post:
+      summary: Reemite relatório devolvido — nova versão, trilha preservada
+      tags: [relatorios]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: relatorioId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Relatório reemitido}
+
+  /nomeacoes:
+    post:
+      summary: Nomeia pessoa para função organizacional tipada — ato de autoridade competente
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      responses:
+        '201': {description: Nomeação registrada}
+        '409': {description: Limite de nomeados no coletivo ou duplicidade vigente}
+
+  /unidades/{unidadeId}/nomeacoes:
+    get:
+      summary: Nomeações vigentes e históricas da unidade
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Nomeações da unidade}
+
+  /nomeacoes/{nomeacaoId}/destituicao:
+    post:
+      summary: Destitui nomeação vigente — histórico preservado, nunca apagado
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: nomeacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Nomeação encerrada}
+
+  /pessoas/{pessoaId}/nomeacoes:
+    get:
+      summary: Nomeações da pessoa — vigentes e históricas
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: pessoaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Nomeações da pessoa}
+
+  /cargos:
+    post:
+      summary: Registra cargo eclesiástico da pessoa — fato ministerial com vigência
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      responses:
+        '201': {description: Cargo registrado}
+        '409': {description: Cargo vigente duplicado}
+
+  /cargos/{cargoId}/encerramento:
+    post:
+      summary: Encerra vigência de cargo eclesiástico
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: cargoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Cargo encerrado}
+
+  /pessoas/{pessoaId}/cargos:
+    get:
+      summary: Cargos eclesiásticos da pessoa — vigentes e históricos
+      tags: [nomeacoes]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: pessoaId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Cargos da pessoa}
+
+  /grupos/{grupoId}/dissolucao:
+    post:
+      summary: Dissolve coletivo — encerra participações e nomeações ativas junto
+      tags: [grupos]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: grupoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Coletivo dissolvido}
+        '409': {description: Coletivo já dissolvido}
+
+  /participacoes/{participacaoId}/encerramento:
+    post:
+      summary: Encerra participação no coletivo — vigência, nunca remoção
+      tags: [grupos]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: participacaoId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Participação encerrada}
+
+  /unidades/{unidadeId}/aniversariantes:
+    get:
+      summary: Aniversariantes do mês na unidade — dados mínimos, privacidade de recorte
+      tags: [pessoas]
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: unidadeId, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Aniversariantes do mês corrente ou informado}
+
 components:
   securitySchemes:
     bearerAuth:

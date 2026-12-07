@@ -78,6 +78,13 @@ class TesourariaConcorrenciaIT {
                 "dev:tesoureiro::mfa");
         assertThat(semente.statusCode()).isEqualTo(201);
 
+        // a semente conciliada é o que permite ao envio vencer a corrida: sem ela,
+        // a pendência bloquearia o envio sempre e o teste não exercitaria a trava
+        var sementeId = (String) json.readValue(semente.body(), Map.class).get("id");
+        var conciliacao = executar("POST", "/api/v1/tesouraria/lancamentos/" + sementeId + "/conciliacao",
+                Map.of("conciliado", true), "dev:tesoureiro::mfa");
+        assertThat(conciliacao.statusCode()).isEqualTo(200);
+
         int paralelos = 8;
         var partida = new CountDownLatch(1);
         var statusLancamentos = new ConcurrentLinkedQueue<Integer>();
@@ -103,7 +110,7 @@ class TesourariaConcorrenciaIT {
                 try {
                     partida.await();
                     var resposta = executar("POST",
-                            "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2027/3/prestacao",
+                            "/api/v1/unidades/" + NORTE + "/tesouraria/fechamentos/2027/3/envio",
                             null, "dev:tesoureiro::mfa");
                     statusPrestacao.add(resposta.statusCode());
                 } catch (Exception e) {
@@ -116,10 +123,14 @@ class TesourariaConcorrenciaIT {
                     .as("sem deadlock — lock consultivo é único e de transação").isTrue();
         }
 
-        assertThat(statusPrestacao).containsExactly(200);
+        assertThat(statusPrestacao).hasSize(1);
+        assertThat(statusPrestacao)
+                .as("envio ou vence a corrida antes de qualquer pendência (200) ou é recusado "
+                        + "por pendência de conciliação (409) — nunca erro interno")
+                .allMatch(status -> status == 200 || status == 409);
         assertThat(statusLancamentos).hasSize(paralelos);
         assertThat(statusLancamentos)
-                .as("lançamento ou entra antes da trava (201) ou é recusado por mês fechado (409) — nunca erro interno")
+                .as("lançamento ou entra antes da trava (201) ou é recusado por mês congelado (409) — nunca erro interno")
                 .allMatch(status -> status == 201 || status == 409);
 
         long aceitos = statusLancamentos.stream().filter(s -> s == 201).count();

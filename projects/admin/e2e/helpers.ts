@@ -40,8 +40,8 @@ export async function closeMockDock(page: Page): Promise<void> {
 }
 
 export async function openUserMenu(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Abrir menu do usuário' }).click();
-  await expect(page.getByRole('button', { name: /Restaurar dados iniciais/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir menu da conta' }).click();
+  await expect(page.getByRole('button', { name: 'Minha conta' })).toBeVisible();
 }
 
 export async function chooseSelect(page: Page, inputId: string, option: string): Promise<void> {
@@ -74,19 +74,32 @@ export async function chooseRole(page: Page, option: string): Promise<void> {
   await chooseSelect(page, 'role-select', option);
 }
 
-export async function openLoginDemo(page: Page): Promise<void> {
-  const drawer = page.locator('#login-demo-drawer');
-  if ((await drawer.getAttribute('open')) === null) {
-    await drawer.locator('summary').click();
-  }
-  await expect(page.locator('#login-level')).toBeVisible();
+const LEVEL_LABELS: Record<string, string> = {
+  'sede-ministerio': 'Sede do Ministério',
+  'sede-setorial': 'Sede Setorial',
+  igreja: 'Igreja'
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  administrador: 'Administração geral',
+  pastor: 'Pastor / dirigente',
+  secretaria: 'Secretaria',
+  tesouraria: 'Tesouraria',
+  recepcao: 'Equipe de recepção',
+  coordenador: 'Coordenador de departamento',
+  lider: 'Líder de grupo'
+};
+
+export async function choosePSelect(page: Page, inputId: string, label: string): Promise<void> {
+  await page.locator(`#${inputId}`).click();
+  await page.locator('.p-select-option').filter({ hasText: label }).first().click();
+  await expect(page.locator(`#${inputId}`)).toContainText(label);
 }
 
 export async function loginAs(page: Page, profileId: string): Promise<void> {
   const { role, level } = profileParts(profileId);
   await page.goto('/entrar');
-  await openLoginDemo(page);
-  await page.locator('#login-level').selectOption(level);
-  await page.locator('#login-role').selectOption(role);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await chooseSelect(page, 'level-select', LEVEL_LABELS[level] ?? level);
+  await chooseSelect(page, 'role-select', ROLE_LABELS[role] ?? role);
+  await page.getByRole('button', { name: 'Entrar no protótipo' }).click();
 }

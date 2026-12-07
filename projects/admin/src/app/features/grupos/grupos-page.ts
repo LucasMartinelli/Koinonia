@@ -1,47 +1,46 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Dialog } from 'primeng/dialog';
+import { KoDialogActionsDirective, KoDialogComponent } from '../../shared/components/ko-dialog/ko-dialog.component';
 import { Select } from 'primeng/select';
-import { Badge } from 'primeng/badge';
 import { GruposRepository } from '../../core/data/grupos.repository';
 import { PessoasRepository } from '../../core/data/pessoas.repository';
 import { AppContextService } from '../../core/context/app-context.service';
 import { KoButtonComponent } from '../../shared/components/ko-button/ko-button.component';
 import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
-import { GroupItem, Nomeacao, Participacao, TipoNomeacaoColetivo } from '../../core/models';
+import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
+import { KoEmptyStateComponent } from '../../shared/components/ko-empty-state/ko-empty-state.component';
+import { DEPARTMENTS, GroupItem, Nomeacao, Participacao, TipoNomeacaoColetivo } from '../../core/models';
 
 @Component({
   selector: 'app-grupos-page',
-  imports: [ReactiveFormsModule, Dialog, Select, Badge, KoButtonComponent, KoTagComponent],
+  imports: [ReactiveFormsModule, KoDialogComponent, KoDialogActionsDirective, Select, KoButtonComponent, KoTagComponent, KoEmptyStateComponent, KoPageHeaderComponent],
   template: `
-    <section class="page">
-      <header class="page-header">
-        <div>
-          <h1>Grupos</h1>
-          <p>Coletivos locais com composição real derivada de vínculos e nomeações tipadas.</p>
-        </div>
-      </header>
+    <ko-page-header title="Grupos" />
 
-      <div class="panel table-wrap">
-        <table>
-          <thead><tr><th>Nome</th><th>Departamento</th><th>Dia</th><th>Liderança</th><th>Regência</th><th>Participantes</th><th>Ações</th></tr></thead>
-          <tbody>
-            @for (group of grupos.groups(); track group.id) {
-              <tr>
-                <td><strong>{{ group.nome }}</strong></td>
-                <td>{{ group.departamentoId }}</td>
-                <td>{{ group.dia }}</td>
-                <td>{{ nomesLideres(group) }}</td>
-                <td>{{ nomesRegentes(group) }}</td>
-                <td><p-badge [value]="grupos.contagemGrupo(group.id).toString()" severity="info" /></td>
-                <td><ko-button label="Composição" size="small" appearance="outlined" icon="pi pi-users" (clicked)="openComposicao(group)" /></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+    <section class="panel table-scroll">
+      <table class="dense-table">
+        <thead><tr><th>Nome</th><th>Departamento</th><th>Dia</th><th>Liderança</th><th>Regência</th><th class="num">Participantes</th><th class="num">Ações</th></tr></thead>
+        <tbody>
+          @for (group of grupos.groups(); track group.id) {
+            <tr [animate.enter]="'ko-enter-fade'" [animate.leave]="'ko-leave-fade'">
+              <td><strong>{{ group.nome }}</strong></td>
+              <td>{{ nomeDepartamento(group.departamentoId) }}</td>
+              <td>{{ group.dia }}</td>
+              <td>{{ nomesLideres(group) }}</td>
+              <td>{{ nomesRegentes(group) }}</td>
+              <td class="num">{{ grupos.contagemGrupo(group.id) }}</td>
+              <td class="num row-actions"><ko-button label="Composição" size="small" appearance="text" (clicked)="openComposicao(group)" /></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7"><ko-empty-state title="Nenhum coletivo encontrado nesta unidade." message="A criação de grupos é ato da liderança local com a secretaria." [compact]="true" /></td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
 
-      <p-dialog header="Composição — {{ selected()?.nome }}" [(visible)]="composicaoOpen" [modal]="true" [style]="{ width: 'min(100vw - 2rem, 46rem)' }">
+
+
+      <ko-dialog header="Composição — {{ selected()?.nome }}" [(visible)]="composicaoOpen" size="xl">
         <div class="composicao-layout">
           <section class="composicao-bloco">
             <div class="bloco-titulo">
@@ -56,7 +55,7 @@ import { GroupItem, Nomeacao, Participacao, TipoNomeacaoColetivo } from '../../c
                   <thead><tr><th>Função</th><th>Pessoa</th><th>Desde</th><th>Ações</th></tr></thead>
                   <tbody>
                     @for (nomeacao of nomeacoesSelecionadas(); track nomeacao.id) {
-                      <tr>
+                      <tr [animate.enter]="'ko-enter-fade'" [animate.leave]="'ko-leave-fade'">
                         <td><ko-tag [value]="rotuloNomeacao(nomeacao)" [severity]="toneNomeacao(nomeacao)" /></td>
                         <td>{{ nomeacao.pessoa }}</td>
                         <td>{{ nomeacao.inicio }}</td>
@@ -96,7 +95,7 @@ import { GroupItem, Nomeacao, Participacao, TipoNomeacaoColetivo } from '../../c
                   <thead><tr><th>Pessoa</th><th>Nomeação</th><th>Desde</th><th>Ações</th></tr></thead>
                   <tbody>
                     @for (item of participacoesSelecionadas(); track item.id) {
-                      <tr>
+                      <tr [animate.enter]="'ko-enter-fade'" [animate.leave]="'ko-leave-fade'">
                         <td>{{ nomePessoa(item.pessoaId) }}</td>
                         <td>{{ papeisNoColetivo(item.pessoaId) || '—' }}</td>
                         <td>{{ item.inicio }}</td>
@@ -120,39 +119,35 @@ import { GroupItem, Nomeacao, Participacao, TipoNomeacaoColetivo } from '../../c
             }
           </section>
         </div>
-      </p-dialog>
+      </ko-dialog>
 
-      <div class="panel placeholder-panel">
-        <h2>Placeholder do grupo</h2>
-        <p>Substituições pedem disponibilidade dos grupos — comunicação assíncrona coberta em avisos.</p>
-        <ko-tag value="Depende da disponibilidade de membros" severity="warn" />
-      </div>
-    </section>
+      <ko-dialog [header]="confirmacao()?.titulo ?? ''" [visible]="confirmacao() !== null" (visibleChange)="!$event && confirmacao.set(null)" size="sm">
+        @if (confirmacao(); as pendente) {
+          <p class="confirmacao-texto">{{ pendente.mensagem }}</p>
+          <ng-template koDialogActions>
+            <ko-button [label]="pendente.rotulo" severity="danger" (clicked)="executarConfirmacao()" />
+          </ng-template>
+        }
+      </ko-dialog>
   `,
   styles: [`
-    .page { display: grid; gap: var(--space-4); }
-    .page-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-    h1 { margin: 0 0 var(--space-1); font-size: var(--font-size-2xl); color: var(--color-content); }
-    h3 { margin: 0; font-size: var(--font-size-base); color: var(--color-content); }
-    p { margin: 0; color: var(--color-content-secondary); }
-    .panel { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); box-shadow: var(--shadow-sm); }
-    .table-wrap { overflow-x: auto; scrollbar-gutter: stable; }
-    .table-wrap--nested { padding: 0; border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-md); box-shadow: none; }
-    table { width: 100%; border-collapse: collapse; min-width: 52rem; }
-    .composicao-table { min-width: 0; }
-    th { text-align: left; padding: var(--space-3); color: var(--color-content-secondary); font-weight: 500; font-size: var(--font-size-sm); }
-    td { padding: var(--space-3); border-top: var(--border-width) solid var(--color-border-subtle); color: var(--color-content); }
-    tbody tr:hover { background: var(--color-surface-hover); }
-    .composicao-layout { display: grid; gap: var(--space-5); }
-    .composicao-bloco { display: grid; gap: var(--space-3); }
-    .bloco-titulo { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
-    .bloco-titulo span, .form-note, .muted { color: var(--color-content-secondary); font-size: var(--font-size-sm); }
-    .nomeacao-form, .vinculo-form { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
-    .grow { flex: 1 1 14rem; min-width: 12rem; }
-    .tipo-select { flex: 0 1 10rem; min-width: 9rem; }
-    .form-note { margin: 0; }
-    .muted { margin: 0; }
-    .placeholder-panel { display: grid; gap: var(--space-3); justify-items: start; }
+    .composicao-layout{display:grid;gap:var(--space-5)}
+    .composicao-bloco{display:grid;gap:var(--space-3)}
+    .bloco-titulo{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+    .bloco-titulo h3{margin:0;color:var(--color-text-primary);font-family:var(--font-family-display);font-size:14px;font-weight:700;letter-spacing:-0.01em}
+    .bloco-titulo span,.form-note{color:var(--color-text-secondary);font-size:12px}
+    .table-wrap--nested{overflow-x:auto;border:1px solid var(--hairline-strong);border-radius:var(--radius-card)}
+    .composicao-table{width:100%;border-collapse:collapse;font-size:13px}
+    .composicao-table th{padding:7px 12px;color:var(--color-text-secondary);background:var(--color-surface-muted);border-bottom:1px solid var(--hairline);font-size:11px;font-weight:700;text-align:left;white-space:nowrap}
+    .composicao-table td{padding:8px 12px;border-top:1px solid var(--hairline);color:var(--color-text-primary)}
+    .composicao-table tbody tr:first-child td{border-top:0}
+    .composicao-table tbody tr:hover{background:color-mix(in srgb, var(--color-surface-muted) 62%, transparent)}
+    .nomeacao-form,.vinculo-form{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+    .grow{flex:1 1 14rem;min-width:12rem}
+    .tipo-select{flex:0 1 10rem;min-width:9rem}
+    .form-note{margin:0}
+    .muted{margin:0;color:var(--color-text-secondary);font-size:13px}
+    .confirmacao-texto{margin:0 0 var(--space-3);color:var(--color-text-primary)}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -220,8 +215,27 @@ export class GruposPage {
     this.pessoaControl.setValue('');
   }
 
+  readonly confirmacao = signal<{ titulo: string; mensagem: string; rotulo: string; acao: () => void } | null>(null);
+
+  executarConfirmacao(): void {
+    const pendente = this.confirmacao();
+    if (!pendente) return;
+    pendente.acao();
+    this.confirmacao.set(null);
+  }
+
+  nomeDepartamento(id: string): string {
+    return DEPARTMENTS.find(dep => dep.id === id)?.nome ?? id;
+  }
+
   encerrarParticipacao(item: Participacao): void {
-    this.grupos.encerrarParticipacao(item.id);
+    // Encerrar vínculo é destrutivo no presente (o histórico se preserva com data de fim) — pede confirmação explícita.
+    this.confirmacao.set({
+      titulo: 'Encerrar participação',
+      mensagem: `Encerrar a participação de ${this.nomePessoa(item.pessoaId)} neste coletivo? O vínculo fica preservado no histórico com a data de encerramento.`,
+      rotulo: 'Encerrar participação',
+      acao: () => this.grupos.encerrarParticipacao(item.id)
+    });
   }
 
   instituirNomeacao(): void {
@@ -232,7 +246,12 @@ export class GruposPage {
   }
 
   destituirNomeacao(nomeacao: Nomeacao): void {
-    this.grupos.encerrarNomeacao(nomeacao.id);
+    this.confirmacao.set({
+      titulo: 'Destituir nomeação',
+      mensagem: `Destituir ${nomeacao.pessoa} da função de ${this.rotuloNomeacao(nomeacao).toLowerCase()}? A nomeação fica preservada no histórico com a data de encerramento.`,
+      rotulo: 'Destituir',
+      acao: () => this.grupos.encerrarNomeacao(nomeacao.id)
+    });
   }
 
   podeGerenciarNomeacao(nomeacao: Nomeacao): boolean {

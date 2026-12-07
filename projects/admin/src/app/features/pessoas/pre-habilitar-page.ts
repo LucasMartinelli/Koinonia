@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, effect } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Select } from 'primeng/select';
 import { GestaoBaseRepository } from '../../core/data/gestao-base.repository';
 import { PessoasRepository } from '../../core/data/pessoas.repository';
 import { AppContextService } from '../../core/context/app-context.service';
@@ -32,10 +33,10 @@ const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
 
 @Component({
   selector: 'app-pre-habilitar-page',
-  imports: [ReactiveFormsModule, RouterLink, KoButtonComponent, KoTagComponent, KoCodigoAtivacaoComponent, KoCpfInputComponent, KoPageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, Select, KoButtonComponent, KoTagComponent, KoCodigoAtivacaoComponent, KoCpfInputComponent, KoPageHeaderComponent],
   template: `
     <ko-page-header title="Pré-habilitar acesso" description="Cadastro pelo CPF, sem duplicar pessoas, com código de ativação entregue presencialmente.">
-      <a class="wizard-back" routerLink="/gestao/pessoas">← Voltar a Pessoas</a>
+      <a back class="header-back" routerLink="/gestao/pessoas"><span class="pi pi-arrow-left" aria-hidden="true"></span>Voltar a Pessoas</a>
     </ko-page-header>
 
     <ol class="wizard-steps" aria-label="Etapas da pré-habilitação">
@@ -52,9 +53,7 @@ const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
             <form class="form-grid" (submit)="consultarCpf($event)">
               <div class="field">
                 <label for="pre-unit">Unidade do vínculo</label>
-                <select id="pre-unit" [formControl]="unidadeControl">
-                  @for (unit of unidadesEscopo(); track unit.id) { <option [value]="unit.id">{{ unit.nome }}</option> }
-                </select>
+                <p-select inputId="pre-unit" [options]="unidadesEscopo()" optionLabel="nome" optionValue="id" [formControl]="unidadeControl" appendTo="body" />
                 <small class="muted">Somente unidades sob sua responsabilidade aparecem aqui.</small>
               </div>
               <div class="field">
@@ -84,9 +83,7 @@ const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
               </div>
               <div class="field">
                 <label for="pre-vinculo">Categoria de vínculo</label>
-                <select id="pre-vinculo" formControlName="vinculo">
-                  @for (option of vinculoOptions; track option.value) { <option [value]="option.value">{{ option.label }}</option> }
-                </select>
+                <p-select inputId="pre-vinculo" [options]="vinculoOptions" optionLabel="label" optionValue="value" formControlName="vinculo" appendTo="body" />
               </div>
               <div class="field">
                 <label for="pre-inicio">Início da vigência</label>
@@ -169,7 +166,7 @@ const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
                 <h3>Resumo antes da emissão</h3>
                 <dl>
                   <div><dt>Unidade</dt><dd>{{ unidadeDestinoNome() }}</dd></div>
-                  <div><dt>CPF</dt><dd class="mono">{{ mascararCpf(cpfMascarado()) }}</dd></div>
+                  <div><dt>CPF</dt><dd class="meta">{{ mascararCpf(cpfMascarado()) }}</dd></div>
                   @if (pessoaReutilizada(); as person) {
                     <div><dt>Cadastro</dt><dd>{{ person.nome }} — reutilizado, sem duplicidade</dd></div>
                   } @else {
@@ -210,15 +207,13 @@ const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
   `,
   styles: [`
     .wizard-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--space-4);padding:0;list-style:none}
-    .wizard-steps li{border:1px solid var(--color-border-subtle);border-radius:var(--radius-pill);padding:4px 12px;font-size:11px;font-weight:650;letter-spacing:.03em;color:var(--color-text-secondary)}
+    .wizard-steps li{border:1px solid var(--color-border-subtle);border-radius:var(--radius-button);padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--color-text-secondary)}
     .wizard-steps li.wizard-steps__item--atual{border-color:color-mix(in srgb, var(--color-brand-primary) 45%, var(--color-border-subtle));color:var(--color-brand-primary-strong);background:color-mix(in srgb, var(--color-brand-primary) 6%, var(--color-surface-canvas))}
     .wizard-steps li.wizard-steps__item--feito{color:var(--color-status-success);border-color:color-mix(in srgb, var(--color-status-success) 30%, var(--color-border-subtle))}
     .wizard-panel{max-width:56rem;margin-bottom:var(--space-4)}
-    .wizard-panel form .field input,.wizard-panel form .field select{max-width:26rem}
+    .wizard-panel form .field input,.wizard-panel form .field p-select{max-width:26rem}
     .wizard-panel--codigo{border-color:color-mix(in srgb, var(--color-brand-primary) 30%, var(--color-border-subtle))}
     .wizard-actions{display:flex;gap:14px;align-items:center;margin-top:var(--space-2)}
-    .wizard-back{font-size:12px;font-weight:700;color:var(--color-brand-primary-strong);text-decoration:none}
-    .wizard-back:hover,.wizard-back:focus-visible{text-decoration:underline}
     .wizard-link{border:0;background:transparent;padding:0;color:var(--color-brand-primary-strong);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline}
     .wizard-person{display:grid;gap:3px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-card);padding:10px 12px;margin-bottom:var(--space-3)}
     .wizard-person strong{font-size:14px}
@@ -230,10 +225,9 @@ const VINCULO_OPTIONS: { value: VinculoPessoa; label: string }[] = [
     .wizard-review dl div{display:flex;gap:10px;font-size:13px}
     .wizard-review dt{min-width:90px;color:var(--color-text-secondary);font-size:12px;font-weight:700}
     .wizard-review dd{margin:0}
-    .wizard-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;font-weight:650;line-height:1.4}
+    .wizard-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;font-weight:700;line-height:1.4}
     .wizard-check input{width:17px;height:17px;margin-top:1px}
-    .mono{font-family:var(--font-family-mono,monospace)}
-    .field-error{color:var(--color-status-danger);font-size:11px;font-weight:650}
+    .field-error{color:var(--color-status-danger);font-size:11px;font-weight:700}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

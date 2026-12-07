@@ -35,9 +35,9 @@ describe('AppContextService — composição nível + perfil', () => {
 
     expect(context.profileId()).toBe('tesouraria:sede-setorial');
     expect(context.profile().label).toBe('Tesouraria · Sede Setorial');
-    expect(context.homeUnit().id).toBe('sede-norte');
-    expect(context.unitId()).toBe('setor-norte');
-    expect(context.profile().escopo).toContain('Setor 12 — Norte');
+    expect(context.homeUnit().id).toBe('sede-cidade-ademar');
+    expect(context.unitId()).toBe('setor-cidade-ademar');
+    expect(context.profile().escopo).toContain('Setor 8 — Cidade Ademar');
   });
 
   it('ajusta menus administrativos conforme o nível do mesmo perfil, mantendo Acessos em todos', () => {
@@ -51,7 +51,7 @@ describe('AppContextService — composição nível + perfil', () => {
     expect(labels()).toContain('Relatórios');
 
     context.setLevel('sede-setorial');
-    expect(context.unitId()).toBe('setor-norte');
+    expect(context.unitId()).toBe('setor-cidade-ademar');
     expect(labels()).toContain('Unidades');
     expect(labels()).toContain('Acessos');
     expect(labels()).toContain('Relatórios');
@@ -82,10 +82,10 @@ describe('AppContextService — composição nível + perfil', () => {
   it('retorna à raiz da abrangência ao ampliar o nível, evitando herdar um recorte local estreito', () => {
     const context = TestBed.inject(AppContextService);
     context.setMockContext('igreja', 'administrador');
-    expect(context.unitId()).toBe('cong-esperanca');
+    expect(context.unitId()).toBe('cong-vila-constancia');
 
     context.setLevel('sede-setorial');
-    expect(context.unitId()).toBe('setor-norte');
+    expect(context.unitId()).toBe('setor-cidade-ademar');
 
     context.setLevel('sede-ministerio');
     expect(context.unitId()).toBe('ministerio');

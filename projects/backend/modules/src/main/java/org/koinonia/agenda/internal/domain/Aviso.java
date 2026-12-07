@@ -34,6 +34,12 @@ public class Aviso {
     @Column(nullable = false)
     private String audiencia;
 
+    @Column(name = "grupo_id")
+    private UUID grupoId;
+
+    @Column
+    private String departamento;
+
     @Column(name = "exige_ciencia", nullable = false)
     private boolean exigeCiencia;
 
@@ -54,6 +60,11 @@ public class Aviso {
 
     public Aviso(UUID organizacaoId, UUID unidadeOrigemId, String titulo, String corpo, String audiencia,
                  boolean exigeCiencia, LocalDate validadeInicio, LocalDate validadeFim) {
+        this(organizacaoId, unidadeOrigemId, titulo, corpo, audiencia, null, null, exigeCiencia, validadeInicio, validadeFim);
+    }
+
+    public Aviso(UUID organizacaoId, UUID unidadeOrigemId, String titulo, String corpo, String audiencia,
+                 UUID grupoId, String departamento, boolean exigeCiencia, LocalDate validadeInicio, LocalDate validadeFim) {
         if (titulo == null || titulo.isBlank() || corpo == null || corpo.isBlank()) {
             throw new IllegalArgumentException("título e corpo do aviso são obrigatórios");
         }
@@ -65,6 +76,8 @@ public class Aviso {
         this.audiencia = audiencia;
         this.exigeCiencia = exigeCiencia;
         this.validadeInicio = validadeInicio;
+        this.grupoId = grupoId;
+        this.departamento = departamento;
         this.validadeFim = validadeFim;
         this.status = "PUBLICADO";
         this.criadoEm = Instant.now();
@@ -97,6 +110,14 @@ public class Aviso {
 
     public String getCorpo() {
         return corpo;
+    }
+
+    public UUID getGrupoId() {
+        return grupoId;
+    }
+
+    public String getDepartamento() {
+        return departamento;
     }
 
     public String getAudiencia() {

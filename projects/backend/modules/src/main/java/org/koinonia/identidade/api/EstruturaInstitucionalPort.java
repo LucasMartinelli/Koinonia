@@ -14,8 +14,12 @@ public interface EstruturaInstitucionalPort {
     /** Unidades superiores diretas ou indiretamente — caminho da unidade até a raiz. */
     List<UUID> unidadesSuperiores(UUID unidadeId);
 
+    /** Subordinadas diretas ou indiretas da unidade — o escopo consolidado de abrangência ampla. */
+    List<UUID> unidadesSubordinadas(UUID unidadeId);
+
     UnidadeBasica consultarUnidade(UUID unidadeId);
 
-    record UnidadeBasica(UUID id, UUID organizacaoId, String situacao) {
+    record UnidadeBasica(UUID id, UUID organizacaoId, String situacao, String tipo,
+                         boolean operacional, String nivelOperacional) {
     }
 }

@@ -31,6 +31,9 @@ class AdaptabilidadeMinisterialTest {
         assertThat(config.tiposUnidade()).containsExactly("SEDE_PRINCIPAL", "PONTO_MISSIONARIO", "ORATORIO_RURAL");
         assertThat(config.categoriasVinculo()).containsExactly("FILIADO", "FREQUENTADOR", "OBREIRO_AUXILIAR");
         assertThat(config.tiposGrupo()).containsExactly("CELULA", "MINISTERIO_DE_LOUVOR", "BRIGADA");
+        assertThat(config.departamentos()).containsExactly("LOUVOR", "INFANTIL", "INTERCESSAO");
+        assertThat(config.cargosEclesiasticos()).containsExactly("FILIADO", "OBREIRO", "PASTOR_PRESIDENTE");
+        assertThat(config.categoriasFinanceiras()).containsExactly("OFERTA_GERAL", "SEMEADURA", "ALUGUEL");
         assertThat(config.identidadeVisual().corPrimaria()).isEqualTo("#114422");
         // nada do pacote padrão vaza para a configuração alternativa
         assertThat(config.tiposUnidade()).doesNotContain("SEDE_DO_MINISTERIO", "IGREJA");

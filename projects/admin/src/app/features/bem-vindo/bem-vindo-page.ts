@@ -24,6 +24,9 @@ interface ProximoPasso {
         Você entra como <strong>{{ context.profile().label }}</strong> — {{ context.profile().escopo }}.
         Este é o resumo do que seu papel pode fazer por aqui.
       </p>
+      <div class="welcome-hero__actions">
+        <ko-button label="Ir para o início" (clicked)="irParaInicio()" />
+      </div>
       @if (context.mfaPendente()) {
         <div class="welcome-mfa" role="alert">
           <strong>Verificação adicional pendente.</strong> Seu papel tem responsabilidades ampliadas e as ações sensíveis ficam bloqueadas até você concluir a configuração — procure a opção no aviso no topo das páginas.
@@ -57,26 +60,26 @@ interface ProximoPasso {
       </section>
     </div>
 
-    <div class="welcome-cta">
-      <ko-button label="Ir para o início" (clicked)="irParaInicio()" />
-    </div>
   `,
   styles: [`
     .welcome-hero{padding:var(--space-4);display:grid;gap:8px;margin-bottom:var(--space-4)}
-    .welcome-hero__eyebrow{font-size:10px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--color-status-success)}
+    .welcome-hero__eyebrow{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-status-success)}
     .welcome-hero h1{margin:0;font-family:var(--font-family-display);font-size:24px;letter-spacing:-.03em}
     .welcome-hero p{margin:0;font-size:13px;line-height:1.55;max-width:64ch}
     .welcome-mfa{border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.5;max-width:62ch;background:color-mix(in srgb, var(--color-status-warning) 8%, var(--color-surface-canvas));border:1px solid color-mix(in srgb, var(--color-status-warning) 30%, var(--color-border-subtle))}
     .welcome-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-4);margin-bottom:var(--space-4)}
     .welcome-areas{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
-    .welcome-areas li{border:1px solid color-mix(in srgb, var(--color-brand-primary) 32%, var(--color-border-subtle));color:var(--color-brand-primary-strong);border-radius:var(--radius-pill);padding:4px 11px;font-size:12px;font-weight:650}
+    .welcome-areas li{border:1px solid var(--hairline-strong);color:var(--color-text-primary);background:var(--color-surface-field);border-radius:calc(var(--radius-button) - 2px);padding:4px 10px;font-size:12px;font-weight:600}
     .welcome-note{font-size:12px;margin:var(--space-3) 0 0}
-    .welcome-steps{display:grid;gap:10px}
-    .welcome-step{display:grid;gap:2px;border:1px solid var(--color-border-subtle);border-radius:var(--radius-card);padding:10px 12px;text-decoration:none;color:var(--color-text-primary);font-size:13px;transition:border-color var(--motion-duration-fast) var(--motion-ease-standard),background-color var(--motion-duration-fast) var(--motion-ease-standard)}
-    .welcome-step:hover,.welcome-step:focus-visible{border-color:color-mix(in srgb, var(--color-brand-primary) 35%, var(--color-border-subtle));background:color-mix(in srgb, var(--color-brand-primary) 3%, var(--color-surface-canvas))}
+    .welcome-steps{display:grid;gap:0}
+    .welcome-step{display:grid;gap:2px;border-bottom:1px solid var(--hairline);padding:10px 2px;text-decoration:none;color:var(--color-text-primary);font-size:13px;transition:background-color var(--motion-duration-fast) var(--motion-ease-standard)}
+    .welcome-step:first-child{padding-top:2px}
+    .welcome-step:last-child{border-bottom:0;padding-bottom:2px}
+    .welcome-step:hover,.welcome-step:focus-visible{background:color-mix(in srgb, var(--color-brand-primary) 3%, var(--color-surface-canvas))}
+    .welcome-step:hover strong,.welcome-step:focus-visible strong{color:var(--color-brand-primary-strong)}
     .welcome-step strong{font-size:13px}
     .welcome-step span{font-size:12px}
-    .welcome-cta{display:flex}
+    .welcome-hero__actions{display:flex;margin-top:4px}
     @media (max-width:900px){.welcome-grid{grid-template-columns:1fr}}
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -104,7 +107,7 @@ export class BemVindoPage {
     const can = (capability: Capability) => this.context.hasCapability(capability);
     if (can('pessoas')) {
       passos.push({ titulo: 'Pré-habilitar o acesso de uma pessoa', detalhe: 'Comece pelo CPF, cadastre sem duplicar e emita o código de ativação presencial.', rota: '/gestao/pessoas/pre-habilitar' });
-      passos.push({ titulo: 'Conhecer o cadastro de pessoas', detalhe: 'Membros, congregados e candidatos a batismo do seu recorte.', rota: '/gestao/pessoas' });
+      passos.push({ titulo: 'Conhecer o cadastro de pessoas', detalhe: 'Membros, congregados e candidatos a batismo da sua igreja.', rota: '/gestao/pessoas' });
     }
     if (can('acessos')) {
       passos.push({ titulo: 'Revisar acessos e concessões', detalhe: 'Contas pendentes, códigos vigentes e papéis concedidos no seu escopo.', rota: '/gestao/estrutura/acessos' });
@@ -116,7 +119,7 @@ export class BemVindoPage {
       passos.push({ titulo: 'Acompanhar a tesouraria', detalhe: 'Lançamentos, conciliação e prestação de contas.', rota: '/gestao/tesouraria/painel' });
     }
     if (passos.length === 0) {
-      passos.push({ titulo: 'Ir para o início', detalhe: 'Resumo do seu recorte e pendências.', rota: '/gestao/inicio' });
+      passos.push({ titulo: 'Ir para o início', detalhe: 'Resumo da sua área de trabalho e pendências.', rota: '/gestao/inicio' });
     }
     return passos.slice(0, 4);
   });

@@ -20,8 +20,8 @@ interface PaletteEntry {
   selector: 'app-command-palette',
   template: `
     @if (open()) {
-      <div class="palette-backdrop" role="presentation" (click)="close()">
-        <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar" (click)="$event.stopPropagation()" (keydown)="onPaletteKeydown($event)">
+      <div class="palette-backdrop" role="presentation" [animate.enter]="'ko-enter-fade'" [animate.leave]="'ko-leave-fade'" (click)="close()">
+        <div class="palette" [animate.enter]="'ko-enter-pop'" [animate.leave]="'ko-leave-pop'" role="dialog" aria-modal="true" aria-label="Buscar" (click)="$event.stopPropagation()" (keydown)="onPaletteKeydown($event)">
           <input class="palette__input" type="text" placeholder="Buscar página, pessoa ou ação…" [value]="query()" (input)="query.set(inputValue($event))" (keydown.enter)="runFirst()" aria-label="Buscar página, pessoa ou ação" />
           @if (results().length === 0) {
             <p class="palette__empty">Nada encontrado para “{{ query() }}”.</p>
@@ -41,16 +41,16 @@ interface PaletteEntry {
     }
   `,
   styles: [`
-    .palette-backdrop{position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px;background:color-mix(in srgb, var(--color-surface-inverse) 58%, transparent);backdrop-filter:blur(5px);z-index:var(--z-modal)}
-    .palette{width:min(600px,100%);overflow:hidden;background:var(--color-surface-canvas);border:1px solid color-mix(in srgb, var(--color-border-subtle) 62%, var(--color-brand-primary));border-radius:var(--radius-card);box-shadow:var(--shadow-overlay-proposed)}
-    .palette__input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid color-mix(in srgb, var(--color-border-subtle) 78%, var(--color-brand-primary));padding:17px 18px;background:color-mix(in srgb, var(--color-brand-primary) 3%, var(--color-surface-canvas));color:var(--color-brand-primary-strong);font-family:var(--font-family-display);font-size:16px;font-weight:600;outline:none}
+    .palette-backdrop{position:fixed;inset:0;display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 16px;background:color-mix(in srgb, var(--color-surface-inverse) 44%, transparent);backdrop-filter:blur(4px);z-index:var(--z-modal)}
+    .palette{width:min(600px,100%);overflow:hidden;background:var(--color-surface-overlay);border:1px solid color-mix(in srgb, var(--color-border-subtle) 62%, var(--color-brand-primary));border-radius:var(--radius-modal);box-shadow:var(--shadow-overlay-proposed)}
+    .palette__input{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid color-mix(in srgb, var(--color-border-subtle) 78%, var(--color-brand-primary));padding:16px 18px;background:var(--color-surface-overlay);color:var(--color-text-primary);font-family:var(--font-family-body);font-size:15px;font-weight:600;outline:none}
     .palette__input::placeholder{color:var(--color-text-secondary);font-weight:500}
-    .palette__input:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--color-brand-primary)}
+    .palette__input:focus-visible{outline:none;box-shadow:inset 0 -1px 0 var(--color-brand-primary)}
     .palette__list{max-height:340px;overflow:auto;padding:6px}
-    .palette__item{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:var(--radius-button);background:transparent;text-align:left;padding:10px;cursor:pointer;font-size:13px;transition:background-color var(--motion-duration-fast) var(--motion-ease-standard)}
+    .palette__item{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:var(--radius-button);background:transparent;text-align:left;padding:9px 10px;cursor:pointer;font-size:13px;transition:background-color var(--motion-duration-fast) var(--motion-ease-standard)}
     .palette__item:hover,.palette__item--first{background:color-mix(in srgb, var(--color-brand-primary) 6%, var(--color-surface-canvas))}
     .palette__item:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:-2px;background:color-mix(in srgb, var(--color-brand-primary) 6%, var(--color-surface-canvas))}
-    .palette__kind{min-width:48px;border:1px solid color-mix(in srgb, var(--color-brand-primary) 24%, var(--color-border-subtle));border-radius:5px;padding:2px 5px;color:var(--color-brand-primary-strong);background:var(--color-surface-canvas);font-family:var(--font-family-body);font-size:9px;font-weight:600;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+    .palette__kind{min-width:48px;border:1px solid color-mix(in srgb, var(--color-brand-primary) 24%, var(--color-border-subtle));border-radius:5px;padding:2px 5px;color:var(--color-brand-primary-strong);background:var(--color-surface-canvas);font-family:var(--font-family-body);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-align:center;text-transform:uppercase}
     .palette__label{color:var(--color-text-primary);font-weight:700}
     .palette__hint{margin-left:auto;color:var(--color-text-secondary);font-size:11px;white-space:nowrap}
     .palette__empty{margin:0;padding:18px;color:var(--color-text-secondary);font-size:13px}
@@ -91,7 +91,7 @@ export class CommandPaletteComponent {
   readonly results = computed<PaletteEntry[]>(() => {
     const q = this.query().trim().toLowerCase();
     const pages: PaletteEntry[] = this.context.groupedMenu().flatMap(group =>
-      group.items.map(item => ({ kind: 'pagina' as const, label: item.label, hint: group.label, route: item.route }))
+      group.items.map(item => ({ kind: 'pagina' as const, label: item.label, hint: group.label ?? '', route: item.route }))
     );
     const actions: PaletteEntry[] = [
       { kind: 'acao', label: 'Restaurar dados iniciais', hint: 'descarta alterações da sessão', action: () => this.resetRequested.emit() }

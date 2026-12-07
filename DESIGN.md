@@ -9,13 +9,22 @@ colors:
   brand-accent: "#EB8747"
   brand-action-warm: "#EB8747"
   surface-canvas: "#FFFFFF"
-  surface-muted: "#F5F7FA"
+  surface-muted: "#EDF1F5"
   surface-inverse: "#0F2E5A"
-  text-primary: "#343132"
-  text-secondary: "#555555"
+  surface-app: "#F5F7FA"
+  surface-field: "#FBFCFD"
+  surface-sunken: "#E1E7ED"
+  surface-interactive: "#EDF1F5"
+  surface-overlay: "#FFFFFF"
+  text-primary: "#242B35"
+  text-secondary: "#5B6672"
+  text-tertiary: "#697684"
+  text-placeholder: "#697684"
+  text-disabled: "#9AA6B2"
   text-inverse: "#FFFFFF"
-  text-on-accent: "#343132"
-  border-subtle: "#D3D4D6"
+  text-on-accent: "#242B35"
+  border-subtle: "#CBD3DC"
+  border-strong: "#9AA6B2"
   focus-ring: "#005AAA"
   status-info: "#005AAA"
   status-success: "#00933C"
@@ -42,8 +51,9 @@ typography:
     fontSize: 0.9375rem
     fontWeight: 600
 rounded:
-  "button": 7px
-  "card": 10px
+  "button": 8px
+  "card": 12px
+  "modal": 16px
   "pill": 999px
 spacing:
   "widget-gap": 20px
@@ -186,7 +196,7 @@ Os arquivos acima pertencem ao pacote de marca da AD Belém. Componentes do núc
 | `body` | Nunito para leitura continuada, valores de formulário, datas, mensagens e células de tabela. |
 | `label` | Montserrat para rótulos de campo, navegação e verbos de ação. Permita quebra de linha e herde uma entrelinha legível do contexto. |
 
-A escala traduz 47, 19 e 15 px da pesquisa em `rem`, usando 16 px como referência de conversão. Preserve a preferência de tamanho do navegador. Use as pilhas de fallback do YAML e verifique nomes longos e acentos com a fonte do sistema. Montserrat e Nunito são a intenção declarada no kit digital. Arquivos de fonte, licença e distribuição precisam ser verificados ao integrar o tema.
+A escala traduz 47, 19 e 15 px da pesquisa em `rem`, usando 16 px como referência de conversão. Preserve a preferência de tamanho do navegador. Use as pilhas de fallback do YAML e verifique nomes longos e acentos com a fonte do sistema. Montserrat e Nunito são a intenção declarada no kit digital e cobrem toda a interface: dados operacionais, documentos, identificadores, datas e valores usam a família do contexto com algarismos tabulares quando o alinhamento importar. Arquivos de fonte, licença e distribuição precisam ser verificados ao integrar o tema.
 
 ## Layout
 
@@ -221,7 +231,7 @@ Separe o formulário da listagem com espaço, título de seção e mudança entr
 
 O permitido: raio uniforme nos quatro cantos, sempre. A única assimetria legítima é funcional, nunca decorativa — a curva exclusiva de base de um painel imersivo que sangra na borda superior da tela. A identidade visual do produto vem de cor, tipografia editorial e composição — nunca de forma geométrica decorativa.
 
-Use `rounded.button` nos botões e `rounded.card` nos blocos de conteúdo, correspondentes a `--radius-button` e `--radius-card`. O raio de 7 px é a baseline derivada do kit; os CTAs visíveis da homepage oficial usam 10 px, mas esse override não foi promovido automaticamente ao produto. Reserve `rounded.pill` (`--radius-pill`) para marcadores curtos. Um estado passivo como “Confirmada” permanece legível como texto e fora da ordem de tabulação. Um filtro com a mesma forma recebe semântica de controle, nome e indicação de seleção.
+Use `rounded.button` nos botões, `rounded.card` nos blocos de conteúdo e `rounded.modal` em diálogos e painéis sobrepostos, correspondentes a `--radius-button`, `--radius-card` e `--radius-modal`. O raio de 7 px é a baseline derivada do kit; os CTAs visíveis da homepage oficial usam 10 px, mas esse override não foi promovido automaticamente ao produto. Reserve `rounded.pill` (`--radius-pill`) para marcadores curtos. Um estado passivo como “Confirmada” permanece legível como texto e fora da ordem de tabulação. Um filtro com a mesma forma recebe semântica de controle, nome e indicação de seleção.
 
 ## Components
 

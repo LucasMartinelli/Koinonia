@@ -27,7 +27,7 @@ describe('MockDataService', () => {
     expect(context.selectUnit('cong-horebe')).toBe(true);
     expect(data.requests().some(item => item.id === 'S-1042')).toBe(false);
 
-    expect(context.selectUnit('cong-esperanca')).toBe(true);
+    expect(context.selectUnit('cong-vila-constancia')).toBe(true);
     data.approveRequest('S-1042');
     expect(context.selectUnit('cong-horebe')).toBe(true);
     const request = data.requests().find(item => item.id === 'S-1042');
@@ -52,7 +52,7 @@ describe('MockDataService', () => {
   it('confirms a scale only in memory', () => {
     const data = TestBed.inject(MockDataService);
     data.confirmScale('ES-902');
-    expect(data.scales().find(item => item.id === 'ES-902')?.status).toBe('confirmada');
+    expect(data.scalesInScope().find(item => item.id === 'ES-902')?.status).toBe('confirmada');
   });
 
   it('filters records by the selected organizational unit subtree', () => {
@@ -60,9 +60,9 @@ describe('MockDataService', () => {
     const context = TestBed.inject(AppContextService);
     expect(data.people().length).toBeGreaterThan(0);
 
-    context.selectUnit('setor-norte');
+    context.selectUnit('setor-cidade-ademar');
     expect(data.people().some(person => person.unidadeId === 'cong-nova')).toBe(false);
-    expect(data.people().some(person => person.unidadeId === 'cong-esperanca')).toBe(true);
+    expect(data.people().some(person => person.unidadeId === 'cong-vila-constancia')).toBe(true);
 
     context.selectUnit('cong-nova');
     expect(data.people().every(person => person.unidadeId === 'cong-nova')).toBe(true);
@@ -85,7 +85,7 @@ describe('MockDataService', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     const before = data.people().length;
-    data.createPerson({ nome: 'Pessoa em Setor Mock', telefone: '(11) 90000-9998', papel: 'Membro', unidadeId: 'setor-norte' });
+    data.createPerson({ nome: 'Pessoa em Setor Mock', telefone: '(11) 90000-9998', papel: 'Membro', unidadeId: 'setor-cidade-ademar' });
     data.createPerson({ nome: 'Pessoa em Ponto Mock', telefone: '(11) 90000-9997', papel: 'Membro', unidadeId: 'pp-jardim' });
     expect(data.people().length).toBe(before);
     data.reset();
@@ -108,7 +108,7 @@ describe('MockDataService', () => {
     data.reset();
     context.setProfile('secretaria-local');
     expect(context.selectUnit('sede')).toBe(false);
-    expect(context.unitId()).toBe('cong-esperanca');
+    expect(context.unitId()).toBe('cong-vila-constancia');
 
     data.approveRequest('S-1042');
     expect(data.requests().find(item => item.id === 'S-1042')?.status).toBe('pendente');
@@ -119,18 +119,34 @@ describe('MockDataService', () => {
 describe('MockDataService — jornadas', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
-  it('cria solicitação a partir da ficha e emite documento ao aprovar', () => {
+  it('aprovação desbloqueia o documento e a emissão permanece um ato separado', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     TestBed.inject(AppContextService).setProfile('secretaria-setorial');
-    data.createRequest({ tipo: 'Declaração de vínculo', pessoaId: 'P-0001', unidadeId: 'cong-esperanca', detalhe: 'Finalidade fictícia de teste.' });
+    data.createRequest({ tipo: 'Declaração de vínculo', pessoaId: 'P-0001', unidadeId: 'cong-vila-constancia', detalhe: 'Finalidade fictícia de teste.' });
     const created = data.requests().find(item => item.pessoaId === 'P-0001' && item.tipo === 'Declaração de vínculo');
     expect(created).toBeTruthy();
     expect(created!.status).toBe('pendente');
 
     data.approveRequest(created!.id);
-    const doc = data.documents().find(item => item.referenciaId === 'P-0001' && item.tipo === 'Declaração de vínculo' && item.status === 'emitido');
+    const pendingDoc = data.documents().find(item => item.referenciaId === 'P-0001' && item.tipo === 'Declaração de vínculo' && item.status === 'pendente');
+    expect(pendingDoc).toBeTruthy();
+    data.emitDocument(pendingDoc!.id);
+    const doc = data.documents().find(item => item.id === pendingDoc!.id && item.status === 'emitido');
     expect(doc).toBeTruthy();
+    data.reset();
+  });
+
+  it('segunda via preserva a numeração raiz e incrementa a cadeia de vias', () => {
+    const data = TestBed.inject(MockDataService);
+    data.reset();
+    TestBed.inject(AppContextService).setProfile('secretaria-setorial');
+    data.emitirSegundaVia('D-210');
+    const copia = data.documents().find(item => item.viaDeId === 'D-210');
+    expect(copia).toBeTruthy();
+    expect(copia!.numero).toBe('DV-2026/0002-V2');
+    expect(copia!.via).toBe(2);
+    expect(copia!.autoridadeEmissora).toBe('Secretaria da Sede Setorial Cidade Ademar');
     data.reset();
   });
 
@@ -149,7 +165,7 @@ describe('MockDataService — jornadas', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     data.substituteScale('ES-902', 'P-0001');
-    const scale = data.scales().find(item => item.id === 'ES-902');
+    const scale = data.scalesInScope().find(item => item.id === 'ES-902');
     expect(scale?.pessoaId).toBe('P-0001');
     expect(scale?.status).toBe('substituicao');
     data.reset();
@@ -162,18 +178,18 @@ describe('MockDataService — jornadas', () => {
     TestBed.inject(AppContextService).setProfile('secretaria-setorial');
     data.cancelEvent('E-05');
     expect(data.events().find(item => item.id === 'E-05')?.status).toBe('cancelado');
-    expect(data.scales().find(item => item.id === 'ES-902')?.status).toBe('cancelada');
+    expect(data.scalesInScope().find(item => item.id === 'ES-902')?.status).toBe('cancelada');
     data.confirmScale('ES-902');
-    expect(data.scales().find(item => item.id === 'ES-902')?.status).toBe('cancelada');
+    expect(data.scalesInScope().find(item => item.id === 'ES-902')?.status).toBe('cancelada');
     data.reset();
   });
 
   it('publica escala em rascunho', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
-    expect(data.scales().find(item => item.id === 'ES-905')?.publicada).toBe(false);
+    expect(data.scalesInScope().find(item => item.id === 'ES-905')?.publicada).toBe(false);
     data.publishScale('ES-905');
-    expect(data.scales().find(item => item.id === 'ES-905')?.publicada).toBe(true);
+    expect(data.scalesInScope().find(item => item.id === 'ES-905')?.publicada).toBe(true);
     data.reset();
   });
 
@@ -212,13 +228,13 @@ describe('MockDataService — fluxos hierárquicos', () => {
   it('aprovar carta de transferência move a pessoa para a unidade de destino', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
-    data.createRequest({ tipo: 'Carta de transferência', pessoaId: 'P-0001', unidadeId: 'cong-esperanca', detalhe: 'Mudança fictícia de residência.', destinoId: 'cong-horebe' });
+    data.createRequest({ tipo: 'Carta de transferência', pessoaId: 'P-0001', unidadeId: 'cong-vila-constancia', detalhe: 'Mudança fictícia de residência.', destinoId: 'cong-horebe' });
     const request = data.requests().find(item => item.pessoa === 'Maria Fernanda Ribeiro' && item.destinoId === 'cong-horebe');
     expect(request).toBeTruthy();
 
     TestBed.inject(AppContextService).setProfile('secretaria-setorial');
     data.approveRequest(request!.id);
-    expect(data.people().find(person => person.id === 'P-0001')?.unidadeId).toBe('cong-esperanca');
+    expect(data.people().find(person => person.id === 'P-0001')?.unidadeId).toBe('cong-vila-constancia');
     expect(data.requests().find(item => item.id === request!.id)?.etapa).toBe('aceite-destino');
 
     data.approveRequest(request!.id);
@@ -229,7 +245,7 @@ describe('MockDataService — fluxos hierárquicos', () => {
     expect(data.auditTrail().some(event => event.acao === 'Transferência de membro')).toBe(true);
     expect(data.rolMovements().some(movement => movement.pessoaId === 'P-0001' && movement.tipo === 'transferencia')).toBe(true);
     data.reset();
-    expect(data.people().find(person => person.id === 'P-0001')?.unidadeId).toBe('cong-esperanca');
+    expect(data.people().find(person => person.id === 'P-0001')?.unidadeId).toBe('cong-vila-constancia');
   });
 
 
@@ -253,6 +269,76 @@ describe('MockDataService — fluxos hierárquicos', () => {
     data.approveRequest(request!.id);
     expect(data.people().find(person => person.id === 'P-0004')?.unidadeId).toBe('cong-nova');
     expect(data.requests().find(item => item.id === request!.id)?.aceiteUnidadeId).toBe('setor-sul');
+    data.reset();
+  });
+
+  it('indicação ao ministério sobe por igreja, setor e ministério sem pular custódia', () => {
+    const data = TestBed.inject(MockDataService);
+    const context = TestBed.inject(AppContextService);
+    data.reset();
+
+    context.setProfile('secretaria-principal');
+    expect(data.requests().some(item => item.id === 'S-1047')).toBe(true);
+    expect(data.canActOnRequest(data.requests().find(item => item.id === 'S-1047')!)).toBe(false);
+    data.approveRequest('S-1047');
+    expect(data.requests().find(item => item.id === 'S-1047')?.etapa).toBe('analise-setorial');
+
+    context.setProfile('secretaria-setorial');
+    expect(data.canActOnRequest(data.requests().find(item => item.id === 'S-1047')!)).toBe(true);
+    data.approveRequest('S-1047');
+    expect(data.requests().find(item => item.id === 'S-1047')?.etapa).toBe('analise-ministerio');
+
+    context.setProfile('secretaria-principal');
+    data.approveRequest('S-1047');
+    const request = data.requests().find(item => item.id === 'S-1047');
+    expect(request?.status).toBe('aprovada');
+    expect(request?.ministerioAprovadoPor).toContain('Secretaria');
+    data.reset();
+  });
+
+  it('prestação exige recebimento antes da homologação e não permite autohomologação da sede setorial', () => {
+    const data = TestBed.inject(MockDataService);
+    const context = TestBed.inject(AppContextService);
+    data.reset();
+
+    context.setProfile('tesouraria-setorial');
+    const propria = data.prestacoes().find(item => item.id === 'PC-06')!;
+    expect(propria.status).toBe('enviada');
+    expect(data.canReceivePrestacao(propria)).toBe(false);
+    data.receivePrestacao('PC-06');
+    expect(data.prestacoes().find(item => item.id === 'PC-06')?.status).toBe('enviada');
+
+    const betel = data.prestacoes().find(item => item.id === 'PC-03')!;
+    expect(betel.status).toBe('em-conferencia');
+    expect(data.canHomologatePrestacao(betel)).toBe(true);
+    data.homologatePrestacao('PC-03');
+    expect(data.prestacoes().find(item => item.id === 'PC-03')?.status).toBe('homologada');
+
+    context.setProfile('tesouraria:sede-ministerio');
+    data.receivePrestacao('PC-06');
+    expect(data.prestacoes().find(item => item.id === 'PC-06')?.status).toBe('em-conferencia');
+    data.homologatePrestacao('PC-06');
+    expect(data.prestacoes().find(item => item.id === 'PC-06')?.status).toBe('homologada');
+    data.reset();
+  });
+
+  it('relatório recebido passa por conferência e ministério não assume etapa setorial', () => {
+    const data = TestBed.inject(MockDataService);
+    const context = TestBed.inject(AppContextService);
+    data.reset();
+
+    context.setProfile('secretaria-principal');
+    const financeiroBetel = data.reportSubmissions().find(item => item.id === 'RC-02')!;
+    expect(data.canReviewReport(financeiroBetel)).toBe(false);
+    data.receiveReport('RC-02');
+    expect(data.reportSubmissions().find(item => item.id === 'RC-02')?.status).toBe('enviado');
+
+    context.setProfile('tesouraria-setorial');
+    expect(data.canReviewReport(data.reportSubmissions().find(item => item.id === 'RC-02')!)).toBe(true);
+    data.receiveReport('RC-02');
+    expect(data.reportSubmissions().find(item => item.id === 'RC-02')?.status).toBe('em-conferencia');
+    data.concludeReport('RC-02');
+    expect(data.reportSubmissions().find(item => item.id === 'RC-02')?.status).toBe('recebido');
     data.reset();
   });
 
@@ -283,9 +369,9 @@ describe('MockDataService — fluxos hierárquicos', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
-    data.createRepasse({ origemId: 'sede-norte', destinoId: 'cong-esperanca', valorCentavos: 75000 });
-    const saida = data.transactions().find(tx => tx.unidadeId === 'sede-norte' && tx.descricao.startsWith('Repasse interno enviado'));
-    const entrada = data.transactions().find(tx => tx.unidadeId === 'cong-esperanca' && tx.descricao.startsWith('Repasse interno recebido'));
+    data.createRepasse({ origemId: 'sede-cidade-ademar', destinoId: 'cong-vila-constancia', valorCentavos: 75000 });
+    const saida = data.transactions().find(tx => tx.unidadeId === 'sede-cidade-ademar' && tx.descricao.startsWith('Repasse interno enviado'));
+    const entrada = data.transactions().find(tx => tx.unidadeId === 'cong-vila-constancia' && tx.descricao.startsWith('Repasse interno recebido'));
     expect(saida?.tipo).toBe('saida');
     expect(entrada?.tipo).toBe('entrada');
     expect(saida?.valorCentavos).toBe(75000);
@@ -299,20 +385,107 @@ describe('MockDataService — fluxos hierárquicos', () => {
   });
 
 
-  it('movimento interno não pode ser editado isoladamente e conciliação preserva o par', () => {
+  it('movimento interno não pode ser editado isoladamente e conciliação é por lado', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
     data.updateTransaction('L-505', { descricao: 'Quebra fictícia de paridade', categoria: 'Repasse interno', valorCentavos: 1 });
     expect(data.transactions().find(item => item.id === 'L-505')?.valorCentavos).toBe(75000);
 
-    data.createRepasse({ origemId: 'sede-norte', destinoId: 'cong-esperanca', valorCentavos: 10000 });
-    const novo = data.transactions().find(item => item.movimentoInterno && item.status === 'pendente' && item.unidadeId === 'sede-norte');
+    data.createRepasse({ origemId: 'sede-cidade-ademar', destinoId: 'cong-vila-constancia', valorCentavos: 10000 });
+    const novo = data.transactions().find(item => item.movimentoInterno && item.status === 'pendente' && item.unidadeId === 'sede-cidade-ademar');
     expect(novo).toBeTruthy();
     data.confirmTransaction(novo!.id);
     const par = data.transactions().find(item => item.id === novo!.parLancamentoId);
+    // Cada tesouraria concilia o próprio livro: confirmar a saída não confirma a entrada no destino.
     expect(data.transactions().find(item => item.id === novo!.id)?.status).toBe('conciliado');
-    expect(par?.status).toBe('conciliado');
+    expect(par?.status).toBe('pendente');
+    data.confirmTransaction(par!.id);
+    expect(data.transactions().find(item => item.id === par!.id)?.status).toBe('conciliado');
+    data.reset();
+  });
+
+  it('repasse respeita a hierarquia e dispensa escopo no destino', () => {
+    const data = TestBed.inject(MockDataService);
+    const context = TestBed.inject(AppContextService);
+    data.reset();
+    context.setProfile('tesouraria-setorial');
+    const antes = data.transactions().length;
+    // lateral entre igrejas irmãs: bloqueado
+    data.createRepasse({ origemId: 'cong-vila-constancia', destinoId: 'cong-betel', valorCentavos: 1000 });
+    expect(data.transactions().length).toBe(antes);
+    // unidade sem caixa próprio: bloqueado
+    data.createRepasse({ origemId: 'setor-cidade-ademar', destinoId: 'cong-betel', valorCentavos: 1000 });
+    expect(data.transactions().length).toBe(antes);
+    // salto de nível sede do ministério → igreja: bloqueado
+    data.createRepasse({ origemId: 'sede', destinoId: 'cong-vila-constancia', valorCentavos: 1000 });
+    expect(data.transactions().length).toBe(antes);
+
+    // ascendente igreja → sede setorial, com o destino fora do recorte da tesouraria local
+    context.setProfile('tesouraria-local');
+    data.createRepasse({ origemId: 'cong-vila-constancia', destinoId: 'sede-cidade-ademar', valorCentavos: 25000 });
+    const saida = data.transactions().find(tx => tx.unidadeId === 'cong-vila-constancia' && tx.movimentoInterno && tx.status === 'pendente' && tx.tipo === 'saida');
+    expect(saida).toBeTruthy();
+    expect(saida!.valorCentavos).toBe(25000);
+    data.reset();
+  });
+
+  it('competência enviada congela lançamento, edição e estorno', () => {
+    const data = TestBed.inject(MockDataService);
+    data.reset();
+    TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
+    // cong-betel está com a prestação de 2026-11 enviada (PC-03)
+    const antes = data.transactions().length;
+    data.createTransaction({ descricao: 'Lançamento tardio', unidadeId: 'cong-betel', categoria: 'Operação', tipo: 'saida', valorCentavos: 1000, data: '2026-11-15' });
+    expect(data.transactions().length).toBe(antes);
+    data.reverseTransaction('L-508', 'tentativa de estorno em competência enviada');
+    expect(data.transactions().find(item => item.id === 'L-508')?.status).toBe('conciliado');
+    data.updateTransaction('L-508', { descricao: 'Edição tardia', categoria: 'Ocupação', valorCentavos: 120000 });
+    expect(data.transactions().find(item => item.id === 'L-508')?.descricao).toBe('Aluguel do salão');
+    // a competência corrente segue aberta normalmente
+    data.createTransaction({ descricao: 'Lançamento de dezembro', unidadeId: 'cong-betel', categoria: 'Operação', tipo: 'saida', valorCentavos: 1000, data: '2026-12-02' });
+    expect(data.transactions().length).toBe(antes + 1);
+    data.reset();
+  });
+
+  it('lançamento não entra em unidade sem caixa nem com data futura', () => {
+    const data = TestBed.inject(MockDataService);
+    data.reset();
+    TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
+    const antes = data.transactions().length;
+    data.createTransaction({ descricao: 'No agrupamento', unidadeId: 'setor-cidade-ademar', categoria: 'Operação', tipo: 'saida', valorCentavos: 1000, data: '2026-12-02' });
+    expect(data.transactions().length).toBe(antes);
+    data.createTransaction({ descricao: 'No ponto de pregação', unidadeId: 'pp-jardim', categoria: 'Operação', tipo: 'saida', valorCentavos: 1000, data: '2026-12-02' });
+    expect(data.transactions().length).toBe(antes);
+    data.createTransaction({ descricao: 'Data futura', unidadeId: 'cong-betel', categoria: 'Operação', tipo: 'saida', valorCentavos: 1000, data: '2026-12-20' });
+    expect(data.transactions().length).toBe(antes);
+    data.reset();
+  });
+
+  it('edição de conciliado devolve a pendente só quando valor ou categoria mudam', () => {
+    const data = TestBed.inject(MockDataService);
+    data.reset();
+    TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
+    data.updateTransaction('L-501', { descricao: 'Contribuição — culto de domingo', categoria: 'Dízimos e ofertas', valorCentavos: 125000, comprovanteNome: 'anexo-tardio.pdf' });
+    expect(data.transactions().find(item => item.id === 'L-501')?.status).toBe('conciliado');
+    expect(data.transactions().find(item => item.id === 'L-501')?.comprovanteNome).toBe('anexo-tardio.pdf');
+    data.updateTransaction('L-501', { descricao: 'Contribuição — culto de domingo', categoria: 'Dízimos e ofertas', valorCentavos: 126000 });
+    expect(data.transactions().find(item => item.id === 'L-501')?.status).toBe('pendente');
+    data.reset();
+  });
+
+  it('abertura de prestação cria registro e bloqueia duplicata', () => {
+    const data = TestBed.inject(MockDataService);
+    data.reset();
+    TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
+    expect(data.prestacoes().some(pc => pc.periodo === '2026-12')).toBe(false);
+    data.openPrestacao('cong-vila-constancia', '2026-12');
+    const pc = data.prestacoes().find(item => item.unidadeId === 'cong-vila-constancia' && item.periodo === '2026-12');
+    expect(pc?.status).toBe('aberta');
+    const total = data.prestacoes().length;
+    data.openPrestacao('cong-vila-constancia', '2026-12');
+    expect(data.prestacoes().length).toBe(total);
+    expect(data.auditTrail().some(event => event.acao === 'Abertura de prestação')).toBe(true);
     data.reset();
   });
 
@@ -325,6 +498,10 @@ describe('MockDataService — fluxos hierárquicos', () => {
     data.closePrestacao(pc!.id);
     expect(data.prestacoes().find(item => item.id === pc!.id)?.status).toBe('enviada');
     data.homologatePrestacao(pc!.id);
+    expect(data.prestacoes().find(item => item.id === pc!.id)?.status).toBe('enviada');
+    data.receivePrestacao(pc!.id);
+    expect(data.prestacoes().find(item => item.id === pc!.id)?.status).toBe('em-conferencia');
+    data.homologatePrestacao(pc!.id);
     expect(data.prestacoes().find(item => item.id === pc!.id)?.status).toBe('homologada');
     data.reset();
     expect(data.prestacoes().find(item => item.id === pc!.id)?.status).toBe('aberta');
@@ -335,7 +512,7 @@ describe('MockDataService — fluxos hierárquicos', () => {
     data.reset();
     TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
     const pc = data.prestacoes().find(item => item.unidadeId === 'cong-betel');
-    expect(pc?.status).toBe('enviada');
+    expect(pc?.status).toBe('em-conferencia');
 
     data.returnPrestacao(pc!.id, 'Ajuste fictício de anexos.');
     expect(data.prestacoes().find(item => item.id === pc!.id)?.status).toBe('devolvida');
@@ -348,11 +525,11 @@ describe('MockDataService — fluxos hierárquicos', () => {
   });
 
 
-  it('não envia prestação com pendências nem homologa fora do estado enviado', () => {
+  it('não envia prestação com pendências nem homologa fora da conferência', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     TestBed.inject(AppContextService).setProfile('tesouraria-setorial');
-    const pendente = data.prestacoes().find(item => item.unidadeId === 'cong-esperanca');
+    const pendente = data.prestacoes().find(item => item.unidadeId === 'cong-vila-constancia');
     data.closePrestacao(pendente!.id);
     expect(data.prestacoes().find(item => item.id === pendente!.id)?.status).toBe('aberta');
 
@@ -368,21 +545,21 @@ describe('MockDataService — fluxos hierárquicos', () => {
     const context = TestBed.inject(AppContextService);
     data.reset();
     context.setProfile('secretaria-setorial');
-    expect(context.selectUnit('cong-esperanca')).toBe(true);
+    expect(context.selectUnit('cong-vila-constancia')).toBe(true);
     expect(data.events().some(item => item.id === 'E-04')).toBe(true);
     expect(data.notices().some(item => item.id === 'A-02')).toBe(true);
-    expect(data.people().some(person => person.unidadeId === 'setor-norte')).toBe(false);
-    expect(data.transactions().some(tx => tx.unidadeId === 'sede-norte')).toBe(false);
+    expect(data.people().some(person => person.unidadeId === 'setor-cidade-ademar')).toBe(false);
+    expect(data.transactions().some(tx => tx.unidadeId === 'sede-cidade-ademar')).toBe(false);
     data.reset();
   });
 
-  it('coordenador de departamento vê a dimensão ministerial sem perder o recorte territorial', () => {
+  it('coordenador de departamento opera a igreja local da sede sem abrir composição nominal das subordinadas', () => {
     const data = TestBed.inject(MockDataService);
     data.reset();
     TestBed.inject(AppContextService).setProfile('coordenador-departamento');
     expect(data.groups().some(group => group.departamentoId === 'dep-ensino')).toBe(true);
     expect(data.groups().some(group => group.departamentoId === 'dep-louvor')).toBe(false);
-    expect(data.scales().some(scale => scale.id === 'ES-901')).toBe(true);
+    expect(data.scales().some(scale => scale.id === 'ES-931')).toBe(true);
     expect(data.scales().some(scale => scale.id === 'ES-903')).toBe(false);
     expect(data.events().some(event => !event.departamentoId)).toBe(true);
     expect(data.groups().every(group => data.unitName(group.unidadeId) !== '')).toBe(true);
@@ -623,12 +800,12 @@ describe('MockDataService — programação local (SPEC-F14, primeiro recorte)',
     const preset = data.presetsGrade().find(item => item.id === 'PG-02');
     expect(preset).toBeTruthy();
     const editado = { ...preset!.itens[0], titulo: 'Ceia editada no piloto', horario: '10:00' };
-    data.aplicarPresetGrade('PG-02', 'cong-esperanca', [editado]);
+    data.aplicarPresetGrade('PG-02', 'cong-vila-constancia', [editado]);
 
     const copia = data.grade().find(item => item.titulo === 'Ceia editada no piloto');
     expect(copia).toBeTruthy();
     expect(copia?.horario).toBe('10:00');
-    expect(copia?.unidadeId).toBe('cong-esperanca');
+    expect(copia?.unidadeId).toBe('cong-vila-constancia');
     expect(copia?.id).not.toBe('PG-02');
     data.reset();
   });
@@ -638,7 +815,7 @@ describe('MockDataService — programação local (SPEC-F14, primeiro recorte)',
     const context = TestBed.inject(AppContextService);
     data.reset();
     context.setProfile('secretaria-setorial');
-    context.selectUnit('cong-esperanca');
+    context.selectUnit('cong-vila-constancia');
 
     data.mudarStatusItemGrade('IG-02', 'suspenso');
     expect(data.grade().find(item => item.id === 'IG-02')?.status).toBe('ativo');
@@ -670,7 +847,7 @@ describe('MockDataService — consolidação SPEC-F09/F14 no mock', () => {
     data.reset();
     expect(data.participacoesDoGrupo('G-01').some(item => item.pessoaId === 'P-0001')).toBe(true);
 
-    data.createRequest({ tipo: 'Carta de transferência', pessoaId: 'P-0001', unidadeId: 'cong-esperanca', detalhe: 'Mudança fictícia de residência.', destinoId: 'cong-horebe' });
+    data.createRequest({ tipo: 'Carta de transferência', pessoaId: 'P-0001', unidadeId: 'cong-vila-constancia', detalhe: 'Mudança fictícia de residência.', destinoId: 'cong-horebe' });
     const request = data.requests().find(item => item.pessoaId === 'P-0001' && item.destinoId === 'cong-horebe' && item.status === 'pendente');
     context.setProfile('secretaria-setorial');
     data.approveRequest(request!.id);
@@ -689,9 +866,9 @@ describe('MockDataService — consolidação SPEC-F09/F14 no mock', () => {
     context.setProfile('pastor:igreja');
 
     data.criarSerie({
-      unidadeId: 'cong-esperanca', natureza: 'proposito', tema: 'Cinco dias de gratidão', pregadores: 'Pr. Anselmo Duarte',
+      unidadeId: 'cong-vila-constancia', natureza: 'proposito', tema: 'Cinco dias de gratidão', pregadores: 'Pr. Anselmo Duarte',
       tipoId: 'tp-oracao', recorrencia: { tipo: 'diaria' }, dataInicio: '2026-12-08', quantidadeOcorrencias: 5,
-      horario: '19:30', horarioFim: '21:00', local: 'Igreja Esperança', publico: 'Geral'
+      horario: '19:30', horarioFim: '21:00', local: 'Igreja de Vila Constância', publico: 'Geral'
     });
 
     const serie = data.series().find(item => item.tema === 'Cinco dias de gratidão');
@@ -709,9 +886,9 @@ describe('MockDataService — consolidação SPEC-F09/F14 no mock', () => {
     context.setProfile('pastor:igreja');
 
     data.criarSerie({
-      unidadeId: 'cong-esperanca', natureza: 'campanha', tema: 'Campanha de fé', pregadores: 'Convidados externos',
+      unidadeId: 'cong-vila-constancia', natureza: 'campanha', tema: 'Campanha de fé', pregadores: 'Convidados externos',
       tipoId: 'tp-celebracao', recorrencia: { tipo: 'semanal', diaSemana: 5 }, dataInicio: '2026-12-05',
-      horario: '19:30', horarioFim: '21:30', local: 'Igreja Esperança', publico: 'Geral'
+      horario: '19:30', horarioFim: '21:30', local: 'Igreja de Vila Constância', publico: 'Geral'
     });
     const serie = data.series().find(item => item.tema === 'Campanha de fé');
     const ocorrencias = data.events().filter(event => event.serieId === serie!.id && event.status === 'agendado');
@@ -744,12 +921,12 @@ describe('MockDataService — EBD revistas e recesso', () => {
     data.reset();
     entrarComoSuperintendencia();
 
-    const linhas = data.linhasPedidoRevistas('cong-esperanca', '2027-T1');
+    const linhas = data.linhasPedidoRevistas('cong-vila-constancia', '2027-T1');
     expect(linhas.find(item => item.salaId === 'G-01')?.sugerida).toBe(5);
     expect(linhas.find(item => item.salaId === 'G-04')?.sugerida).toBe(4);
 
-    data.salvarQuantidadeRevista('cong-esperanca', '2027-T1', 'G-01', 7);
-    const ajustada = data.linhasPedidoRevistas('cong-esperanca', '2027-T1').find(item => item.salaId === 'G-01');
+    data.salvarQuantidadeRevista('cong-vila-constancia', '2027-T1', 'G-01', 7);
+    const ajustada = data.linhasPedidoRevistas('cong-vila-constancia', '2027-T1').find(item => item.salaId === 'G-01');
     expect(ajustada?.quantidade).toBe(7);
     expect(ajustada?.editadaManualmente).toBe(true);
     expect(ajustada?.origem).toBe('manual');
@@ -762,20 +939,20 @@ describe('MockDataService — EBD revistas e recesso', () => {
     data.reset();
     const context = entrarComoSuperintendencia();
 
-    data.enviarPedidoRevistas('cong-esperanca', '2027-T1');
-    expect(data.pedidoRevistas('cong-esperanca', '2027-T1')?.status).toBe('enviado');
-    expect(data.linhasPedidoRevistas('cong-esperanca', '2027-T1').length).toBe(2);
+    data.enviarPedidoRevistas('cong-vila-constancia', '2027-T1');
+    expect(data.pedidoRevistas('cong-vila-constancia', '2027-T1')?.status).toBe('enviado');
+    expect(data.linhasPedidoRevistas('cong-vila-constancia', '2027-T1').length).toBe(2);
 
     context.setProfile('secretaria:igreja');
     data.adicionarParticipacao('G-04', 'P-0020');
-    const jovens = data.linhasPedidoRevistas('cong-esperanca', '2027-T1').find(item => item.salaId === 'G-04');
+    const jovens = data.linhasPedidoRevistas('cong-vila-constancia', '2027-T1').find(item => item.salaId === 'G-04');
     expect(jovens?.quantidade).toBe(4);
     expect(jovens?.matriculados).toBe(4);
 
     context.setProfile('coordenador:igreja');
-    data.criarSala('cong-esperanca', 'adolescentes', 'adolescentes');
+    data.criarSala('cong-vila-constancia', 'adolescentes', 'adolescentes');
     expect(data.groups().find(item => item.nome === 'EBD — adolescentes')?.tipoRevista).toBe('adolescentes');
-    expect(data.linhasPedidoRevistas('cong-esperanca', '2027-T1').length).toBe(2);
+    expect(data.linhasPedidoRevistas('cong-vila-constancia', '2027-T1').length).toBe(2);
     data.reset();
   });
 
@@ -784,10 +961,10 @@ describe('MockDataService — EBD revistas e recesso', () => {
     data.reset();
     TestBed.inject(AppContextService).setProfile('secretaria:igreja');
 
-    data.salvarQuantidadeRevista('cong-esperanca', '2027-T1', 'G-01', 8);
-    data.enviarPedidoRevistas('cong-esperanca', '2027-T1');
-    expect(data.pedidoRevistas('cong-esperanca', '2027-T1')).toBeUndefined();
-    expect(data.linhasPedidoRevistas('cong-esperanca', '2027-T1').find(item => item.salaId === 'G-01')?.quantidade).toBe(5);
+    data.salvarQuantidadeRevista('cong-vila-constancia', '2027-T1', 'G-01', 8);
+    data.enviarPedidoRevistas('cong-vila-constancia', '2027-T1');
+    expect(data.pedidoRevistas('cong-vila-constancia', '2027-T1')).toBeUndefined();
+    expect(data.linhasPedidoRevistas('cong-vila-constancia', '2027-T1').find(item => item.salaId === 'G-01')?.quantidade).toBe(5);
     data.reset();
   });
 
@@ -796,14 +973,14 @@ describe('MockDataService — EBD revistas e recesso', () => {
     data.reset();
     entrarComoSuperintendencia();
 
-    expect(data.recessoEm('cong-esperanca', '2026-11-01')).toBe(true);
+    expect(data.recessoEm('cong-vila-constancia', '2026-11-01')).toBe(true);
     data.registrarChamada('G-01', '2026-11-01', [{ pessoaId: 'P-0015', presente: true }], 'Daniel Moraes');
     expect(data.chamadaDa('G-01', '2026-11-01')).toBeUndefined();
 
     const antes = data.faltasConsecutivas('G-01').find(item => item.pessoaId === 'P-0010')?.faltas;
     expect(antes).toBe(3);
-    data.registrarRecesso('cong-esperanca', '2026-12-06', 'Recesso operacional de teste');
-    expect(data.recessoEm('cong-esperanca', '2026-12-06')).toBe(true);
+    data.registrarRecesso('cong-vila-constancia', '2026-12-06', 'Recesso operacional de teste');
+    expect(data.recessoEm('cong-vila-constancia', '2026-12-06')).toBe(true);
     expect(data.faltasConsecutivas('G-01').find(item => item.pessoaId === 'P-0010')?.faltas).toBe(3);
 
     data.registrarChamada('G-01', '2026-12-06', [
@@ -819,11 +996,11 @@ describe('MockDataService — EBD revistas e recesso', () => {
     data.reset();
     entrarComoSuperintendencia();
 
-    data.registrarRecesso('cong-esperanca', '2026-12-06', 'Recesso operacional de teste');
+    data.registrarRecesso('cong-vila-constancia', '2026-12-06', 'Recesso operacional de teste');
     const recesso = data.recessos().find(item => item.data === '2026-12-06');
     expect(recesso).toBeTruthy();
     data.removerRecesso(recesso!.id);
-    expect(data.recessoEm('cong-esperanca', '2026-12-06')).toBe(false);
+    expect(data.recessoEm('cong-vila-constancia', '2026-12-06')).toBe(false);
 
     data.registrarChamada('G-01', '2026-12-06', [{ pessoaId: 'P-0015', presente: true }], 'Daniel Moraes');
     expect(data.chamadaDa('G-01', '2026-12-06')).toBeTruthy();

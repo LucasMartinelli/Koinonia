@@ -28,6 +28,12 @@ public class Vinculo {
     @Column(nullable = false)
     private String categoria;
 
+    @Column(name = "forma_admissao")
+    private String formaAdmissao;
+
+    @Column(name = "data_admissao")
+    private java.time.LocalDate dataAdmissao;
+
     @Column(nullable = false)
     private String situacao;
 
@@ -78,6 +84,16 @@ public class Vinculo {
     public String getCategoria() {
         return categoria;
     }
+
+    public String getFormaAdmissao() {
+        return formaAdmissao;
+    }
+
+    public void definirAdmissao(String formaAdmissao, java.time.LocalDate dataAdmissao) {
+        this.formaAdmissao = formaAdmissao;
+        this.dataAdmissao = dataAdmissao;
+    }
+
 
     public String getSituacao() {
         return situacao;

@@ -5,7 +5,7 @@ import { PessoasRepository } from '../../core/data/pessoas.repository';
 import { TesourariaRepository } from '../../core/data/tesouraria.repository';
 import { UNITS, Unit } from '../../core/models';
 import { AppContextService } from '../../core/context/app-context.service';
-import { KoTagComponent } from '../../shared/components/ko-tag/ko-tag.component';
+import { KoStatusIndicatorComponent } from '../../shared/components/ko-status-indicator/ko-status-indicator.component';
 import { KoPageHeaderComponent } from '../../shared/components/ko-page-header/ko-page-header.component';
 
 interface UnitRow {
@@ -42,18 +42,18 @@ function subtreeOf(rootId: string): Set<string> {
 
 @Component({
   selector: 'app-unidades-page',
-  imports: [KoTagComponent, KoPageHeaderComponent],
+  imports: [KoStatusIndicatorComponent, KoPageHeaderComponent],
   template: `
-    <ko-page-header title="Unidades" description="Hierarquia da igreja com administração, setores, igrejas locais e pontos de pregação." />
+    <ko-page-header title="Unidades" />
     <section class="panel table-scroll">
       <table class="dense-table">
         <thead><tr><th>Unidade</th><th>Tipo / funções</th><th>Responsável</th><th class="num">Pessoas</th><th class="num">Total na hierarquia</th><th class="num">Eventos</th><th class="num">Lançamentos</th><th>Abrangência</th></tr></thead>
         <tbody>
           @for (row of rows(); track row.unit.id) {
-            <tr>
+            <tr [animate.enter]="'ko-enter-fade'" [animate.leave]="'ko-leave-fade'">
               <td><span class="unit-name" [style.padding-left.px]="row.depth * 22">@if (row.depth > 0) { <span class="unit-branch">└</span> }<strong>{{ row.unit.nome }}</strong></span></td>
               <td><strong class="unit-type">{{ tipoLabel(row.unit) }}</strong><br><small class="muted">{{ funcoesLabel(row.unit) }}</small></td>
-              <td>{{ leadershipLabel(row.unit.id) }}<br><small class="muted mono">{{ row.unit.codigoInstitucional ?? 'sem código' }}</small></td>
+              <td>{{ leadershipLabel(row.unit.id) }}<br><small class="muted meta">{{ row.unit.codigoInstitucional ?? 'sem código' }}</small></td>
               @if (inScope(row.unit.id)) {
                 <td class="num">{{ row.pessoas }}</td>
                 <td class="num">{{ row.pessoasSubarvore }}</td>
@@ -63,9 +63,9 @@ function subtreeOf(rootId: string): Set<string> {
                 <td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td><td class="num muted">—</td>
               }
               <td>
-                @if (row.unit.id === context.unitId()) { <ko-tag value="selecionada" severity="info" /> }
-                @else if (inScope(row.unit.id)) { <ko-tag value="incluída" severity="success" /> }
-                @else { <span class="muted">fora da abrangência</span> }
+                @if (row.unit.id === context.unitId()) { <ko-status-indicator label="Selecionada" tone="progress" /> }
+                @else if (inScope(row.unit.id)) { <ko-status-indicator label="Incluída" tone="neutral" /> }
+                @else { <ko-status-indicator label="Fora da abrangência" tone="inactive" /> }
               </td>
             </tr>
           }
